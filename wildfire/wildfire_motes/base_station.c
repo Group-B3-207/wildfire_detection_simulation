@@ -1,4 +1,5 @@
 #include "contiki.h"
+#include "process.h"
 
 #include <stdio.h> /* For printf() */
 /*---------------------------------------------------------------------------*/
