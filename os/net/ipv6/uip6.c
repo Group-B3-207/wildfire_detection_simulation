@@ -1413,38 +1413,6 @@ void uip_process(uint8_t flag) {
         goto send;
       }
 
-      printf("Forwarding packet 1\n");
-
-      printf("Pack len: %u, buf: %u\n", uip_len, uip_buf[0]);
-      for (int i = 0; i < uip_len; i++) {
-        printf("%u, ", uip_buf[i]);
-      }
-      printf("\n");
-      uint8_t *l4 = UIP_IP_PAYLOAD(uip_ext_len);
-
-      if (uip_last_proto == UIP_PROTO_UDP) {
-        struct uip_udp_hdr *udp_hdr = (struct uip_udp_hdr *)l4;
-        uint16_t dport = uip_ntohs(udp_hdr->destport);
-
-        if (dport == 5678) { /* only your sensor-data packets */
-          uint8_t *payload = l4 + UIP_UDPH_LEN;
-
-          printf("Relayed: node_id=%u type=%u data=%u\n", payload[0],
-                 payload[1], uip_buf[uip_len - 4]);
-          uip_buf[uip_len - 4] = uip_buf[uip_len - 4] / 2;
-
-          udp_hdr->udpchksum = 0;
-          udp_hdr->udpchksum = ~(upper_layer_chksum(UIP_PROTO_UDP));
-
-          printf("Data after mod: %u\n", uip_buf[uip_len - 4]);
-        }
-      }
-
-      printf("Relay: src=");
-      uiplib_ipaddr_print(&UIP_IP_BUF->srcipaddr);
-      printf(" dst=");
-      uiplib_ipaddr_print(&UIP_IP_BUF->destipaddr);
-      printf(" proto=%u\n", UIP_IP_BUF->proto);
       LOG_INFO("Forwarding packet to next hop, dest: ");
       LOG_INFO_6ADDR(&UIP_IP_BUF->destipaddr);
       LOG_INFO_("\n");
