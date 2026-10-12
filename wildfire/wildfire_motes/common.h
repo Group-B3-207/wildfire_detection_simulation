@@ -1,14 +1,57 @@
 #ifndef COMMON_H
 #define COMMON_H
+#include <float.h>
+#include <math.h>
 #include <stdint.h>
 
-enum PACKET_TYPE { PACKET_TYPE_SENSOR, PACKET_TYPE_COMPRESSED };
+enum PACKET_TYPE {
+  PACKET_TYPE_SENSOR,
+  PACKET_TYPE_PROCESSED,
+  PACKET_TYPE_DATA_REQUEST
+};
+
+enum SENSOR_EMERGENCY_CODE {
+  SENSOR_EMERGENCY_CODE_NONE,
+  SENSOR_EMERGENCY_CODE_SMOKE,
+  SENSOR_EMRGENCY_CODE_THRESHOLD_TEMPERATURE,
+  SENSOR_EMRGENCY_CODE_THRESHOLD_HUMIDITY,
+};
+
 struct packet_header {
-  uint16_t node_id;
-  enum PACKET_TYPE header_type;
-  uint8_t packet_data;
+  enum PACKET_TYPE packet_type;
+};
+
+struct packet_sensor_data {
+  struct packet_header header;
+  enum SENSOR_EMERGENCY_CODE emergency_code;
+  uint8_t humidity_value;
+  uint8_t temperature_value;
+  uint8_t low_humidity_value;
+  uint8_t max_temperature_value;
+  uint8_t jump_counter;
+};
+
+struct packet_processed_data {
+  struct packet_header header;
+  enum SENSOR_EMERGENCY_CODE emergency_code;
+  float longitude_data;
+  float lattitude_data;
+  uint8_t avg_humidity_value;
+  uint8_t avg_temperature_value;
+  uint8_t low_humidity_value;
+  uint8_t max_temperature_value;
+  uint8_t jump_counter;
+};
+
+struct data_request {
+  struct packet_header header;
 };
 #define UDP_CLIENT_PORT 8765
 #define UDP_SERVER_PORT 5678
+
+#define TIMEOUT_SENSOR_SEND_S 60
+#define TIMEOUT_BASE_STATION_SEND_S 300
+#define TIMEOUT_BASE_STATION_WAIT_S 100
+#define TIMEOUT_CENTRAL_SERVER_WAIT_S 400
 
 #endif
