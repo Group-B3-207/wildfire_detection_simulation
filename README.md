@@ -1,5 +1,7 @@
 # HELLO!!!
+We are the cool part of the group (Martin, Alexander) working hard on the base station.
 
+![Monkey with sunglasses](https://t4.ftcdn.net/jpg/05/46/33/99/360_F_546339913_IAKYzlLAkFji1caOGvN9B7jYuEvCG8Wb.jpg "Sunglass monkey")
 
 ./os/net/ipv6/uip6.c - contains packet forwarding code. can be modified by attacker to intercept and modify packets.
 
