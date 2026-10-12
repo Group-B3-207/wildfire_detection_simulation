@@ -7,7 +7,8 @@
 enum PACKET_TYPE {
   PACKET_TYPE_SENSOR,
   PACKET_TYPE_PROCESSED,
-  PACKET_TYPE_DATA_REQUEST
+  PACKET_TYPE_DATA_REQUEST,
+  PACKET_TYPE_TIME_SYNC
 };
 
 enum SENSOR_EMERGENCY_CODE {
@@ -45,6 +46,11 @@ struct packet_processed_data {
 
 struct data_request {
   struct packet_header header;
+};
+
+struct packet_time_sync {
+  struct packet_header header;
+  uint32_t master_time; 
 };
 #define UDP_CLIENT_PORT 8765
 #define UDP_SERVER_PORT 5678
