@@ -6,66 +6,191 @@
 #include "net/netstack.h"
 #include "net/routing/routing.h"
 #include "random.h"
+#include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
 
-#include <stdio.h> /* For printf() */
-/*---------------------------------------------------------------------------*/
+#include <stdio.h> 
 PROCESS(wildfire_sensor_node, "Sensor node process");
 AUTOSTART_PROCESSES(&wildfire_sensor_node);
-/*---------------------------------------------------------------------------*/
+
+// Packet types and structures
+
+#define PACKET_TYPE_TIME_SYNC 3
+struct packet_time_sync {
+  struct packet_header header;
+  uint32_t master_time;
+};
+
+#define SENSOR_CHECK_INTERVAL_S 10
+
+// Simulated sensor ranges and emergency thresholds 
+#define TEMPERATURE_INITIAL 25
+#define TEMPERATURE_MAX 100
+#define HUMIDITY_INITIAL 50
+#define HUMIDITY_MAX 100
+#define THRESHOLD_TEMPERATURE 50
+#define THRESHOLD_HUMIDITY 15
+#define SMOKE_PROBABILITY 200 // 1 in N readings detects smoke 
 
 static struct simple_udp_connection udp_conn;
 
+//static values so when the node "sleeps" it will resume with the same values
+static uint8_t temperature = TEMPERATURE_INITIAL;
+static uint8_t humidity = HUMIDITY_INITIAL;
+static uint8_t low_humidity = HUMIDITY_INITIAL;
+static uint8_t max_temperature = TEMPERATURE_INITIAL;
+static enum SENSOR_EMERGENCY_CODE emergency_code = SENSOR_EMERGENCY_CODE_NONE;
+
+// Offset between our clock and the master clock set by time_sync packets 
+static int32_t time_offset = 0;
+
+// Returns the current time in seconds adjusted by the time offset
+static uint32_t synced_time(void) {
+  return (uint32_t)((int32_t)clock_seconds() + time_offset);
+}
+
+// random function to simulate sensor data changes
+static uint8_t random_walk(uint8_t value, uint8_t max) {
+  int16_t next = (int16_t)value + (int16_t)(random_rand() % 4) - 2;
+  if (next < 0) {
+    next = 0;
+  }
+  if (next > max) {
+    next = max;
+  }
+  return (uint8_t)next;
+}
+
+// Resets the low humidity and max temperature values
+static void reset_cycle(void) {
+  low_humidity = humidity;
+  max_temperature = temperature;
+  emergency_code = SENSOR_EMERGENCY_CODE_NONE;
+}
+
+// Reads simulated sensors, returns true if an emergency was detected 
+static bool check_sensor(void) {
+  temperature = random_walk(temperature, TEMPERATURE_MAX);
+  humidity = random_walk(humidity, HUMIDITY_MAX);
+
+  if (humidity < low_humidity) {
+    low_humidity = humidity;
+  }
+  if (temperature > max_temperature) {
+    max_temperature = temperature;
+  }
+
+  if (random_rand() % SMOKE_PROBABILITY == 0) {
+    emergency_code = SENSOR_EMERGENCY_CODE_SMOKE;
+  } else if (temperature >= THRESHOLD_TEMPERATURE) {
+    emergency_code = SENSOR_EMRGENCY_CODE_THRESHOLD_TEMPERATURE;
+  } else if (humidity <= THRESHOLD_HUMIDITY) {
+    emergency_code = SENSOR_EMRGENCY_CODE_THRESHOLD_HUMIDITY;
+  } else {
+    return false;
+  }
+  return true;
+}
+
+// creates and sends a sensor data packet to the specified destination IP
+static void send_sensor_package(const uip_ipaddr_t *dest_ipaddr) {
+  struct packet_sensor_data out_data;
+
+  out_data.header.packet_type = PACKET_TYPE_SENSOR;
+  out_data.emergency_code = emergency_code;
+  out_data.humidity_value = humidity;
+  out_data.temperature_value = temperature;
+  out_data.low_humidity_value = low_humidity;
+  out_data.max_temperature_value = max_temperature;
+  out_data.jump_counter = 0;
+
+  printf("[t=%lu] Sending sensor package, temp: %u, hum: %u, max_temp: %u, "
+         "low_hum: %u, emergency: %u\n",
+         (unsigned long)synced_time(), out_data.temperature_value,
+         out_data.humidity_value, out_data.max_temperature_value,
+         out_data.low_humidity_value, out_data.emergency_code);
+
+  // Send the packet via UDP, udp_conn, data package, size of data package, destination IP address
+  simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
+  reset_cycle();
+}
+
+// callback function for receiving UDP packets
 static void udp_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *sender_addr,
                             uint16_t sender_port,
                             const uip_ipaddr_t *receiver_addr,
                             uint16_t receiver_port, const uint8_t *data,
                             uint16_t datalen) {
+  struct packet_time_sync sync;
+
   printf("Received packet, len:%u\n", datalen);
+  if (datalen != sizeof(struct packet_time_sync)) {
+    printf("Invalid packet\n");
+    return;
+  }
+  memcpy(&sync, data, sizeof(sync));
+  if (sync.header.packet_type != PACKET_TYPE_TIME_SYNC) {
+    printf("Unexpected packet type: %u\n", sync.header.packet_type);
+    return;
+  }
+  time_offset = (int32_t)sync.master_time - (int32_t)clock_seconds();
+  printf("Time synced, master_time: %lu, offset: %ld\n",
+         (unsigned long)sync.master_time, (long)time_offset);
+}
+
+static clock_time_t random_send_interval(void) {
+  // Random interval between 1 and TIMEOUT_SENSOR_SEND_S seconds 
+  return CLOCK_SECOND * (1 + random_rand() % TIMEOUT_SENSOR_SEND_S);
 }
 
 PROCESS_THREAD(wildfire_sensor_node, ev, data) {
-  static struct etimer timer;
-  uip_ipaddr_t dest_ipaddr;
-  uint16_t my_short_id = (linkaddr_node_addr.u8[LINKADDR_SIZE - 2] << 8) |
-                         linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
-  static struct packet_header out_data;
-  out_data.node_id = my_short_id;
-  out_data.header_type = PACKET_TYPE_SENSOR;
-  out_data.packet_data = 32;
+  static struct etimer sensor_timer;
+  static struct etimer send_timer;
   static bool joined_dag = false;
-  uint8_t random_output;
+  static uip_ipaddr_t dest_ipaddr;
+  bool emergency;
 
   PROCESS_BEGIN();
 
-  etimer_set(&timer, CLOCK_SECOND * 1);
   simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT,
                       udp_rx_callback);
+  etimer_set(&sensor_timer, CLOCK_SECOND * SENSOR_CHECK_INTERVAL_S);
+  etimer_set(&send_timer, random_send_interval());
 
   while (1) {
+    PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&sensor_timer) ||
+                             etimer_expired(&send_timer));
 
-    PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&timer));
-    etimer_reset(&timer);
     if (!(NETSTACK_ROUTING.node_is_reachable() &&
           NETSTACK_ROUTING.get_root_ipaddr(&dest_ipaddr))) {
       if (joined_dag) {
         joined_dag = false;
         printf("Left DODAG\n");
       }
-      continue;
-    }
-    if (!joined_dag) {
+    } else if (!joined_dag) {
       joined_dag = true;
       printf("Joined DODAG\n");
     }
-    random_output = random_rand() % 256;
-    out_data.packet_data = random_output;
-    printf("Sending packet, type: %u, data: %u\n", out_data.header_type,
-           out_data.packet_data);
-    simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), &dest_ipaddr);
+
+    if (etimer_expired(&sensor_timer)) {
+      etimer_reset(&sensor_timer);
+      emergency = check_sensor();
+      if (emergency && joined_dag) {
+        printf("Emergency detected, code: %u\n", emergency_code);
+        send_sensor_package(&dest_ipaddr);
+        etimer_set(&send_timer, random_send_interval());
+      }
+    }
+
+    if (etimer_expired(&send_timer)) {
+      if (joined_dag) {
+        send_sensor_package(&dest_ipaddr);
+      }
+      etimer_set(&send_timer, random_send_interval());
+    }
   }
 
   PROCESS_END();
 }
-/*---------------------------------------------------------------------------*/
