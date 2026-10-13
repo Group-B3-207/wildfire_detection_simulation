@@ -15,12 +15,13 @@ PROCESS(wildfire_sensor_node, "Sensor node process");
 AUTOSTART_PROCESSES(&wildfire_sensor_node);
 
 // Packet types and structures
-
+/*Already in Common h
 #define PACKET_TYPE_TIME_SYNC 3
 struct packet_time_sync {
   struct packet_header header;
   uint32_t master_time;
 };
+*/
 
 #define SENSOR_CHECK_INTERVAL_S 10
 
