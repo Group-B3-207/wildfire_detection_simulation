@@ -52,7 +52,7 @@ static uint32_t synced_time(void) {
 
 // random function to simulate sensor data changes
 static uint8_t random_walk(uint8_t value, uint8_t max) {
-  int16_t next = (int16_t)value + (int16_t)(random_rand() % 4) - 2;
+  int16_t next = (int16_t)value + (int16_t)(random_rand() % 5) - 2;
   if (next < 0) {
     next = 0;
   }
@@ -116,7 +116,7 @@ static void send_sensor_package(const uip_ipaddr_t *dest_ipaddr) {
   reset_cycle();
 }
 
-// callback function for receiving UDP packets
+// callback function to handle time sync packets
 static void udp_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *sender_addr,
                             uint16_t sender_port,
@@ -125,26 +125,32 @@ static void udp_rx_callback(struct simple_udp_connection *c,
                             uint16_t datalen) {
   struct packet_time_sync sync;
 
+  // Check if the received packet is a time sync and has correct length
   printf("Received packet, len:%u\n", datalen);
   if (datalen != sizeof(struct packet_time_sync)) {
     printf("Invalid packet\n");
     return;
   }
+ 
+  // Copy the received data into the sync structure and check the packet type
   memcpy(&sync, data, sizeof(sync));
   if (sync.header.packet_type != PACKET_TYPE_TIME_SYNC) {
     printf("Unexpected packet type: %u\n", sync.header.packet_type);
     return;
   }
+  // Calculate the time offset based on the master time and local clock
   time_offset = (int32_t)sync.master_time - (int32_t)clock_seconds();
   printf("Time synced, master_time: %lu, offset: %ld\n",
          (unsigned long)sync.master_time, (long)time_offset);
 }
 
+// Generates a random interval to avoid collisions and synchronize sensor readings across nodes
 static clock_time_t random_send_interval(void) {
   // Random interval between 1 and TIMEOUT_SENSOR_SEND_S seconds 
   return CLOCK_SECOND * (1 + random_rand() % TIMEOUT_SENSOR_SEND_S);
 }
 
+// Main process for the sensor node
 PROCESS_THREAD(wildfire_sensor_node, ev, data) {
   static struct etimer sensor_timer;
   static struct etimer send_timer;
