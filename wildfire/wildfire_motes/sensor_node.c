@@ -10,7 +10,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#include <stdio.h> 
+#include <stdio.h>
 PROCESS(wildfire_sensor_node, "Sensor node process");
 AUTOSTART_PROCESSES(&wildfire_sensor_node);
 
@@ -25,25 +25,26 @@ struct packet_time_sync {
 
 #define SENSOR_CHECK_INTERVAL_S 10
 
-// Simulated sensor ranges and emergency thresholds 
+// Simulated sensor ranges and emergency thresholds
 #define TEMPERATURE_INITIAL 25
 #define TEMPERATURE_MAX 100
 #define HUMIDITY_INITIAL 50
 #define HUMIDITY_MAX 100
 #define THRESHOLD_TEMPERATURE 50
 #define THRESHOLD_HUMIDITY 15
-#define SMOKE_PROBABILITY 200 // 1 in N readings detects smoke 
+#define SMOKE_PROBABILITY 200 // 1 in N readings detects smoke
 
 static struct simple_udp_connection udp_conn;
 
-//static values so when the node "sleeps" it will resume with the same values
+// static values so when the node "sleeps" it will resume with the same values
 static uint8_t temperature = TEMPERATURE_INITIAL;
 static uint8_t humidity = HUMIDITY_INITIAL;
-static uint8_t low_humidity = HUMIDITY_INITIAL;
+static uint8_t min_humidity = HUMIDITY_INITIAL;
 static uint8_t max_temperature = TEMPERATURE_INITIAL;
 static enum SENSOR_EMERGENCY_CODE emergency_code = SENSOR_EMERGENCY_CODE_NONE;
+static uint16_t node_id;
 
-// Offset between our clock and the master clock set by time_sync packets 
+// Offset between our clock and the master clock set by time_sync packets
 static int32_t time_offset = 0;
 
 // Returns the current time in seconds adjusted by the time offset
@@ -65,18 +66,18 @@ static uint8_t random_walk(uint8_t value, uint8_t max) {
 
 // Resets the low humidity and max temperature values
 static void reset_cycle(void) {
-  low_humidity = humidity;
+  min_humidity = humidity;
   max_temperature = temperature;
   emergency_code = SENSOR_EMERGENCY_CODE_NONE;
 }
 
-// Reads simulated sensors, returns true if an emergency was detected 
+// Reads simulated sensors, returns true if an emergency was detected
 static bool check_sensor(void) {
   temperature = random_walk(temperature, TEMPERATURE_MAX);
   humidity = random_walk(humidity, HUMIDITY_MAX);
 
-  if (humidity < low_humidity) {
-    low_humidity = humidity;
+  if (humidity < min_humidity) {
+    min_humidity = humidity;
   }
   if (temperature > max_temperature) {
     max_temperature = temperature;
@@ -99,10 +100,11 @@ static void send_sensor_package(const uip_ipaddr_t *dest_ipaddr) {
   struct packet_sensor_data out_data;
 
   out_data.header.packet_type = PACKET_TYPE_SENSOR;
+  out_data.header.node_id = node_id;
   out_data.emergency_code = emergency_code;
   out_data.humidity_value = humidity;
   out_data.temperature_value = temperature;
-  out_data.low_humidity_value = low_humidity;
+  out_data.min_humidity_value = min_humidity;
   out_data.max_temperature_value = max_temperature;
   out_data.jump_counter = 0;
 
@@ -110,9 +112,10 @@ static void send_sensor_package(const uip_ipaddr_t *dest_ipaddr) {
          "low_hum: %u, emergency: %u\n",
          (unsigned long)synced_time(), out_data.temperature_value,
          out_data.humidity_value, out_data.max_temperature_value,
-         out_data.low_humidity_value, out_data.emergency_code);
+         out_data.min_humidity_value, out_data.emergency_code);
 
-  // Send the packet via UDP, udp_conn, data package, size of data package, destination IP address
+  // Send the packet via UDP, udp_conn, data package, size of data package,
+  // destination IP address
   simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
   reset_cycle();
 }
@@ -132,7 +135,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     printf("Invalid packet\n");
     return;
   }
- 
+
   // Copy the received data into the sync structure and check the packet type
   memcpy(&sync, data, sizeof(sync));
   if (sync.header.packet_type != PACKET_TYPE_TIME_SYNC) {
@@ -145,12 +148,14 @@ static void udp_rx_callback(struct simple_udp_connection *c,
          (unsigned long)sync.master_time, (long)time_offset);
 }
 
-// Generates a random interval to avoid collisions and synchronize sensor readings across nodes
+// Generates a random interval to avoid collisions and synchronize sensor
+// readings across nodes
 static clock_time_t random_send_interval(void) {
-  // Random interval between 1 and TIMEOUT_SENSOR_SEND_S seconds 
+  // Random interval between 1 and TIMEOUT_SENSOR_SEND_S seconds
   return CLOCK_SECOND * (1 + random_rand() % TIMEOUT_SENSOR_SEND_S);
 }
 
+extern uint8_t is_base_station;
 // Main process for the sensor node
 PROCESS_THREAD(wildfire_sensor_node, ev, data) {
   static struct etimer sensor_timer;
@@ -158,6 +163,9 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
   static bool joined_dag = false;
   static uip_ipaddr_t dest_ipaddr;
   bool emergency;
+  is_base_station = 0;
+  node_id = (linkaddr_node_addr.u8[LINKADDR_SIZE - 2] << 8) |
+            linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
 
   PROCESS_BEGIN();
 

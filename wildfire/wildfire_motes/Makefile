@@ -4,6 +4,7 @@ all: $(CONTIKI_PROJECT)
 PLATFORMS_EXCLUDE += sky z1
 
 PROJECT_SOURCEFILES += base_station_module.cpp
+PROJECT_SOURCEFILES += bs_shared.c 
 
 CONTIKI = ../..
 

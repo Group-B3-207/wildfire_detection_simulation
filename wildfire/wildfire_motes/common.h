@@ -20,6 +20,7 @@ enum SENSOR_EMERGENCY_CODE {
 
 struct packet_header {
   enum PACKET_TYPE packet_type;
+  uint16_t node_id;
 };
 
 struct packet_sensor_data {
@@ -27,7 +28,7 @@ struct packet_sensor_data {
   enum SENSOR_EMERGENCY_CODE emergency_code;
   uint8_t humidity_value;
   uint8_t temperature_value;
-  uint8_t low_humidity_value;
+  uint8_t min_humidity_value;
   uint8_t max_temperature_value;
   uint8_t jump_counter;
 };
@@ -35,11 +36,12 @@ struct packet_sensor_data {
 struct packet_processed_data {
   struct packet_header header;
   enum SENSOR_EMERGENCY_CODE emergency_code;
+  uint64_t data_amount;
   float longitude_data;
   float lattitude_data;
   uint8_t avg_humidity_value;
   uint8_t avg_temperature_value;
-  uint8_t low_humidity_value;
+  uint8_t min_humidity_value;
   uint8_t max_temperature_value;
   uint8_t jump_counter;
 };
@@ -50,7 +52,7 @@ struct data_request {
 
 struct packet_time_sync {
   struct packet_header header;
-  uint32_t master_time; 
+  uint32_t master_time;
 };
 #define UDP_CLIENT_PORT 8765
 #define UDP_SERVER_PORT 5678

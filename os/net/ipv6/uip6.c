@@ -71,6 +71,10 @@
  * the packet back to the peer.
  */
 
+#include <stdint.h>
+
+uint8_t is_base_station = 0;
+
 #include "net/ipv6/multicast/uip-mcast6.h"
 #include "net/ipv6/uip-arch.h"
 #include "net/ipv6/uip-ds6.h"
@@ -82,6 +86,43 @@
 #include "net/routing/routing.h"
 #include "sys/cc.h"
 #include <stdio.h>
+/* Returns the protocol of the first non-extension header, or 0xFF if truncated
+ */
+static uint8_t final_proto(void) {
+  const uint8_t *buf = (const uint8_t *)UIP_IP_BUF;
+  uint8_t proto = UIP_IP_BUF->proto;
+  uint16_t off = UIP_IPH_LEN;
+
+  while (1) {
+    switch (proto) {
+    case UIP_PROTO_HBHO:    /* 0  */
+    case UIP_PROTO_DESTO:   /* 60 */
+    case UIP_PROTO_ROUTING: /* 43 */
+      if (off + 2 > uip_len) {
+        return 0xFF;
+      }
+      proto = buf[off];
+      off += ((uint16_t)buf[off + 1] + 1) * 8;
+      break;
+    case UIP_PROTO_FRAG: /* 44, fixed 8 bytes */
+      if (off + 8 > uip_len) {
+        return 0xFF;
+      }
+      proto = buf[off];
+      off += 8;
+      break;
+    default:
+      return proto;
+    }
+  }
+}
+extern void base_station_snoop(const uint8_t *packet_data, uint16_t len);
+
+__attribute__((weak)) void base_station_snoop(const uint8_t *packet_data,
+                                              uint16_t len) {
+  (void)packet_data;
+  (void)len;
+}
 #if UIP_TCP
 #include "lib/csprng.h"
 #include "lib/random.h"
@@ -1412,12 +1453,17 @@ void uip_process(uint8_t flag) {
          */
         goto send;
       }
-
-      LOG_INFO("Forwarding packet to next hop, dest: ");
-      LOG_INFO_6ADDR(&UIP_IP_BUF->destipaddr);
-      LOG_INFO_("\n");
-      UIP_STAT(++uip_stat.ip.forwarded);
-      goto send;
+      if (is_base_station == 1 && final_proto() == UIP_PROTO_UDP) {
+        base_station_snoop((const uint8_t *)UIP_IP_BUF, uip_len);
+        UIP_STAT(++uip_stat.ip.drop);
+        goto drop;
+      } else {
+        LOG_INFO("Forwarding packet to next hop, dest: ");
+        LOG_INFO_6ADDR(&UIP_IP_BUF->destipaddr);
+        LOG_INFO_("\n");
+        UIP_STAT(++uip_stat.ip.forwarded);
+        goto send;
+      }
     } else {
       if ((uip_is_addr_linklocal(&UIP_IP_BUF->srcipaddr)) &&
           (!uip_is_addr_unspecified(&UIP_IP_BUF->srcipaddr)) &&
