@@ -32,7 +32,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
                             uint16_t datalen) {
   struct packet_header header;
 
-  printf("central server received packet (%u bytes\n)", datalen);
+  printf("central server received packet (%u bytes)\n", datalen);
 
   if (datalen < sizeof(struct packet_header)) {
     printf("invalid packet\n");
@@ -51,7 +51,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
 
     if (datalen != sizeof(struct packet_processed_data)) {
       printf("incompllete packet information, breaking processing and sending "
-             "data request");
+             "data request\n");
 
       struct data_request request;
       request.header.packet_type = PACKET_TYPE_DATA_REQUEST;

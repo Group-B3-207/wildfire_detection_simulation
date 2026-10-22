@@ -8,7 +8,7 @@ PROJECT_SOURCEFILES += bs_shared.c
 
 CONTIKI = ../..
 
-#1 for custom, 0 for RPL-LITE
-ROUTING_CUSTOM = 0
+#0 for original, 1 for standard, 2 for malicious
+CHOSEN_NET = 1
 
 include $(CONTIKI)/Makefile.include

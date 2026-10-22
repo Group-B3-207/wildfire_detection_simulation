@@ -3,7 +3,7 @@ all: $(CONTIKI_PROJECT)
 
 CONTIKI = ../..
 
-#1 for custom, 0 for RPL-LITE
-ROUTING_CUSTOM = 1
+#0 for original, 1 for standard, 2 for malicious
+CHOSEN_NET = 2
 
 include $(CONTIKI)/Makefile.include
