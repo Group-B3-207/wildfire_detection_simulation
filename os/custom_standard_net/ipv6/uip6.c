@@ -73,8 +73,6 @@
 
 #include <stdint.h>
 
-uint8_t is_base_station = 0;
-
 #include "net/ipv6/multicast/uip-mcast6.h"
 #include "net/ipv6/uip-arch.h"
 #include "net/ipv6/uip-ds6.h"
@@ -86,6 +84,10 @@ uint8_t is_base_station = 0;
 #include "net/routing/routing.h"
 #include "sys/cc.h"
 #include <stdio.h>
+
+void *ctxt = NULL;
+uint8_t (*package_forward_callback)(const uint8_t *packet_data, uint16_t len,
+                                    void *ctxt) = NULL;
 /* Returns the protocol of the first non-extension header, or 0xFF if truncated
  */
 static uint8_t final_proto(void) {
@@ -116,13 +118,34 @@ static uint8_t final_proto(void) {
     }
   }
 }
-extern void base_station_snoop(const uint8_t *packet_data, uint16_t len);
+uint8_t parse_udp_headers(const uint8_t *buf, uint16_t len, uint16_t *off_out) {
 
-__attribute__((weak)) void base_station_snoop(const uint8_t *packet_data,
-                                              uint16_t len) {
-  (void)packet_data;
-  (void)len;
+  uint8_t proto = buf[6]; /* IPv6 next header */
+  uint16_t off = 40;
+
+  while (proto == 0 || proto == 43 || proto == 60 || proto == 44) {
+    if (off + 8 > len)
+      return 0xFF;
+    uint8_t next = buf[off];
+    off += (proto == 44) ? 8 : ((uint16_t)buf[off + 1] + 1) * 8;
+    proto = next;
+  }
+  *off_out = off;
+  return proto;
 }
+
+uint8_t snoop(const uint8_t *packet_data, uint16_t len) {
+  uint16_t off;
+  if (!(parse_udp_headers(packet_data, len, &off) == 17 &&
+        off + 8 + 16 <= len)) {
+    return 0;
+  }
+
+  const struct packet_sensor_data *payload =
+      (struct packet_sensor_data *)(packet_data + off + 8); /* your out_data */
+  return package_forward_callback((uint8_t *)payload, len, ctxt);
+}
+
 #if UIP_TCP
 #include "lib/csprng.h"
 #include "lib/random.h"
@@ -1453,17 +1476,17 @@ void uip_process(uint8_t flag) {
          */
         goto send;
       }
-      if (is_base_station == 1 && final_proto() == UIP_PROTO_UDP) {
-        base_station_snoop((const uint8_t *)UIP_IP_BUF, uip_len);
+      // CUSTOM FORWARDING
+      if (final_proto() == UIP_PROTO_UDP && package_forward_callback) {
+        if (!snoop((const uint8_t *)UIP_IP_BUF, uip_len)) {
+          UIP_STAT(++uip_stat.ip.forwarded);
+          goto send;
+        }
         UIP_STAT(++uip_stat.ip.drop);
         goto drop;
-      } else {
-        LOG_INFO("Forwarding packet to next hop, dest: ");
-        LOG_INFO_6ADDR(&UIP_IP_BUF->destipaddr);
-        LOG_INFO_("\n");
-        UIP_STAT(++uip_stat.ip.forwarded);
-        goto send;
       }
+      UIP_STAT(++uip_stat.ip.forwarded);
+      goto send;
     } else {
       if ((uip_is_addr_linklocal(&UIP_IP_BUF->srcipaddr)) &&
           (!uip_is_addr_unspecified(&UIP_IP_BUF->srcipaddr)) &&

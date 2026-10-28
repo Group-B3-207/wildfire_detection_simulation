@@ -51,8 +51,10 @@
 
 #include <inttypes.h>
 #include <limits.h>
+#include <stdbool.h>
 
 /* Log configuration */
+#include "rpl-conf.h"
 #include "sys/log.h"
 #define LOG_MODULE "RPL"
 #define LOG_LEVEL LOG_LEVEL_RPL

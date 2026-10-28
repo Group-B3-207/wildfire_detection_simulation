@@ -1,0 +1,19 @@
+CONTIKI_PROJECT = central_server sensor_node test base_station
+all: $(CONTIKI_PROJECT)
+
+PLATFORMS_EXCLUDE += sky z1
+
+
+PROJECTDIRS += os_wrappers/udp_package_forwarding
+PROJECTDIRS += os_wrappers/rpl_dag
+
+PROJECT_SOURCEFILES += package_forward_callbacks.c
+PROJECT_SOURCEFILES += base_station_package_forward_callback.c
+PROJECT_SOURCEFILES += dio_info.c
+
+CONTIKI = ../
+
+#0 for original, 1 for standard, 2 for malicious
+CHOSEN_NET = 1
+
+include $(CONTIKI)/Makefile.include
