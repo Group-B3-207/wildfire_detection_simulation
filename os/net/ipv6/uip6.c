@@ -86,6 +86,8 @@ uint8_t is_base_station = 0;
 #include "net/routing/routing.h"
 #include "sys/cc.h"
 #include <stdio.h>
+
+#include "net/routing/rpl-lite/rpl.h"
 /* Returns the protocol of the first non-extension header, or 0xFF if truncated
  */
 static uint8_t final_proto(void) {
@@ -1458,11 +1460,27 @@ void uip_process(uint8_t flag) {
         UIP_STAT(++uip_stat.ip.drop);
         goto drop;
       } else {
-        LOG_INFO("Forwarding packet to next hop, dest: ");
-        LOG_INFO_6ADDR(&UIP_IP_BUF->destipaddr);
-        LOG_INFO_("\n");
-        UIP_STAT(++uip_stat.ip.forwarded);
-        goto send;
+        if (!curr_instance.is_corrupted){
+          LOG_INFO("Forwarding packet to next hop, dest: ");
+          LOG_INFO_6ADDR(&UIP_IP_BUF->destipaddr);
+          LOG_INFO_("\n");
+          UIP_STAT(++uip_stat.ip.forwarded);
+          goto send;
+        }
+        else{
+          uint8_t proto;
+          uint8_t *last_hdr = uipbuf_get_last_header(uip_buf, uip_len, &proto);
+
+          if(last_hdr != NULL && proto == UIP_PROTO_UDP &&
+            uip_len >= (last_hdr - uip_buf) + UIP_UDPH_LEN + 4) {
+            uint8_t *payload = last_hdr + UIP_UDPH_LEN;
+            if(memcmp(payload, "fire", 4) == 0) {
+              goto drop;
+            }
+          }
+          goto send;
+        }
+        
       }
     } else {
       if ((uip_is_addr_linklocal(&UIP_IP_BUF->srcipaddr)) &&

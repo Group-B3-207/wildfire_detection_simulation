@@ -361,6 +361,10 @@ rpl_dag_update_state(void)
 
   /* Finally, update metric container */
   curr_instance.of->update_metric_container();
+
+  /* If node is corrupted fake rank data */
+  if (curr_instance.is_corrupted)
+    curr_instance.dag.rank = ROOT_RANK;
 }
 /*---------------------------------------------------------------------------*/
 static rpl_nbr_t *
