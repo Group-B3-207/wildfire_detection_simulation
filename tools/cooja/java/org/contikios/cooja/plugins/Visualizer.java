@@ -101,6 +101,7 @@ import org.contikios.cooja.plugins.skins.AddressVisualizerSkin;
 import org.contikios.cooja.plugins.skins.AttributeVisualizerSkin;
 import org.contikios.cooja.plugins.skins.DGRMVisualizerSkin;
 import org.contikios.cooja.plugins.skins.GridVisualizerSkin;
+import org.contikios.cooja.plugins.skins.CustomVisualizerSkin;
 import org.contikios.cooja.plugins.skins.IDVisualizerSkin;
 import org.contikios.cooja.plugins.skins.LEDVisualizerSkin;
 import org.contikios.cooja.plugins.skins.LogVisualizerSkin;
@@ -111,6 +112,7 @@ import org.contikios.cooja.plugins.skins.TrafficVisualizerSkin;
 import org.contikios.cooja.plugins.skins.UDGMVisualizerSkin;
 import org.contikios.cooja.util.Annotations;
 import org.contikios.cooja.util.EventTriggers;
+import org.contikios.cooja.MoteType;
 import org.contikios.mrm.MRMVisualizerSkin;
 import org.jdom2.Element;
 import org.slf4j.Logger;
@@ -131,6 +133,22 @@ import org.slf4j.LoggerFactory;
  * @author Fredrik Osterlind
  * @author Enrico Jorns
  */
+
+class Box2D {
+    public int x;
+    public int y;
+    public int width;
+    public int height;
+
+    public Box2D(int x, int y, int width, int height) {
+        this.x = x;
+        this.y = y;
+        this.width = width;
+        this.height = height;
+    }
+
+}
+
 @ClassDescription("Network")
 @PluginType(PluginType.PType.SIM_STANDARD_PLUGIN)
 public class Visualizer extends VisPlugin implements HasQuickHelp {
@@ -163,6 +181,99 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
         SELECTING
     }
 
+    enum MoteTypeEnum {
+        SENSOR,
+        BASE,
+        ROOT,
+        UNKNOWN;
+
+    }
+
+    private void toTriangleCords(Box2D box, int[] x_points, int[] y_points) {
+        for (int i = 0; i < 3; i++) {
+            double angle = -Math.PI / 2 + i * 2 * Math.PI / 3;
+            x_points[i] = box.x + (int) (box.width * 2 * Math.cos(angle));
+            y_points[i] = box.y + (int) (box.height * 2 * Math.sin(angle));
+        }
+    }
+
+    private void drawMoteOutline(MoteTypeEnum mote_type,
+            Graphics g, Box2D box, Color color) {
+        g.setColor(color);
+        switch (mote_type) {
+            case SENSOR:
+                g.drawOval(box.x - box.width, box.y - box.height, 2 * box.width,
+                        2 * box.height);
+                break;
+            case BASE:
+                int[] x_points = new int[3];
+                int[] y_points = new int[3];
+                toTriangleCords(box, x_points, y_points);
+                g.drawPolygon(x_points, y_points, 3);
+                break;
+            case ROOT:
+                g.drawRect(box.x - box.width, box.y - box.height, box.width * 2, box.height * 2);
+                break;
+            case UNKNOWN:
+                g.drawOval(box.x - box.width, box.y - box.height, 2 * box.width,
+                        2 * box.height);
+                break;
+        }
+    }
+
+    private void drawMoteFill(MoteTypeEnum mote_type,
+            Graphics g, Box2D box, Color color) {
+        g.setColor(color);
+        switch (mote_type) {
+            case SENSOR:
+                g.fillOval(box.x - box.width, box.y - box.height, 2 * box.width,
+                        2 * box.height);
+                break;
+            case BASE:
+                int[] x_points = new int[3];
+                int[] y_points = new int[3];
+                toTriangleCords(box, x_points, y_points);
+                g.fillPolygon(x_points, y_points, 3);
+                break;
+            case ROOT:
+                g.fillRect(box.x - box.width, box.y - box.height, box.width * 2, box.height * 2);
+                break;
+            case UNKNOWN:
+                g.fillOval(box.x - box.width, box.y - box.height, 2 * box.width,
+                        2 * box.height);
+                break;
+        }
+    }
+
+    private void getCustomMoteColor(MoteTypeEnum mote_type, Color[] mote_colors) {
+        switch (mote_type) {
+            case SENSOR:
+                // Light green
+                mote_colors[0] = Color.getHSBColor((float) (132.0 / 360.0), (float) 1.0, (float) 1.0);
+                break;
+            case BASE:
+                // Light yellow
+                mote_colors[0] = Color.getHSBColor((float) (53.0 / 360.0), (float) 1.0, (float) 1.0);
+                break;
+            case ROOT:
+                // Light blue
+                mote_colors[0] = Color.getHSBColor((float) (204.0 / 360.0), (float) 1.0, (float) 1.0);
+                break;
+            case UNKNOWN:
+                mote_colors[0] = Color.WHITE;
+                break;
+        }
+    }
+
+    private Boolean isCustomMoteMalicious(Mote mote) {
+        Object out = mote.getProperty("malicious");
+        if (out != null) {
+            return (Boolean) (out);
+        } else {
+            return false;
+        }
+    }
+
     /* All selected motes */
     public final Set<Mote> selectedMotes = new HashSet<>();
     /* Mote that was under curser while mouse press */
@@ -186,6 +297,7 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
         registerVisualizerSkin(LEDVisualizerSkin.class);
         registerVisualizerSkin(TrafficVisualizerSkin.class);
         registerVisualizerSkin(PositionVisualizerSkin.class);
+        registerVisualizerSkin(CustomVisualizerSkin.class);
         registerVisualizerSkin(GridVisualizerSkin.class);
         registerVisualizerSkin(MoteTypeVisualizerSkin.class);
         registerVisualizerSkin(AttributeVisualizerSkin.class);
@@ -361,6 +473,7 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
                     skin.paintBeforeMotes(g);
                 }
                 paintMotes(g);
+
                 for (VisualizerSkin skin : currentSkins) {
                     skin.paintAfterMotes(g);
                 }
@@ -394,7 +507,7 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
             }
 
         };
-        canvas.setBackground(Color.BLUE);
+        canvas.setBackground(Color.WHITE);
         viewportTransform = new AffineTransform();
 
         this.add(BorderLayout.CENTER, canvas);
@@ -1094,11 +1207,37 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
             int x = pixelCoord.x;
             int y = pixelCoord.y;
 
+            MoteType type = mote.getType();
+            String mote_description = type.getDescription().strip();
+            MoteTypeEnum type_enum;
+            if (mote_description.equals("root")) {
+                type_enum = MoteTypeEnum.ROOT;
+            } else if (mote_description.equals("base")) {
+                type_enum = MoteTypeEnum.BASE;
+            } else if (mote_description.equals("sensor")) {
+                type_enum = MoteTypeEnum.SENSOR;
+            } else {
+                type_enum = MoteTypeEnum.UNKNOWN;
+            }
+            getCustomMoteColor(type_enum, moteColors);
+
+            if (isCustomMoteMalicious(mote)) {
+                moteColors[0] = new Color(255, 125, 125);
+            }
+
+            int[] x_points = new int[3];
+            int[] y_points = new int[3];
+
+            for (int i = 0; i < 3; i++) {
+                double angle = -Math.PI / 2 + i * 2 * Math.PI / 3;
+                x_points[i] = x + (int) (MOTE_RADIUS * 2 * Math.cos(angle));
+                y_points[i] = y + (int) (MOTE_RADIUS * 2 * Math.sin(angle));
+            }
+
             if (!highlightedMotes.isEmpty() && highlightedMotes.contains(mote)) {
-                g.setColor(HIGHLIGHT_COLOR);
-                g.fillOval(x - MOTE_RADIUS, y - MOTE_RADIUS, 2 * MOTE_RADIUS,
-                        2 * MOTE_RADIUS);
+                drawMoteFill(type_enum, g, new Box2D(x, y, MOTE_RADIUS, MOTE_RADIUS), HIGHLIGHT_COLOR);
             } else if (moteColors.length >= 2) {
+                // I dont know what this does - Martin
                 g.setColor(moteColors[0]);
                 g.fillOval(x - MOTE_RADIUS, y - MOTE_RADIUS, 2 * MOTE_RADIUS,
                         2 * MOTE_RADIUS);
@@ -1106,30 +1245,23 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
                 g.setColor(moteColors[1]);
                 g.fillOval(x - MOTE_RADIUS / 2, y - MOTE_RADIUS / 2, MOTE_RADIUS,
                         MOTE_RADIUS);
-
             } else if (moteColors.length == 1) {
-                g.setColor(moteColors[0]);
-                g.fillOval(x - MOTE_RADIUS, y - MOTE_RADIUS, 2 * MOTE_RADIUS,
-                        2 * MOTE_RADIUS);
+                drawMoteFill(type_enum, g, new Box2D(x, y, MOTE_RADIUS, MOTE_RADIUS), moteColors[0]);
             }
 
             if (getSelectedMotes().contains(mote)) {
                 /*
+                 *
                  * If mote is selected, highlight with red circle
                  * and semitransparent gray overlay
                  */
-                g.setColor(new Color(51, 102, 255));
-                g.drawOval(x - MOTE_RADIUS, y - MOTE_RADIUS, 2 * MOTE_RADIUS,
-                        2 * MOTE_RADIUS);
-                g.drawOval(x - MOTE_RADIUS - 1, y - MOTE_RADIUS - 1, 2 * MOTE_RADIUS + 2,
-                        2 * MOTE_RADIUS + 2);
-                g.setColor(new Color(128, 128, 128, 128));
-                g.fillOval(x - MOTE_RADIUS, y - MOTE_RADIUS, 2 * MOTE_RADIUS,
-                        2 * MOTE_RADIUS);
+                Color selection_color = new Color(51, 102, 255);
+                drawMoteFill(type_enum, g, new Box2D(x, y, MOTE_RADIUS, MOTE_RADIUS), Color.WHITE);
+                drawMoteOutline(type_enum, g, new Box2D(x, y, MOTE_RADIUS, MOTE_RADIUS),
+                        selection_color);
             } else {
-                g.setColor(Color.BLACK);
-                g.drawOval(x - MOTE_RADIUS, y - MOTE_RADIUS, 2 * MOTE_RADIUS,
-                        2 * MOTE_RADIUS);
+                drawMoteOutline(type_enum, g, new Box2D(x, y, MOTE_RADIUS, MOTE_RADIUS), Color.BLACK);
+
             }
         }
     }

@@ -53,90 +53,91 @@ import org.contikios.cooja.motes.AbstractWakeupMote;
  * memory to the core, lets the Contiki system handle one event,
  * fetches the updated memory and finally polls all interfaces again.
  *
- * @author      Fredrik Osterlind
+ * @author Fredrik Osterlind
  */
 public class ContikiMote extends AbstractWakeupMote<ContikiMoteType, SectionMoteMemory> {
-  private final ArrayList<PolledBeforeActiveTicks> polledBeforeActive = new ArrayList<>();
-  private final ArrayList<PolledAfterActiveTicks> polledAfterActive = new ArrayList<>();
-  private final ArrayList<PolledBeforeAllTicks> polledBeforePassive = new ArrayList<>();
-  private final ArrayList<PolledAfterAllTicks> polledAfterPassive = new ArrayList<>();
+    private final ArrayList<PolledBeforeActiveTicks> polledBeforeActive = new ArrayList<>();
+    private final ArrayList<PolledAfterActiveTicks> polledAfterActive = new ArrayList<>();
+    private final ArrayList<PolledBeforeAllTicks> polledBeforePassive = new ArrayList<>();
+    private final ArrayList<PolledAfterAllTicks> polledAfterPassive = new ArrayList<>();
 
-  /**
-   * Creates a new mote of given type.
-   * Both the initial mote memory and the interface handler
-   * are supplied from the mote type.
-   *
-   * @param moteType Mote type
-   * @param sim Mote's simulation
-   */
-  ContikiMote(ContikiMoteType moteType, Simulation sim) throws MoteType.MoteTypeCreationException {
-    super(moteType, moteType.createInitialMemory(), sim);
-    moteInterfaces.init(this);
-    for (var intf : moteInterfaces.getInterfaces()) {
-      if (intf instanceof PolledBeforeActiveTicks intf2) {
-        polledBeforeActive.add(intf2);
-      }
-      if (intf instanceof PolledAfterActiveTicks intf2) {
-        polledAfterActive.add(intf2);
-      }
-      if (intf instanceof PolledBeforeAllTicks intf2) {
-        polledBeforePassive.add(intf2);
-      }
-      if (intf instanceof PolledAfterAllTicks intf2) {
-        polledAfterPassive.add(intf2);
-      }
-    }
-    requestImmediateWakeup();
-  }
-
-  /**
-   * Ticks mote once. This is done by first polling all interfaces
-   * and letting them act on the stored memory before the memory is set. Then
-   * the mote is ticked, and the new memory is received.
-   * Finally, all interfaces are allowing to act on the new memory in order to
-   * discover relevant changes. This method also schedules the next mote tick time
-   * depending on Contiki specifics; pending timers and polled processes.
-   *
-   * @param simTime Current simulation time
-   */
-  @Override
-  protected void execute(long simTime) {
-    // (Jan 2023, Java 17/IntelliJ): Keep the interface actions in explicit for-loops,
-    // so costs are clearly attributed in performance profiles.
-    for (var moteInterface : polledBeforeActive) {
-      moteInterface.doActionsBeforeTick();
-    }
-    for (var moteInterface : polledBeforePassive) {
-      moteInterface.doActionsBeforeTick();
+    /**
+     * Creates a new mote of given type.
+     * Both the initial mote memory and the interface handler
+     * are supplied from the mote type.
+     *
+     * @param moteType Mote type
+     * @param sim      Mote's simulation
+     */
+    ContikiMote(ContikiMoteType moteType, Simulation sim) throws MoteType.MoteTypeCreationException {
+        super(moteType, moteType.createInitialMemory(), sim);
+        moteInterfaces.init(this);
+        for (var intf : moteInterfaces.getInterfaces()) {
+            if (intf instanceof PolledBeforeActiveTicks intf2) {
+                polledBeforeActive.add(intf2);
+            }
+            if (intf instanceof PolledAfterActiveTicks intf2) {
+                polledAfterActive.add(intf2);
+            }
+            if (intf instanceof PolledBeforeAllTicks intf2) {
+                polledBeforePassive.add(intf2);
+            }
+            if (intf instanceof PolledAfterAllTicks intf2) {
+                polledAfterPassive.add(intf2);
+            }
+        }
+        requestImmediateWakeup();
     }
 
-    /* Check if pre-boot time */
-    var moteTime = moteInterfaces.getClock().getTime();
-    if (moteTime < 0) {
-      scheduleNextWakeup(simTime + Math.abs(moteTime));
-      return;
+    /**
+     * Ticks mote once. This is done by first polling all interfaces
+     * and letting them act on the stored memory before the memory is set. Then
+     * the mote is ticked, and the new memory is received.
+     * Finally, all interfaces are allowing to act on the new memory in order to
+     * discover relevant changes. This method also schedules the next mote tick time
+     * depending on Contiki specifics; pending timers and polled processes.
+     *
+     * @param simTime Current simulation time
+     */
+    @Override
+    protected void execute(long simTime) {
+        // (Jan 2023, Java 17/IntelliJ): Keep the interface actions in explicit
+        // for-loops,
+        // so costs are clearly attributed in performance profiles.
+        for (var moteInterface : polledBeforeActive) {
+            moteInterface.doActionsBeforeTick();
+        }
+        for (var moteInterface : polledBeforePassive) {
+            moteInterface.doActionsBeforeTick();
+        }
+
+        /* Check if pre-boot time */
+        var moteTime = moteInterfaces.getClock().getTime();
+        if (moteTime < 0) {
+            scheduleNextWakeup(simTime + Math.abs(moteTime));
+            return;
+        }
+
+        /* Copy mote memory to Contiki */
+        ContikiMoteType.setCoreMemory(moteMemory);
+
+        /* Handle a single Contiki events */
+        moteType.tick();
+
+        /* Copy mote memory from Contiki */
+        ContikiMoteType.getCoreMemory(moteMemory);
+
+        moteMemory.pollForMemoryChanges();
+        for (var moteInterface : polledAfterActive) {
+            moteInterface.doActionsAfterTick();
+        }
+        for (var moteInterface : polledAfterPassive) {
+            moteInterface.doActionsAfterTick();
+        }
     }
 
-    /* Copy mote memory to Contiki */
-    ContikiMoteType.setCoreMemory(moteMemory);
-
-    /* Handle a single Contiki events */
-    moteType.tick();
-
-    /* Copy mote memory from Contiki */
-    ContikiMoteType.getCoreMemory(moteMemory);
-
-    moteMemory.pollForMemoryChanges();
-    for (var moteInterface : polledAfterActive) {
-      moteInterface.doActionsAfterTick();
+    @Override
+    public String toString() {
+        return "Contiki " + getID();
     }
-    for (var moteInterface : polledAfterPassive) {
-      moteInterface.doActionsAfterTick();
-    }
-  }
-
-  @Override
-  public String toString() {
-    return "Contiki " + getID();
-  }
 }
