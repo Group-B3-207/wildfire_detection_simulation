@@ -4,11 +4,13 @@
 #include "helpers/common.h"
 #include "net/routing/routing.h"
 #include "netstack.h"
+#include "os_wrappers/rpl_dag/dio_info.h"
 #include "os_wrappers/udp_package_forwarding/package_forward_callbacks.h"
 #include "process.h"
 #include "simple-udp.h"
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 PROCESS(wildfire_base_station, "Base station process");
 AUTOSTART_PROCESSES(&wildfire_base_station);
@@ -30,6 +32,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
   my_short_id = (linkaddr_node_addr.u8[LINKADDR_SIZE - 2] << 8) |
                 linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
 
+  PROCESS_BEGIN();
   set_package_forwarding_ctxt(&callback_ctxt);
   set_package_forwarding_callback(base_station_package_forward_callback);
   callback_ctxt.x_cordinates = &x_cordinates;
@@ -37,7 +40,6 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
   callback_ctxt.name = &wildfire_base_station;
   callback_ctxt.mote_id = &my_short_id;
 
-  PROCESS_BEGIN();
   simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT, NULL);
 
   etimer_set(&timer, CLOCK_SECOND * 10);
@@ -50,7 +52,15 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
     }
     if (ev == serial_line_event_message && data != NULL) {
       char *msg = (char *)data;
-      printf("Base station received: %s\n", msg);
+      printf("Base station received via serial: %s\n", msg);
+      if (!strcmp(msg, "malicious")) {
+        printf("Base station becomes malicious hihi\n");
+        callback_ctxt.data_ready = false;
+        set_package_forwarding_callback(
+            selective_forwarding_package_forward_callback);
+        // set_package_forwarding_callback(black_hole_package_forward_callback);
+        set_sinkhole(true);
+      }
     }
 
     if (!(NETSTACK_ROUTING.node_is_reachable() &&

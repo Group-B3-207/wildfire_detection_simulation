@@ -5,7 +5,8 @@
 
 void set_package_forwarding_callback(
     package_forwarding_callback_t _package_forward_callback) {
-  package_forward_callback = _package_forward_callback;
+  swap_callback = _package_forward_callback;
+  should_swap_callback = 1;
 }
 
 void set_package_forwarding_ctxt(void *_ctxt) { ctxt = _ctxt; }

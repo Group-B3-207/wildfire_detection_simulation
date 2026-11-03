@@ -12,6 +12,8 @@ typedef drop_packet_t (*package_forwarding_callback_t)(
     const struct packet_sensor_data *, uint16_t, void *);
 extern void *ctxt;
 extern package_forwarding_callback_t package_forward_callback;
+extern package_forwarding_callback_t swap_callback;
+extern uint8_t should_swap_callback;
 
 void set_package_forwarding_callback(package_forwarding_callback_t);
 
