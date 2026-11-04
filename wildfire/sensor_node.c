@@ -192,7 +192,7 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
       etimer_reset(&sensor_timer);
       emergency = check_sensor();
       if (emergency && joined_dag) {
-        printf("Emergency detected, code: %u\n", emergency_code);
+        // emergency detected
         send_sensor_package(&dest_ipaddr);
         etimer_set(&send_timer, random_send_interval());
       }
