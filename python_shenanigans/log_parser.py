@@ -33,29 +33,7 @@ print(emergencies, sensor_node_sent, base_station_sent, central_server_received)
 
 
 
-"""
-log = []
 
-with open('wildfire/logging/loglistener.txt') as f:
-    lines = f.readlines()
-    
-
-    
-    for line in lines:        
-        values = line.split("\t")
-        br = values[2].split("\n")
-        br = br[0].split(": ")
-        br.pop(0)
-        
-        nmbrs = []
-        for i in br:
-            try:
-                hi = int(i.split(", ")[0])
-                nmbrs.append(hi)
-            except:
-                print("hi")
-        print(nmbrs)
-"""
 
 """ printf("1 sent package temp: %u, hum: %u, max_temp: %u, "
          "low_hum: %u, emergency: %u\n",
