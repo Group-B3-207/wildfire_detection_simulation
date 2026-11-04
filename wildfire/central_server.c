@@ -33,8 +33,6 @@ static void udp_rx_callback(struct simple_udp_connection *c,
                             uint16_t datalen) {
   struct packet_header header;
 
-  printf("central server received packet (%u bytes)\n", datalen);
-
   if (datalen < sizeof(struct packet_header)) {
     printf("invalid packet\n");
     return;
@@ -51,8 +49,8 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     struct packet_processed_data packet;
 
     if (datalen != sizeof(struct packet_processed_data)) {
-      printf("incompllete packet information, breaking processing and sending "
-             "data request\n");
+      // incompllete packet information, breaking processing and sending data request
+      printf("3 sent package data request\n");
 
       struct data_request request;
       request.header.packet_type = PACKET_TYPE_DATA_REQUEST;
@@ -67,20 +65,15 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     base_station_known = true;
     last_response_time = clock_time();
 
-    printf("Processed sensor package received:\n");
-    printf("--Source: %u\n", packet.header.node_id);
-    printf("--Data amount: %lu\n", packet.data_amount);
-    printf("--Emergency code: %u\n", packet.emergency_code);
-    printf("--Longitude: %f\n", (double)packet.longitude_data);
-    printf("--Latitude: %f\n", (double)packet.lattitude_data);
-    printf("--Average humidity: %u\n", packet.avg_humidity_value);
-    printf("--Average temperature: %u\n", packet.avg_temperature_value);
-    printf("--Low humidity: %u\n", packet.min_humidity_value);
-    printf("--Maximum temperature: %u\n", packet.max_temperature_value);
-    printf("--Jump counter: %u\n", packet.jump_counter);
+    printf("3 received package source: %u, data_amount: %u, emergency_code: %u, 
+            avg_humidity: %u, avg_temperature: %u, min_humidity: %u, max_temperature: %u,
+            jump_counter: %u\n",
+          packet.header.node_id, packet.data_amount, packet.emergency_code,
+          packet.avg_humidity_value, packet.avg_temperature_value, packet.min_humidity_value,
+          packet.max_temperature_value, packet.jump_counter)
     break;
   case PACKET_TYPE_DATA_REQUEST:
-    printf("received data request packet\n");
+    printf("3 received data request\n");
     // dont know what to do here, cemtral server even receives these?
     break;
   default:
