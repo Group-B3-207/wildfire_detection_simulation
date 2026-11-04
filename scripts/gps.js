@@ -12,9 +12,9 @@ for (var i = 0; i < motes.length; i++) {
     var p = motes[i].getInterfaces().getPosition();
     var mem = motes[i].getMemory();
 
-    log.log("x " + p.getXCoordinate() + " y " + p.getYCoordinate() + "\n" );
-    writeFloat(mem,"x_cordinates",p.getXCoordinate());
-    writeFloat(mem,"y_cordinates",p.getYCoordinate());
+    log.log("x " + p.getXCoordinate() + " y " + p.getYCoordinate() + "\n");
+    writeFloat(mem, "x_cordinates", p.getXCoordinate());
+    writeFloat(mem, "y_cordinates", p.getYCoordinate());
 
 }
 log.testOK();
