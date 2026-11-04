@@ -68,7 +68,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
       continue;
     }
     if (callback_ctxt.data_ready) {
-      printf("2 sent package avg temp %u, avg hum %u, min hum %u, max temp %u\n",
+      printf("2 sent package avg temp: %u, avg hum: %u, min hum: %u, max temp: %u\n",
              callback_ctxt.out_packet.avg_temperature_value,
              callback_ctxt.out_packet.avg_humidity_value,
              callback_ctxt.out_packet.min_humidity_value,
