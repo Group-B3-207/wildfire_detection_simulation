@@ -49,7 +49,7 @@ static uint16_t node_id;
 static int32_t time_offset = 0;
 
 // Returns the current time in seconds adjusted by the time offset
-static uint32_t synced_time(void) {
+__attribute__((unused)) static uint32_t synced_time(void) {
   return (uint32_t)((int32_t)clock_seconds() + time_offset);
 }
 
