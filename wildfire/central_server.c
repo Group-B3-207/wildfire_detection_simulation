@@ -65,12 +65,12 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     base_station_known = true;
     last_response_time = clock_time();
 
-    printf("3 received package source: %u, data_amount: %u, emergency_code: %u, 
-            avg_humidity: %u, avg_temperature: %u, min_humidity: %u, max_temperature: %u,
-            jump_counter: %u\n",
-          packet.header.node_id, packet.data_amount, packet.emergency_code,
-          packet.avg_humidity_value, packet.avg_temperature_value, packet.min_humidity_value,
-          packet.max_temperature_value, packet.jump_counter)
+    printf("3 received package source: %lu, data_amount: %lu, emergency_code: %lu, "
+            "avg_humidity: %lu, avg_temperature: %lu, min_humidity: %lu, max_temperature: %lu, "
+            "jump_counter: %lu\n",
+          (unsigned long)packet.header.node_id, (unsigned long)packet.data_amount, (unsigned long)packet.emergency_code,
+          (unsigned long)packet.avg_humidity_value, (unsigned long)packet.avg_temperature_value, (unsigned long)packet.min_humidity_value,
+          (unsigned long)packet.max_temperature_value, (unsigned long)packet.jump_counter);
     break;
   case PACKET_TYPE_DATA_REQUEST:
     printf("3 received data request\n");
