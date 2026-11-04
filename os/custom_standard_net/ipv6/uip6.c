@@ -88,6 +88,10 @@
 void *ctxt = NULL;
 uint8_t (*package_forward_callback)(const uint8_t *packet_data, uint16_t len,
                                     void *ctxt) = NULL;
+
+uint8_t (*swap_callback)(const uint8_t *packet_data, uint16_t len,
+                         void *ctxt) = NULL;
+uint8_t should_swap_callback = 0;
 /* Returns the protocol of the first non-extension header, or 0xFF if truncated
  */
 static uint8_t final_proto(void) {
@@ -1477,6 +1481,11 @@ void uip_process(uint8_t flag) {
         goto send;
       }
       // CUSTOM FORWARDING
+      if (should_swap_callback) {
+        printf("Swapping callback\n");
+        package_forward_callback = swap_callback;
+        should_swap_callback = 0;
+      }
       if (final_proto() == UIP_PROTO_UDP && package_forward_callback) {
         if (!snoop((const uint8_t *)UIP_IP_BUF, uip_len)) {
           UIP_STAT(++uip_stat.ip.forwarded);
