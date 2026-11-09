@@ -7,10 +7,7 @@ void rpl_timers_dio_reset(const char *str);
 
 static struct ctimer insist_timer;
 
-/* Definicion que faltaba: declarada extern en dio_info.h y usada aqui en
-   set_version_attack, pero sin definir en ningun .c -> error de link en los
-   tres motetypes. Debe vivir en este archivo (dio_info.o lo enlazan los tres).
-   El ataque de version no esta cableado en rpl-icmp6.c, es solo un stub. */
+
 bool version_attack_active = false;
 
 void set_dag_rank(uint16_t _dag_rank) {
@@ -20,7 +17,7 @@ void set_dag_rank(uint16_t _dag_rank) {
 static void insist_cb(void *ptr) {
     if (sinkhole_active) {
         rpl_timers_dio_reset("Sinkhole insist");
-        ctimer_reset(&insist_timer);   /* reprograma, sin drift */
+        ctimer_reset(&insist_timer);  
     }
 }
 
