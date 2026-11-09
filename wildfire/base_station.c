@@ -49,7 +49,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
     }
     if (ev == serial_line_event_message && data != NULL) {
       char *msg = (char *)data;
-      printf("Base station received via serial: %s\n", msg);
+      printf("2 received package source: %s\n", msg);
       if (!strcmp(msg, "malicious")) {
         printf("Base station becomes malicious hihi\n");
         callback_ctxt.data_ready = false;
@@ -65,7 +65,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
       continue;
     }
     if (callback_ctxt.data_ready) {
-      printf("sending data, avg temp %u, avg hum %u, min hum %u, max temp %u\n",
+      printf("2 sent package avg temp: %u, avg hum: %u, min hum: %u, max temp: %u\n",
              callback_ctxt.out_packet.avg_temperature_value,
              callback_ctxt.out_packet.avg_humidity_value,
              callback_ctxt.out_packet.min_humidity_value,
