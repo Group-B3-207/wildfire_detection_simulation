@@ -71,8 +71,6 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     printf("--Source: %u\n", packet.header.node_id);
     printf("--Data amount: %lu\n", packet.data_amount);
     printf("--Emergency code: %u\n", packet.emergency_code);
-    printf("--Longitude: %f\n", (double)packet.longitude_data);
-    printf("--Latitude: %f\n", (double)packet.lattitude_data);
     printf("--Average humidity: %u\n", packet.avg_humidity_value);
     printf("--Average temperature: %u\n", packet.avg_temperature_value);
     printf("--Low humidity: %u\n", packet.min_humidity_value);
