@@ -40,7 +40,7 @@ static uint16_t node_id;
 
 static int32_t time_offset = 0;
 
-static uint32_t synced_time(void) {
+__attribute__((unused)) static uint32_t synced_time(void) {
   return (uint32_t)((int32_t)clock_seconds() + time_offset);
 }
 
@@ -101,11 +101,11 @@ static void send_sensor_package(const uip_ipaddr_t *dest_ipaddr) {
   out_data.max_temperature_value = max_temperature;
   out_data.jump_counter = 0;
 
-  printf("[t=%lu] Sending sensor package, temp: %u, hum: %u, max_temp: %u, "
+  printf("1 sent package temp: %u, hum: %u, max_temp: %u, "
          "low_hum: %u, emergency: %u\n",
-         (unsigned long)synced_time(), out_data.temperature_value,
-         out_data.humidity_value, out_data.max_temperature_value,
-         out_data.min_humidity_value, out_data.emergency_code);
+         out_data.temperature_value, out_data.humidity_value,
+         out_data.max_temperature_value, out_data.min_humidity_value,
+         out_data.emergency_code);
 
   simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
 
