@@ -195,6 +195,12 @@ public final class Simulation {
         }
     };
 
+    public void reset() {
+        for (var m : motes.toArray(new Mote[0])) {
+            doRemoveMote(m);
+        }
+    }
+
     /**
      * Creates a new simulation
      */

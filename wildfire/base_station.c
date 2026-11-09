@@ -2,6 +2,7 @@
 #include "dev/serial-line.h"
 #include "etimer.h"
 #include "helpers/common.h"
+#include "helpers/serial_parser.h"
 #include "net/routing/routing.h"
 #include "netstack.h"
 #include "os_wrappers/rpl_dag/dio_info.h"
@@ -47,16 +48,33 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
     if (ev == PROCESS_EVENT_TIMER && etimer_expired(&timer)) {
       etimer_reset(&timer);
     }
+
     if (ev == serial_line_event_message && data != NULL) {
       char *msg = (char *)data;
       printf("Base station received via serial: %s\n", msg);
-      if (!strcmp(msg, "malicious")) {
-        printf("Base station becomes malicious hihi\n");
-        callback_ctxt.data_ready = false;
+      enum MSGType msg_type = parse_serial_msg(msg);
+      switch (msg_type) {
+      case MSGTypeBlackhole:
+        set_package_forwarding_callback(black_hole_package_forward_callback);
+        break;
+      case MSGTypeSelectiveForwarding:
         set_package_forwarding_callback(
-            selective_forwarding_package_forward_callback);
-        // set_package_forwarding_callback(black_hole_package_forward_callback);
+            selective_forwarding_package_forward_callback_base);
+        break;
+      case MSGTypeSinkhole:
         set_sinkhole(true);
+        break;
+      case MSGTypeVersion:
+        set_version_attack(true);
+        break;
+      case MSGTypeNormal:
+        set_package_forwarding_callback(base_station_package_forward_callback);
+        set_sinkhole(false);
+        set_version_attack(false);
+        break;
+      case MSGTypeUndefined:
+        printf("Base station received invalid msg via serial\n");
+        break;
       }
     }
 

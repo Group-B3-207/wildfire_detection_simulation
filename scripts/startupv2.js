@@ -1,21 +1,38 @@
-load("scripts/utility/add_mote.js")
-load("scripts/utility/globals.js")
-load("scripts/utility/random.js")
-var BASE_STATION_AMOUNT = 20
-var SENSOR_AMOUNT = 200
+load("scripts/utility/add_mote.js");
+load("scripts/utility/globals.js");
+load("scripts/utility/random.js");
+var BASE_STATION_AMOUNT = 9;
+var SENSOR_AMOUNT = 30;
 
 var DISTANCE_BETWEEN_BASE = TX_DISTANCE - 5
-var MIN_DISTANCE = 30
+var MIN_DISTANCE = 20;
 
-var MAX_PR_ROW = 4
+var MAX_PR_ROW = 3;
 
 var CENTER_CORD = { x: 0, y: 0 };
 
-var RANDOM_SEED = 67
-var RANDOM_OFFSET_X = TX_DISTANCE - 10
-var RANDOM_OFFSET_Y = TX_DISTANCE - 10
+var RANDOM_SEED = 67;
+var RANDOM_OFFSET_X = TX_DISTANCE - 10;
+var RANDOM_OFFSET_Y = TX_DISTANCE - 10;
 
-var MAX_ATTEMPTS = 100
+var MAX_ATTEMPTS = 100;
+
+//Between 0 and 1 
+var MALICIOUS_CHANCE = 0.2;
+
+//If malicious, then the chance that each occurs 
+var SINKHOLE_CHANCE = 0.3;
+
+//Cannot be both. Tested via generaing number between 0 and 1. 
+//If num < blackhole, then blackhole 
+//If blackhole < num < blackhole + selective, then selective 
+//If blackhole + selective < num, then none 
+//I.e. Selective is 0.3, blackhole is 0.2, num is 0.4, then selective as 0.2 < 0.4 < (0.2 + 0.3)
+//Blackhole is returned first, so lets say blackhole 1.0, selective 1.0, then always blackhole
+var SELECTIVE_FORWARDING_CHANCE = 0.3;
+var BLACKHOLE_CHANCE = 0.2;
+//There is a chance that even if node is malicious, that it does not perform any malicious actions. ¯\_(ツ)_/¯, nothing to do about that.
+//
 
 function get_mote_distance(mote1, mote2) {
     return Math.sqrt(Math.pow(mote1.x - mote2.x, 2) + Math.pow(mote1.y - mote2.y, 2));
@@ -40,10 +57,35 @@ function generate_random_mote_cordinate(rng, minX, minY, maxX, maxY) {
     return { x: x, y: y }
 }
 
+function is_malicious(rng, malicious_chance) {
+    return gen_random(rng) < malicious_chance;
+}
+
+function is_sinkhole_active(rng, malicious_chance) {
+    return gen_random(rng) < malicious_chance;
+}
+
+function is_forwarding_active(rng, blackhole_chance, selective_forwarding_chance) {
+    var ran_num = gen_random(rng);
+    if (ran_num < blackhole_chance) {
+        return FORWARDING_BLACKHOLE_INDEX;
+    }
+    if (ran_num < blackhole_chance + selective_forwarding_chance) {
+        return FORWARDING_SELECTIVE_INDEX;
+    }
+    return FORWARDING_NONE_INDEX;
+}
+
+function gen_malicious_actives(rng) {
+    return { sinkhole: is_sinkhole_active(rng, SINKHOLE_CHANCE), forwarding: is_forwarding_active(rng, BLACKHOLE_CHANCE, SELECTIVE_FORWARDING_CHANCE) };
+}
+
 
 function main() {
     var mote_types = load_base_motes();
     var placed_motes = [];
+
+    var rng = construct_rng(RANDOM_SEED);
 
     add_mote_simulation(mote_types.central, CENTER_CORD)
     placed_motes.push(CENTER_CORD)
@@ -61,12 +103,11 @@ function main() {
             if (mote_cord.x === CENTER_CORD.x && mote_cord.y === CENTER_CORD.y) {
                 mote_cord.y += DISTANCE_BETWEEN_BASE / 2;
             }
-            add_mote_simulation(mote_types.base, mote_cord);
+            add_mote_simulation(mote_types.base, mote_cord, is_malicious(rng, MALICIOUS_CHANCE), gen_malicious_actives(rng));
             placed_motes.push(mote_cord);
         }
         remaining_base_stations -= to_add;
     }
-    var rng = construct_rng(RANDOM_SEED);
     var placed_sensor_amount = 0;
     for (var i = 0; i < SENSOR_AMOUNT; i++) {
         var attempts = 0;
@@ -77,8 +118,10 @@ function main() {
                 start_y - RANDOM_OFFSET_Y,
                 start_x + grid_width + RANDOM_OFFSET_X,
                 start_y + grid_height + RANDOM_OFFSET_Y);
-            if (!mote_in_range_of_motes(random_cord, placed_motes, MIN_DISTANCE)) {
-                add_mote_simulation(mote_types.sensor, random_cord);
+            var in_central_range = mote_in_range(random_cord, CENTER_CORD, TX_DISTANCE);
+            var in_min_range = mote_in_range_of_motes(random_cord, placed_motes, MIN_DISTANCE);
+            if (!(in_central_range || in_min_range)) {
+                add_mote_simulation(mote_types.sensor, random_cord, is_malicious(rng, MALICIOUS_CHANCE), gen_malicious_actives(rng));
                 placed_motes.push(random_cord);
                 placed_sensor_amount += 1;
                 break;

@@ -26,7 +26,10 @@ default_package_forward_callback(const struct packet_sensor_data *packet_data,
 drop_packet_t base_station_package_forward_callback(
     const struct packet_sensor_data *packet_data, uint16_t len, void *ctxt);
 
-drop_packet_t selective_forwarding_package_forward_callback(
+drop_packet_t selective_forwarding_package_forward_callback_sensor(
+    const struct packet_sensor_data *packet_data, uint16_t len, void *ctxt);
+
+drop_packet_t selective_forwarding_package_forward_callback_base(
     const struct packet_sensor_data *packet_data, uint16_t len, void *ctxt);
 
 drop_packet_t black_hole_package_forward_callback(

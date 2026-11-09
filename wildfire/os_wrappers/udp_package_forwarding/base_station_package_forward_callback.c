@@ -97,3 +97,39 @@ base_station_package_forward_callback(const struct packet_sensor_data *payload,
   process_poll(bs_ctxt->name);
   return DROP_PACKET;
 }
+
+drop_packet_t selective_forwarding_package_forward_callback_base(
+    const struct packet_sensor_data *payload, uint16_t len, void *ctxt) {
+
+  if (!ctxt) {
+    printf("base station callback no ctxt provided\n");
+    return DROP_PACKET;
+  }
+  struct base_station_callback_ctxt_t *bs_ctxt =
+      (struct base_station_callback_ctxt_t *)ctxt;
+  printf("Forward payload, hum %u, temp %u, min hum %u, max temp %u\n",
+         payload->humidity_value, payload->temperature_value,
+         payload->min_humidity_value, payload->max_temperature_value);
+  if (payload->emergency_code == SENSOR_EMERGENCY_CODE_NONE) {
+    return DROP_PACKET;
+  }
+
+  extract_tempature_values(bs_ctxt, payload);
+  bs_ctxt->stored_data_amount += 1;
+
+  if (payload->emergency_code != SENSOR_EMERGENCY_CODE_NONE) {
+    bs_ctxt->packet_copy.emergency_code = payload->emergency_code;
+  }
+  if (!can_write(bs_ctxt, payload)) {
+    return DROP_PACKET;
+  }
+  etimer_reset(&bs_ctxt->timer);
+
+  assign_packet_copy(bs_ctxt);
+
+  reset_ctxt(bs_ctxt);
+
+  bs_ctxt->data_ready = true;
+  process_poll(bs_ctxt->name);
+  return DROP_PACKET;
+}

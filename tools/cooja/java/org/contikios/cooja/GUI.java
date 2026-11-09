@@ -1292,6 +1292,44 @@ public class GUI {
         return menuMotePlugins;
     }
 
+    public JMenu createCustomMoteMaliciousSubmenu(Mote mote) {
+        JMenu menuMotePlugins = new JMenu("Malicious state for " + mote);
+
+        Action sinkholeToggle = new AbstractAction("Toggle sinkhole") {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                Boolean sinkhole_active = (Boolean) mote.getProperty("sinkhole");
+                mote.setProperty("sinkhole", !sinkhole_active);
+            }
+        };
+
+        Action blackholeToggle = new AbstractAction("Toggle blackhole") {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                Boolean blackhole_active = (Boolean) mote.getProperty("blackhole");
+                mote.setProperty("blackhole", !blackhole_active);
+                mote.setProperty("selective_forwarding", false);
+            }
+        };
+
+        Action selective_forwardingToggle = new AbstractAction("Toggle selective_forwarding") {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                Boolean selective_forwarding_active = (Boolean) mote.getProperty("selective_forwarding");
+                mote.setProperty("blackhole", false);
+                mote.setProperty("selective_forwarding", !selective_forwarding_active);
+            }
+        };
+
+        JMenuItem sinkhole_button = new JMenuItem(sinkholeToggle);
+        JMenuItem blackhole_button = new JMenuItem(blackholeToggle);
+        JMenuItem selective_forwarding__button = new JMenuItem(selective_forwardingToggle);
+        menuMotePlugins.add(sinkhole_button);
+        menuMotePlugins.add(blackhole_button);
+        menuMotePlugins.add(selective_forwarding__button);
+        return menuMotePlugins;
+    }
+
     /**
      * Reload currently configured simulation, which may include recompiling
      * Contiki-NG.

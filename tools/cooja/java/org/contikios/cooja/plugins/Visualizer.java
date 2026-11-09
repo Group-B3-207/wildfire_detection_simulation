@@ -110,6 +110,7 @@ import org.contikios.cooja.plugins.skins.MoteTypeVisualizerSkin;
 import org.contikios.cooja.plugins.skins.PositionVisualizerSkin;
 import org.contikios.cooja.plugins.skins.TrafficVisualizerSkin;
 import org.contikios.cooja.plugins.skins.UDGMVisualizerSkin;
+import org.contikios.cooja.plugins.skins.MaliciousVisualizerSkin;
 import org.contikios.cooja.util.Annotations;
 import org.contikios.cooja.util.EventTriggers;
 import org.contikios.cooja.MoteType;
@@ -301,6 +302,7 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
         registerVisualizerSkin(GridVisualizerSkin.class);
         registerVisualizerSkin(MoteTypeVisualizerSkin.class);
         registerVisualizerSkin(AttributeVisualizerSkin.class);
+        registerVisualizerSkin(MaliciousVisualizerSkin.class);
     }
     private final ArrayList<VisualizerSkin> currentSkins = new ArrayList<>();
 
@@ -415,8 +417,17 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
         });
         JMenu zoomMenu = new JMenu("Zoom");
 
+        Action resetSim = new AbstractAction("Reset") {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                simulation.reset();
+            }
+        };
+        JMenuItem reset_item = new JMenuItem(resetSim);
+
         menuBar.add(viewMenu);
         menuBar.add(zoomMenu);
+        menuBar.add(reset_item);
 
         this.setJMenuBar(menuBar);
 
@@ -665,6 +676,7 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
                     // Add registered mote actions.
                     for (final Mote mote : motes) {
                         menu.add(Cooja.createMotePluginsSubmenu(mote));
+                        menu.add(Cooja.createCustomMoteMaliciousSubmenu(mote));
                         for (var menuActionClass : moteMenuActions) {
                             try {
                                 final MoteMenuAction menuAction = menuActionClass.getDeclaredConstructor()
@@ -802,6 +814,7 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
         registerMoteMenuAction(ShowLEDMoteMenuAction.class);
         registerMoteMenuAction(ShowSerialMoteMenuAction.class);
 
+        registerMoteMenuAction(TurnMaliciousMoteMenuAction.class);
         registerMoteMenuAction(MoveMoteMenuAction.class);
         registerMoteMenuAction(DeleteMoteMenuAction.class);
 
@@ -1673,6 +1686,31 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
             }
             viewer.setSelectedInterface(desc);
             viewer.pack();
+        }
+    }
+
+    protected static class TurnMaliciousMoteMenuAction implements MoteMenuAction {
+
+        @Override
+        public boolean isEnabled(Visualizer visualizer, Mote mote) {
+            return true;
+        }
+
+        @Override
+        public String getDescription(Visualizer visualizer, Mote mote) {
+            return "Toggle malicous on" + mote;
+
+        }
+
+        @Override
+        public void doAction(Visualizer visualizer, Mote mote) {
+            /*
+             * If the currently clicked mote is note in the current mote selection,
+             * select it exclusively
+             */
+
+            Boolean is_malicious = (Boolean) mote.getProperty("malicious");
+            mote.setProperty("malicious", !is_malicious);
         }
     }
 

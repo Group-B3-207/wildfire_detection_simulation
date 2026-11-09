@@ -6,10 +6,12 @@ PLATFORMS_EXCLUDE += sky z1
 
 PROJECTDIRS += os_wrappers/udp_package_forwarding
 PROJECTDIRS += os_wrappers/rpl_dag
+PROJECTDIRS += helpers 
 
 PROJECT_SOURCEFILES += package_forward_callbacks.c
 PROJECT_SOURCEFILES += base_station_package_forward_callback.c
 PROJECT_SOURCEFILES += dio_info.c
+PROJECT_SOURCEFILES += serial_parser.c
 
 CONTIKI = ../
 
