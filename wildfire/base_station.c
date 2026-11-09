@@ -17,8 +17,6 @@ AUTOSTART_PROCESSES(&wildfire_base_station);
 enum MOTE_TYPE node_type = MOTE_TYPE_BASE_STATION;
 static struct simple_udp_connection udp_conn;
 
-static float x_cordinates = 0;
-static float y_cordinates = 0;
 static uint16_t my_short_id = 0;
 extern void (*forward_callback)(const struct packet_sensor_data *payload,
                                 uint16_t len);
@@ -35,8 +33,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
   PROCESS_BEGIN();
   set_package_forwarding_ctxt(&callback_ctxt);
   set_package_forwarding_callback(base_station_package_forward_callback);
-  callback_ctxt.x_cordinates = &x_cordinates;
-  callback_ctxt.y_cordinates = &y_cordinates;
+
   callback_ctxt.name = &wildfire_base_station;
   callback_ctxt.mote_id = &my_short_id;
 

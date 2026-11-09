@@ -29,8 +29,6 @@ static void assign_packet_copy(struct base_station_callback_ctxt_t *bs_ctxt) {
   bs_ctxt->packet_copy.data_amount = bs_ctxt->stored_data_amount;
   bs_ctxt->packet_copy.header.packet_type = PACKET_TYPE_PROCESSED;
   bs_ctxt->packet_copy.header.node_id = *bs_ctxt->mote_id;
-  bs_ctxt->packet_copy.longitude_data = *bs_ctxt->y_cordinates;
-  bs_ctxt->packet_copy.lattitude_data = *bs_ctxt->x_cordinates;
 }
 static void
 extract_tempature_values(struct base_station_callback_ctxt_t *bs_ctxt,
@@ -55,9 +53,6 @@ extract_tempature_values(struct base_station_callback_ctxt_t *bs_ctxt,
 }
 static uint8_t can_write(struct base_station_callback_ctxt_t *bs_ctxt,
                          const struct packet_sensor_data *payload) {
-  if (!(*bs_ctxt->x_cordinates && *bs_ctxt->y_cordinates)) {
-    return false;
-  }
   if (!etimer_expired(&bs_ctxt->timer)) {
     if (payload->emergency_code == SENSOR_EMERGENCY_CODE_NONE) {
       return false;

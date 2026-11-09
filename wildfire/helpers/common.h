@@ -43,8 +43,6 @@ struct packet_processed_data {
   struct packet_header header;
   enum SENSOR_EMERGENCY_CODE emergency_code;
   uint64_t data_amount;
-  float longitude_data;
-  float lattitude_data;
   uint8_t avg_humidity_value;
   uint8_t avg_temperature_value;
   uint8_t min_humidity_value;
