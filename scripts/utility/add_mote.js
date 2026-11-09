@@ -74,35 +74,25 @@ var FORWARDING_SELECTIVE_INDEX = 2;
  *
  *@param {ContikiMoteType} mote_type - The type of mote to add, gotten from add mote type
  *@param {{x:number,y:number}} cord - Cordinate to add mote to simulation
- *@param {bool} malicious - True if mode is malicious 
  *@param {{sinkhole:bool,forwarding:number}} malicious_active- Structure of which malicious modes to activate 
  */
 
-function add_mote_simulation(mote_type, cord, malicious = false, malicious_active = {}) {
+function add_mote_simulation(mote_type, cord, malicious_active = {}) {
     var mote = mote_type.generateMote(sim);
     mote.getInterfaces().getMoteID().setMoteID(total_motes + 1);
 
     mote.getInterfaces().getPosition().setCoordinates(cord.x, cord.y, 0);
-    mote.setProperty("malicious", false);
     mote.setProperty("sinkhole", false);
     mote.setProperty("blackhole", false);
     mote.setProperty("selective_forwarding", false);
-    if (malicious) {
-        log.log("I am malicious: ");
-        log.log(malicious_active.sinkhole);
-        log.log(" ")
-        log.log(malicious_active.forwarding);
-        log.log("\n")
-        mote.setProperty("malicious", true);
-        if (malicious_active.sinkhole) {
-            mote.setProperty("sinkhole", true);
-        }
-        if (malicious_active.forwarding === FORWARDING_BLACKHOLE_INDEX) {
-            mote.setProperty("blackhole", true);
-        }
-        if (malicious_active.forwarding === FORWARDING_SELECTIVE_INDEX) {
-            mote.setProperty("selective_forwarding", true);
-        }
+    if (malicious_active.sinkhole) {
+        mote.setProperty("sinkhole", true);
+    }
+    if (malicious_active.forwarding === FORWARDING_BLACKHOLE_INDEX) {
+        mote.setProperty("blackhole", true);
+    }
+    if (malicious_active.forwarding === FORWARDING_SELECTIVE_INDEX) {
+        mote.setProperty("selective_forwarding", true);
     }
     total_motes += 1;
     sim.addMote(mote);

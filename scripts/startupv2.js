@@ -17,9 +17,6 @@ var RANDOM_OFFSET_Y = TX_DISTANCE - 10;
 
 var MAX_ATTEMPTS = 100;
 
-//Between 0 and 1 
-var MALICIOUS_CHANCE = 0.2;
-
 //If malicious, then the chance that each occurs 
 var SINKHOLE_CHANCE = 0.3;
 
@@ -57,9 +54,6 @@ function generate_random_mote_cordinate(rng, minX, minY, maxX, maxY) {
     return { x: x, y: y }
 }
 
-function is_malicious(rng, malicious_chance) {
-    return gen_random(rng) < malicious_chance;
-}
 
 function is_sinkhole_active(rng, malicious_chance) {
     return gen_random(rng) < malicious_chance;
@@ -103,7 +97,7 @@ function main() {
             if (mote_cord.x === CENTER_CORD.x && mote_cord.y === CENTER_CORD.y) {
                 mote_cord.y += DISTANCE_BETWEEN_BASE / 2;
             }
-            add_mote_simulation(mote_types.base, mote_cord, is_malicious(rng, MALICIOUS_CHANCE), gen_malicious_actives(rng));
+            add_mote_simulation(mote_types.base, mote_cord, gen_malicious_actives(rng));
             placed_motes.push(mote_cord);
         }
         remaining_base_stations -= to_add;
@@ -121,7 +115,7 @@ function main() {
             var in_central_range = mote_in_range(random_cord, CENTER_CORD, TX_DISTANCE);
             var in_min_range = mote_in_range_of_motes(random_cord, placed_motes, MIN_DISTANCE);
             if (!(in_central_range || in_min_range)) {
-                add_mote_simulation(mote_types.sensor, random_cord, is_malicious(rng, MALICIOUS_CHANCE), gen_malicious_actives(rng));
+                add_mote_simulation(mote_types.sensor, random_cord, gen_malicious_actives(rng));
                 placed_motes.push(random_cord);
                 placed_sensor_amount += 1;
                 break;

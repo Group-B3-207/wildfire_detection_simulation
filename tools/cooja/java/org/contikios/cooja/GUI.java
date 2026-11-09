@@ -1294,36 +1294,48 @@ public class GUI {
 
     public JMenu createCustomMoteMaliciousSubmenu(Mote mote) {
         JMenu menuMotePlugins = new JMenu("Malicious state for " + mote);
-
-        Action sinkholeToggle = new AbstractAction("Toggle sinkhole") {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                Boolean sinkhole_active = (Boolean) mote.getProperty("sinkhole");
-                mote.setProperty("sinkhole", !sinkhole_active);
+        Boolean sinkhole_active = (Boolean) mote.getProperty("sinkhole");
+        Boolean blackhole_active = (Boolean) mote.getProperty("blackhole");
+        Boolean selective_forwarding_active = (Boolean) mote.getProperty("selective_forwarding");
+        if (sinkhole_active == null || blackhole_active == null || selective_forwarding_active == null) {
+            return menuMotePlugins;
+        }
+        JCheckBoxMenuItem sinkhole_button = new JCheckBoxMenuItem("Sinkhole", sinkhole_active);
+        sinkhole_button.addItemListener(e -> {
+            if (sinkhole_button.isSelected()) {
+                mote.setProperty("sinkhole", true);
+            } else {
+                mote.setProperty("sinkhole", false);
             }
-        };
+        });
 
-        Action blackholeToggle = new AbstractAction("Toggle blackhole") {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                Boolean blackhole_active = (Boolean) mote.getProperty("blackhole");
-                mote.setProperty("blackhole", !blackhole_active);
+        JCheckBoxMenuItem blackhole_button = new JCheckBoxMenuItem("Blackhole", blackhole_active);
+
+        JCheckBoxMenuItem selective_forwarding__button = new JCheckBoxMenuItem("Selective forwarding",
+                selective_forwarding_active);
+
+        blackhole_button.addItemListener(e -> {
+            if (blackhole_button.isSelected()) {
+                mote.setProperty("blackhole", true);
+                mote.setProperty("selective_forwarding", false);
+                selective_forwarding__button.setSelected(false);
+
+            } else {
+                mote.setProperty("blackhole", false);
+            }
+        });
+
+        selective_forwarding__button.addItemListener(e -> {
+            if (selective_forwarding__button.isSelected()) {
+                mote.setProperty("blackhole", false);
+                mote.setProperty("selective_forwarding", true);
+                blackhole_button.setSelected(false);
+
+            } else {
                 mote.setProperty("selective_forwarding", false);
             }
-        };
+        });
 
-        Action selective_forwardingToggle = new AbstractAction("Toggle selective_forwarding") {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                Boolean selective_forwarding_active = (Boolean) mote.getProperty("selective_forwarding");
-                mote.setProperty("blackhole", false);
-                mote.setProperty("selective_forwarding", !selective_forwarding_active);
-            }
-        };
-
-        JMenuItem sinkhole_button = new JMenuItem(sinkholeToggle);
-        JMenuItem blackhole_button = new JMenuItem(blackholeToggle);
-        JMenuItem selective_forwarding__button = new JMenuItem(selective_forwardingToggle);
         menuMotePlugins.add(sinkhole_button);
         menuMotePlugins.add(blackhole_button);
         menuMotePlugins.add(selective_forwarding__button);

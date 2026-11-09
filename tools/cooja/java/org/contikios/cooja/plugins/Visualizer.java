@@ -267,12 +267,17 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
     }
 
     private Boolean isCustomMoteMalicious(Mote mote) {
-        Object out = mote.getProperty("malicious");
-        if (out != null) {
-            return (Boolean) (out);
-        } else {
+
+        Boolean sinkhole_active = (Boolean) mote.getProperty("sinkhole");
+        Boolean blackhole_active = (Boolean) mote.getProperty("blackhole");
+        Boolean selective_forwarding_active = (Boolean) mote.getProperty("selective_forwarding");
+        if (sinkhole_active == null || blackhole_active == null || selective_forwarding_active == null) {
             return false;
         }
+        if (sinkhole_active || blackhole_active || selective_forwarding_active) {
+            return true;
+        }
+        return false;
     }
 
     /* All selected motes */
@@ -814,7 +819,6 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
         registerMoteMenuAction(ShowLEDMoteMenuAction.class);
         registerMoteMenuAction(ShowSerialMoteMenuAction.class);
 
-        registerMoteMenuAction(TurnMaliciousMoteMenuAction.class);
         registerMoteMenuAction(MoveMoteMenuAction.class);
         registerMoteMenuAction(DeleteMoteMenuAction.class);
 
@@ -1686,31 +1690,6 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
             }
             viewer.setSelectedInterface(desc);
             viewer.pack();
-        }
-    }
-
-    protected static class TurnMaliciousMoteMenuAction implements MoteMenuAction {
-
-        @Override
-        public boolean isEnabled(Visualizer visualizer, Mote mote) {
-            return true;
-        }
-
-        @Override
-        public String getDescription(Visualizer visualizer, Mote mote) {
-            return "Toggle malicous on" + mote;
-
-        }
-
-        @Override
-        public void doAction(Visualizer visualizer, Mote mote) {
-            /*
-             * If the currently clicked mote is note in the current mote selection,
-             * select it exclusively
-             */
-
-            Boolean is_malicious = (Boolean) mote.getProperty("malicious");
-            mote.setProperty("malicious", !is_malicious);
         }
     }
 

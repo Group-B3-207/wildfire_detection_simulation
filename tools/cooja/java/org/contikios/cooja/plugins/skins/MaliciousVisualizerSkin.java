@@ -89,18 +89,7 @@ public class MaliciousVisualizerSkin implements VisualizerSkin {
         /* Paint position coordinates right of motes */
         Mote[] allMotes = simulation.getMotes();
         for (Mote mote : allMotes) {
-            Object temp_obj = mote.getProperty("malicious");
-            if (temp_obj == null) {
 
-                System.out.println("No malicliuos in mote");
-                continue;
-            }
-            Boolean is_malicious = (Boolean) temp_obj;
-            if (!is_malicious) {
-                continue;
-            }
-
-            System.out.println("Mote do be malicious");
             Position pos = mote.getInterfaces().getPosition();
             Point pixel = visualizer.transformPositionToPixel(pos);
 
