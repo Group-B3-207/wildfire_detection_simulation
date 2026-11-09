@@ -1,3 +1,6 @@
+from pathlib import Path
+
+base = Path(__file__).resolve().parent
 
 log = []
 emergencies = 0
@@ -5,7 +8,7 @@ sensor_node_sent = 0
 base_station_sent = 0
 central_server_received = 0
 
-with open('wildfire/logging/loglistener.txt') as f:
+with open(base / "../wildfire/logging/loglistener.txt") as f:
     for line in f:
         line = line.strip()
         if not line:
@@ -27,13 +30,13 @@ with open('wildfire/logging/loglistener.txt') as f:
         if message[0] == '2':
             base_station_sent += 1
         if message[0] == '3':
-            central_server += 1
-print(emergencies, sensor_node_sent, base_station_sent, central_server_received)
+            central_server_received += 1
+print(f"Emergencies: {emergencies}, sensor node tx: {sensor_node_sent}, base station tx: {base_station_sent}, central server rx: {central_server_received} \n")
 
 
 
 
-
+"""The 3 different packet structures"""
 
 """ printf("1 sent package temp: %u, hum: %u, max_temp: %u, "
          "low_hum: %u, emergency: %u\n",
