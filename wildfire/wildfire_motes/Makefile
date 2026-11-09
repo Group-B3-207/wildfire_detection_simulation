@@ -5,6 +5,7 @@ PLATFORMS_EXCLUDE += sky z1
 
 PROJECT_SOURCEFILES += base_station_module.cpp
 PROJECT_SOURCEFILES += bs_shared.c 
+PROJECT_SOURCEFILES += sniffer-csv.c
 
 CONTIKI = ../..
 

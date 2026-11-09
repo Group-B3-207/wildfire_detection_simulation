@@ -175,6 +175,7 @@ uint16_t uip_ext_len = 0;
 /** \brief The final protocol after IPv6 extension headers:
  * UIP_PROTO_TCP, UIP_PROTO_UDP or UIP_PROTO_ICMP6 */
 uint8_t uip_last_proto = 0;
+void (*uip_rx_sniffer_callback)(void) = NULL;
 /** @} */
 
 /*---------------------------------------------------------------------------*/
@@ -1379,6 +1380,9 @@ void uip_process(uint8_t flag) {
   }
   /* Set uip_ext_len */
   uip_ext_len = last_header - UIP_IP_PAYLOAD(0);
+  if(uip_rx_sniffer_callback != NULL) {          // ← NOU
+    uip_rx_sniffer_callback();
+  }
 
   LOG_INFO("packet received from ");
   LOG_INFO_6ADDR(&UIP_IP_BUF->srcipaddr);

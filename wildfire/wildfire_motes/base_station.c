@@ -5,6 +5,7 @@
 #include "netstack.h"
 #include "process.h"
 #include "simple-udp.h"
+#include "sniffer-csv.h"
 #include <stdint.h>
 #include <stdio.h>
 
@@ -111,6 +112,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
 
   PROCESS_BEGIN();
   is_base_station = 1;
+  sniffer_csv_init();
   simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT, NULL);
 
   etimer_set(&timer, CLOCK_SECOND * 10);
