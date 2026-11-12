@@ -1,4 +1,5 @@
 //Ignore js doc type checking, just a way for us to remember the types
+var PROJECT_DIR = "/home/alexa/wildfire_gaming/wildfire_detection_simulation/wildfire";
 var CENTRAL_TYPE = "central";
 var BASE_TYPE = "base";
 var SENSOR_TYPE = "sensor";
@@ -27,7 +28,7 @@ var MessageContainer = Java.type("org.contikios.cooja.dialogs.MessageContainer")
  *@return {ContikiMoteType}
  */
 function add_mote_type(source) {
-    var src = new File("wildfire/" + source.base_name + ".c");
+    var src = new File(PROJECT_DIR + "/" + source.base_name + ".c");
 
     var type = new ContikiMoteType(gui);
 
