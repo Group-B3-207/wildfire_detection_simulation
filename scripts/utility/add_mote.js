@@ -27,7 +27,7 @@ var MessageContainer = Java.type("org.contikios.cooja.dialogs.MessageContainer")
  *@return {ContikiMoteType}
  */
 function add_mote_type(source) {
-    var src = new File("wildfire/" + source.base_name + ".c");
+    var src = new File(PROJECT_DIR + source.base_name + ".c");
 
     var type = new ContikiMoteType(gui);
 
