@@ -65,7 +65,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
         printf("Attack mode selective forwarding\n");
         callback_ctxt.data_ready = false;
         set_package_forwarding_callback(
-            selective_forwarding_package_forward_callback_sensor);
+            selective_forwarding_package_forward_callback_base);
       }
       if (attack_modes[AttackModeSinkhole]) {
         printf("Attack mode sinkhole\n");

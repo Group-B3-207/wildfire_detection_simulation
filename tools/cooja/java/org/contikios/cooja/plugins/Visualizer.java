@@ -94,6 +94,7 @@ import org.contikios.cooja.Simulation;
 import org.contikios.cooja.SupportedArguments;
 import org.contikios.cooja.VisPlugin;
 import org.contikios.cooja.interfaces.LED;
+import org.contikios.cooja.interfaces.MoteAttributes;
 import org.contikios.cooja.interfaces.Position;
 import org.contikios.cooja.interfaces.SerialPort;
 import org.contikios.cooja.mote.BaseContikiMoteType;
@@ -268,9 +269,13 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
 
     private Boolean isCustomMoteMalicious(Mote mote) {
 
-        Boolean sinkhole_active = (Boolean) mote.getProperty("sinkhole");
-        Boolean blackhole_active = (Boolean) mote.getProperty("blackhole");
-        Boolean selective_forwarding_active = (Boolean) mote.getProperty("selective_forwarding");
+        var attribute_interface = mote.getInterfaces().getInterfaceOfType(MoteAttributes.class);
+
+        Boolean sinkhole_active = Boolean.parseBoolean(attribute_interface.getAttribute("sinkhole"));
+        Boolean blackhole_active = Boolean.parseBoolean(attribute_interface.getAttribute("blackhole"));
+        Boolean selective_forwarding_active = Boolean
+                .parseBoolean(attribute_interface.getAttribute("selective_forwarding"));
+
         if (sinkhole_active == null || blackhole_active == null || selective_forwarding_active == null) {
             return false;
         }

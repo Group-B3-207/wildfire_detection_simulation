@@ -72,6 +72,10 @@ base_station_package_forward_callback(const struct packet_sensor_data *payload,
     printf("base station callback no ctxt provided\n");
     return DROP_PACKET;
   }
+  struct packet_header *header = (struct packet_header *)payload;
+  if (header->packet_type != PACKET_TYPE_SENSOR) {
+    return !DROP_PACKET;
+  }
   struct base_station_callback_ctxt_t *bs_ctxt =
       (struct base_station_callback_ctxt_t *)ctxt;
   printf("Forward payload, hum %u, temp %u, min hum %u, max temp %u\n",
@@ -105,12 +109,24 @@ drop_packet_t selective_forwarding_package_forward_callback_base(
     printf("base station callback no ctxt provided\n");
     return DROP_PACKET;
   }
+
+  struct packet_header *header = (struct packet_header *)payload;
+  if (header->packet_type != PACKET_TYPE_SENSOR) {
+    if (header->packet_type == PACKET_TYPE_PROCESSED) {
+      struct packet_processed_data *processed =
+          (struct packet_processed_data *)payload;
+      if (processed->emergency_code != SENSOR_EMERGENCY_CODE_NONE) {
+        return DROP_PACKET;
+      }
+    }
+    return !DROP_PACKET;
+  }
   struct base_station_callback_ctxt_t *bs_ctxt =
       (struct base_station_callback_ctxt_t *)ctxt;
   printf("Forward payload, hum %u, temp %u, min hum %u, max temp %u\n",
          payload->humidity_value, payload->temperature_value,
          payload->min_humidity_value, payload->max_temperature_value);
-  if (payload->emergency_code == SENSOR_EMERGENCY_CODE_NONE) {
+  if (payload->emergency_code != SENSOR_EMERGENCY_CODE_NONE) {
     return DROP_PACKET;
   }
 

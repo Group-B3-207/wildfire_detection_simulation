@@ -17,6 +17,7 @@ function setField(obj, name, val) {
 }
 
 var ContikiMoteType = Java.type("org.contikios.cooja.contikimote.ContikiMoteType");
+var MoteAttributes = Java.type("org.contikios.cooja.interfaces.MoteAttributes");
 var File = Java.type("java.io.File");
 var MessageContainer = Java.type("org.contikios.cooja.dialogs.MessageContainer");
 
@@ -27,7 +28,7 @@ var MessageContainer = Java.type("org.contikios.cooja.dialogs.MessageContainer")
  *@return {ContikiMoteType}
  */
 function add_mote_type(source) {
-    var src = new File(PROJECT_DIR + source.base_name + ".c");
+    var src = new File("wildfire/" + source.base_name + ".c");
 
     var type = new ContikiMoteType(gui);
 
@@ -96,20 +97,25 @@ function add_mote_simulation(mote_type, cord, malicious_active = {}) {
     mote.getInterfaces().getMoteID().setMoteID(total_motes + 1);
 
     mote.getInterfaces().getPosition().setCoordinates(cord.x, cord.y, 0);
-    mote.setProperty("sinkhole", false);
-    mote.setProperty("blackhole", false);
-    mote.setProperty("selective_forwarding", false);
+
+    var attribute_interface = mote.getInterfaces().getInterfaceOfType(MoteAttributes.class);
+
+    attribute_interface.setAttributes("sinkhole=false");
+    attribute_interface.setAttributes("blackhole=false");
+    attribute_interface.setAttributes("selective_forwarding=false");
+
+
     if (malicious_active.sinkhole) {
         attack_modes[AttackModeSinkhole] = true;
-        mote.setProperty("sinkhole", true);
+        attribute_interface.setAttributes("sinkhole=true");
     }
     if (malicious_active.forwarding === FORWARDING_BLACKHOLE_INDEX) {
         attack_modes[AttackModeBlackhole] = true;
-        mote.setProperty("blackhole", true);
+        attribute_interface.setAttributes("blackhole=true");
     }
     if (malicious_active.forwarding === FORWARDING_SELECTIVE_INDEX) {
         attack_modes[AttackModeSelectiveForwarding] = true;
-        mote.setProperty("selective_forwarding", true);
+        attribute_interface.setAttributes("selective_forwarding=true");
     }
     writeBoolArray(mote, "attack_modes", attack_modes);
     writeBoolArray(mote, "attack_mode_updated", [true]);

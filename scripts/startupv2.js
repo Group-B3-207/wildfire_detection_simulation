@@ -1,15 +1,14 @@
-PROJECT_DIR = ""
-load(PROJECT_DIR + "scripts/utility/modify_mote.js");
-load(PROJECT_DIR + "scripts/utility/add_mote.js");
-load(PROJECT_DIR + "scripts/utility/globals.js");
-load(PROJECT_DIR + "scripts/utility/random.js");
-var BASE_STATION_AMOUNT = 9;
-var SENSOR_AMOUNT = 30;
+load("scripts/utility/modify_mote.js");
+load("scripts/utility/add_mote.js");
+load("scripts/utility/globals.js");
+load("scripts/utility/random.js");
+var BASE_STATION_AMOUNT = 1;
+var SENSOR_AMOUNT = 1;
 
 var DISTANCE_BETWEEN_BASE = TX_DISTANCE - 5
 var MIN_DISTANCE = 20;
 
-var MAX_PR_ROW = 3;
+var MAX_PR_ROW = 2;
 
 var CENTER_CORD = { x: 0, y: 0 };
 
@@ -20,7 +19,7 @@ var RANDOM_OFFSET_Y = TX_DISTANCE - 10;
 var MAX_ATTEMPTS = 100;
 
 //If malicious, then the chance that each occurs 
-var SINKHOLE_CHANCE = 0.3;
+var SINKHOLE_CHANCE = 0.0;
 
 //Cannot be both. Tested via generaing number between 0 and 1. 
 //If num < blackhole, then blackhole 
@@ -28,9 +27,8 @@ var SINKHOLE_CHANCE = 0.3;
 //If blackhole + selective < num, then none 
 //I.e. Selective is 0.3, blackhole is 0.2, num is 0.4, then selective as 0.2 < 0.4 < (0.2 + 0.3)
 //Blackhole is returned first, so lets say blackhole 1.0, selective 1.0, then always blackhole
-var SELECTIVE_FORWARDING_CHANCE = 0.3;
-var BLACKHOLE_CHANCE = 0.2;
-//There is a chance that even if node is malicious, that it does not perform any malicious actions. ¯\_(ツ)_/¯, nothing to do about that.
+var SELECTIVE_FORWARDING_CHANCE = 0.0;
+var BLACKHOLE_CHANCE = 0.0;
 //
 
 function get_mote_distance(mote1, mote2) {

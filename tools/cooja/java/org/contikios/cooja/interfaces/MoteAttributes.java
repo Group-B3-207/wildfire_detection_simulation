@@ -44,13 +44,19 @@ import org.contikios.cooja.plugins.skins.AttributeVisualizerSkin;
 import org.contikios.cooja.util.EventTriggers;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.util.ArrayList;
+import java.util.Collection;
+import org.jdom2.Element;
 
 /**
  * MoteAttributes used to store mote attributes for debugging and statistics
- * The interface is write-only: the simulated Contiki has no knowledge of current attributes
- * with other motes. The Contiki application can, however, add and remove attributes.
+ * The interface is write-only: the simulated Contiki has no knowledge of
+ * current attributes
+ * with other motes. The Contiki application can, however, add and remove
+ * attributes.
  * <p>
- * A Contiki application adds/removes a relation by outputting a simple messages on its log interface,
+ * A Contiki application adds/removes a relation by outputting a simple messages
+ * on its log interface,
  * typically via printf()'s of the serial port.
  * <p>
  * Mote attributes are visualized by {@link AttributeVisualizerSkin}.
@@ -76,117 +82,148 @@ import org.slf4j.LoggerFactory;
  */
 @ClassDescription("Mote Attributes")
 public class MoteAttributes implements MoteInterface {
-  private static final Logger logger = LoggerFactory.getLogger(MoteAttributes.class);
-  private final Mote mote;
+    private static final Logger logger = LoggerFactory.getLogger(MoteAttributes.class);
+    private final Mote mote;
 
-  private final HashMap<String, Object> attributes = new HashMap<>();
-  private final HashMap<JPanel, JTextArea> labels = new HashMap<>();
+    private final HashMap<String, Object> attributes = new HashMap<>();
+    private final HashMap<JPanel, JTextArea> labels = new HashMap<>();
 
-  private final EventTriggers<EventTriggers.AddRemoveUpdate, MoteAttributeUpdateData> attributesTriggers = new EventTriggers<>();
-  private BiConsumer<EventTriggers.Update, Log.LogDataInfo> logOutputTrigger;
+    private final EventTriggers<EventTriggers.AddRemoveUpdate, MoteAttributeUpdateData> attributesTriggers = new EventTriggers<>();
+    private BiConsumer<EventTriggers.Update, Log.LogDataInfo> logOutputTrigger;
 
-  public MoteAttributes(Mote mote) {
-    this.mote = mote;
-  }
-
-  @Override
-  public void added() {
-    logOutputTrigger = (event, data) -> {
-      String msg = data.msg();
-      if (msg == null) {
-        return;
-      }
-
-      if (msg.startsWith("DEBUG: ")) {
-        msg = msg.substring("DEBUG: ".length());
-      }
-
-      if (!msg.startsWith("#A ")) {
-        return;
-      }
-      // Remove "#A ".
-      msg = msg.substring(3);
-
-      setAttributes(msg);
-      if (Cooja.isVisualized()) {
-        EventQueue.invokeLater(() -> {
-          for (var text : labels.values()) {
-            text.setText(getText());
-          }
-        });
-      }
-      attributesTriggers.trigger(EventTriggers.AddRemoveUpdate.UPDATE, new MoteAttributeUpdateData(msg));
-    };
-    /* Observe log interfaces */
-    for (MoteInterface mi: mote.getInterfaces().getInterfaces()) {
-      if (mi instanceof Log log) {
-        log.getLogDataTriggers().addTrigger(this, logOutputTrigger);
-      }
-    }
-  }
-
-  @Override
-  public void removed() {
-    /* Stop observing log interfaces */
-    for (MoteInterface mi: mote.getInterfaces().getInterfaces()) {
-      if (mi instanceof Log log) {
-        log.getLogDataTriggers().removeTrigger(this, logOutputTrigger);
-      }
-    }
-    logOutputTrigger = null;
-  }
-
-  private void setAttributes(String att) {
-    if (att.contains(",")) {
-      /* Handle each attribute separately */
-      for (String s : att.split(",")) {
-        setAttributes(s);
-      }
-      return;
+    public MoteAttributes(Mote mote) {
+        this.mote = mote;
     }
 
-    String[] args = att.split("=");
-    if (args.length == 2) {
-      attributes.put(args[0], args[1]);
-    } else if (args.length == 1) {
-      attributes.remove(args[0]);
-    } else {
-      /* ignore */
-      logger.warn(mote + ": Malformed attribute was ignored: " + att);
+    @Override
+    public void added() {
+        logOutputTrigger = (event, data) -> {
+            String msg = data.msg();
+            if (msg == null) {
+                return;
+            }
+
+            if (msg.startsWith("DEBUG: ")) {
+                msg = msg.substring("DEBUG: ".length());
+            }
+
+            if (!msg.startsWith("#A ")) {
+                return;
+            }
+            // Remove "#A ".
+            msg = msg.substring(3);
+
+            setAttributes(msg);
+            if (Cooja.isVisualized()) {
+                EventQueue.invokeLater(() -> {
+                    for (var text : labels.values()) {
+                        text.setText(getText());
+                    }
+                });
+            }
+            attributesTriggers.trigger(EventTriggers.AddRemoveUpdate.UPDATE, new MoteAttributeUpdateData(msg));
+        };
+        /* Observe log interfaces */
+        for (MoteInterface mi : mote.getInterfaces().getInterfaces()) {
+            if (mi instanceof Log log) {
+                log.getLogDataTriggers().addTrigger(this, logOutputTrigger);
+            }
+        }
     }
-  }
 
-  public String getText() {
-    StringBuilder sb = new StringBuilder();
-    for (var e : attributes.entrySet()) {
-      sb.append(e.getKey()).append("=").append(e.getValue()).append("\n");
+    @Override
+    public void removed() {
+        /* Stop observing log interfaces */
+        for (MoteInterface mi : mote.getInterfaces().getInterfaces()) {
+            if (mi instanceof Log log) {
+                log.getLogDataTriggers().removeTrigger(this, logOutputTrigger);
+            }
+        }
+        logOutputTrigger = null;
     }
-    return sb.toString();
-  }
 
-  @Override
-  public JPanel getInterfaceVisualizer() {
-    JPanel panel = new JPanel();
-    panel.setLayout(new BorderLayout());
+    public void setAttributes(String att) {
+        if (att.contains(",")) {
+            /* Handle each attribute separately */
+            for (String s : att.split(",")) {
+                setAttributes(s);
+            }
+            return;
+        }
 
-    final JTextArea attributes = new JTextArea();
-    attributes.setEditable(false);
-    panel.add(attributes);
-    attributes.setText(getText());
-    labels.put(panel, attributes);
-    return panel;
-  }
+        String[] args = att.split("=");
+        if (args.length == 2) {
+            attributes.put(args[0], args[1]);
+        } else if (args.length == 1) {
+            attributes.remove(args[0]);
+        } else {
+            /* ignore */
+            logger.warn(mote + ": Malformed attribute was ignored: " + att);
+        }
+    }
 
-  @Override
-  public void releaseInterfaceVisualizer(JPanel panel) {
-    labels.remove(panel);
-  }
+    public String getAttribute(String att) {
+        for (var e : attributes.entrySet()) {
+            if (e.getKey().equals(att)) {
+                return String.valueOf(e.getValue());
+            }
+        }
+        return null;
+    }
 
-  public EventTriggers<EventTriggers.AddRemoveUpdate, MoteAttributeUpdateData> getAttributesTriggers() {
-    return attributesTriggers;
-  }
+    public String getText() {
+        StringBuilder sb = new StringBuilder();
+        for (var e : attributes.entrySet()) {
+            sb.append(e.getKey()).append("=").append(e.getValue()).append("\n");
+        }
+        return sb.toString();
+    }
 
-  /** The attributes updated. */
-  // TODO: split the attributes and pass a list of updates.
-  public record MoteAttributeUpdateData(String attributes) {}
+    @Override
+    public JPanel getInterfaceVisualizer() {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BorderLayout());
+
+        final JTextArea attributes = new JTextArea();
+        attributes.setEditable(false);
+        panel.add(attributes);
+        attributes.setText(getText());
+        labels.put(panel, attributes);
+        return panel;
+    }
+
+    @Override
+    public void releaseInterfaceVisualizer(JPanel panel) {
+        labels.remove(panel);
+    }
+
+    public EventTriggers<EventTriggers.AddRemoveUpdate, MoteAttributeUpdateData> getAttributesTriggers() {
+        return attributesTriggers;
+    }
+
+    /** The attributes updated. */
+    // TODO: split the attributes and pass a list of updates.
+    public record MoteAttributeUpdateData(String attributes) {
+    }
+
+    @Override
+    public Collection<Element> getConfigXML() {
+        var config = new ArrayList<Element>();
+        for (var e : attributes.entrySet()) {
+            var element = new Element("attribute");
+            element.setAttribute("name", e.getKey());
+            element.setText(String.valueOf(e.getValue()));
+            config.add(element);
+        }
+        return config;
+    }
+
+    @Override
+    public void setConfigXML(Collection<Element> configXML, boolean visAvailable) {
+        for (Element element : configXML) {
+            if (element.getName().equals("attribute")) {
+                attributes.put(element.getAttributeValue("name"), element.getText());
+            }
+        }
+    }
 }
