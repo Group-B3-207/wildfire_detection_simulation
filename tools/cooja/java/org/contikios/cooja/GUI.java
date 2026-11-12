@@ -50,6 +50,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Array;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -57,6 +58,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
+import java.util.Vector;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.SynchronousQueue;
@@ -1292,7 +1294,54 @@ public class GUI {
         return menuMotePlugins;
     }
 
+    private void updateModeAttack(Mote mote) {
+        var AttackModeBlackhole = 0;
+        var AttackModeSelectiveForwarding = 1;
+        var AttackModeSinkhole = 2;
+        var AttackModeVersion = 3;
+        var AttackModeNormal = 4;
+        var AttackModeAmount = 5;
+        Boolean sinkhole_active = (Boolean) mote.getProperty("sinkhole");
+        Boolean blackhole_active = (Boolean) mote.getProperty("blackhole");
+        Boolean selective_forwarding_active = (Boolean) mote.getProperty("selective_forwarding");
+
+        byte true_byte = 1;
+        byte false_byte = 0;
+
+        Vector<Byte> attack_modes = new Vector<Byte>();
+        for (int i = 0; i < AttackModeAmount; i++) {
+            attack_modes.add(false_byte);
+        }
+        if (blackhole_active) {
+            attack_modes.set(AttackModeBlackhole, true_byte);
+        }
+
+        if (sinkhole_active) {
+            attack_modes.set(AttackModeSinkhole, true_byte);
+        }
+
+        if (selective_forwarding_active) {
+            attack_modes.set(AttackModeSelectiveForwarding, true_byte);
+        }
+        var mem = mote.getMemory();
+        var attack_modes_sym = mem.getSymbolMap().get("attack_modes");
+        var attack_update_sym = mem.getSymbolMap().get("attack_mode_updated");
+        if (attack_update_sym == null || attack_modes_sym == null) {
+            System.out.println("Could not find syms");
+            return;
+        }
+        byte[] bytes = (byte[]) Array.newInstance(byte.class, AttackModeAmount);
+        for (var i = 0; i < AttackModeAmount; i++) {
+            bytes[i] = (byte) attack_modes.get(i);
+        }
+        byte[] true_data = { true_byte };
+        mem.setMemorySegment(attack_modes_sym.addr, bytes);
+        mem.setMemorySegment(attack_update_sym.addr, true_data);
+
+    }
+
     public JMenu createCustomMoteMaliciousSubmenu(Mote mote) {
+
         JMenu menuMotePlugins = new JMenu("Malicious state for " + mote);
         Boolean sinkhole_active = (Boolean) mote.getProperty("sinkhole");
         Boolean blackhole_active = (Boolean) mote.getProperty("blackhole");
@@ -1307,6 +1356,7 @@ public class GUI {
             } else {
                 mote.setProperty("sinkhole", false);
             }
+            updateModeAttack(mote);
         });
 
         JCheckBoxMenuItem blackhole_button = new JCheckBoxMenuItem("Blackhole", blackhole_active);
@@ -1323,6 +1373,8 @@ public class GUI {
             } else {
                 mote.setProperty("blackhole", false);
             }
+
+            updateModeAttack(mote);
         });
 
         selective_forwarding__button.addItemListener(e -> {
@@ -1334,6 +1386,8 @@ public class GUI {
             } else {
                 mote.setProperty("selective_forwarding", false);
             }
+
+            updateModeAttack(mote);
         });
 
         menuMotePlugins.add(sinkhole_button);
@@ -1873,16 +1927,19 @@ public class GUI {
         }
 
         var closeAction = new AbstractAction() {
+
             @Override
             public void actionPerformed(ActionEvent e) {
                 dialog.dispose();
             }
         };
+
         JButton closeButton = new JButton(closeAction);
         closeButton.setText("Close");
         buttonBox.add(closeButton);
 
-        var inputMap = dialog.getRootPane().getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+        var inputMap = dialog.getRootPane().getInputMap(
+                JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
         inputMap.put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0, false), "close");
         dialog.getRootPane().getActionMap().put("close", closeAction);
         dialog.getRootPane().setDefaultButton(closeButton);

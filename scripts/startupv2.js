@@ -1,3 +1,4 @@
+load("scripts/utility/modify_mote.js");
 load("scripts/utility/add_mote.js");
 load("scripts/utility/globals.js");
 load("scripts/utility/random.js");

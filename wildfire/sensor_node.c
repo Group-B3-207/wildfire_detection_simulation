@@ -19,6 +19,9 @@ AUTOSTART_PROCESSES(&wildfire_sensor_node);
 
 enum MOTE_TYPE node_type = MOTE_TYPE_SENSOR_NODE;
 
+bool attack_mode_updated = false;
+bool attack_modes[AttackModeAmount] = {0};
+
 #define SENSOR_CHECK_INTERVAL_S 10
 
 #define TEMPERATURE_INITIAL 25
@@ -166,34 +169,30 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
   while (1) {
     PROCESS_WAIT_EVENT();
-
-    if (ev == serial_line_event_message && data != NULL) {
-      char *msg = (char *)data;
-      printf("Sensor received via serial: %s\n", msg);
-      enum MSGType msg_type = parse_serial_msg(msg);
-      switch (msg_type) {
-      case MSGTypeBlackhole:
+    if (attack_mode_updated) {
+      printf("Updating attack modes\n");
+      set_package_forwarding_callback(default_package_forward_callback);
+      set_sinkhole(false);
+      set_version_attack(false);
+      if (attack_modes[AttackModeBlackhole]) {
+        printf("Attack mode blackhole\n");
         set_package_forwarding_callback(black_hole_package_forward_callback);
-        break;
-      case MSGTypeSelectiveForwarding:
+      }
+      if (attack_modes[AttackModeSelectiveForwarding]) {
+        printf("Attack mode selective forwarding\n");
         set_package_forwarding_callback(
             selective_forwarding_package_forward_callback_sensor);
-        break;
-      case MSGTypeSinkhole:
-        set_sinkhole(true);
-        break;
-      case MSGTypeVersion:
-        set_version_attack(true);
-        break;
-      case MSGTypeNormal:
-        set_package_forwarding_callback(default_package_forward_callback);
-        set_sinkhole(false);
-        set_version_attack(false);
-        break;
-      case MSGTypeUndefined:
-        printf("Sensor received invalid msg via serial\n");
-        break;
       }
+      if (attack_modes[AttackModeSinkhole]) {
+        printf("Attack mode sinkhole\n");
+        set_sinkhole(true);
+      }
+      if (attack_modes[AttackModeVersion]) {
+        printf("Attack mode version\n");
+        set_version_attack(true);
+      }
+
+      attack_mode_updated = false;
     }
 
     if (!(NETSTACK_ROUTING.node_is_reachable() &&

@@ -1,8 +1,12 @@
 #ifndef COMMON_H
 #define COMMON_H
+#include "serial_parser.h"
 #include <float.h>
-#include <math.h>
+#include <stdbool.h>
 #include <stdint.h>
+
+extern bool attack_mode_updated;
+extern bool attack_modes[AttackModeAmount];
 
 enum MOTE_TYPE {
   MOTE_TYPE_CENTRAL_SERVER = 0,

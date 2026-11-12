@@ -67,9 +67,19 @@ function load_base_motes() {
 
     return out_object
 }
+
 var FORWARDING_NONE_INDEX = 0;
 var FORWARDING_BLACKHOLE_INDEX = 1;
 var FORWARDING_SELECTIVE_INDEX = 2;
+
+var AttackModeBlackhole = 0;
+var AttackModeSelectiveForwarding = 1;
+var AttackModeSinkhole = 2;
+var AttackModeVersion = 3;
+var AttackModeNormal = 4;
+var AttackModeAmount = 5;
+
+
 /**
  *
  *@param {ContikiMoteType} mote_type - The type of mote to add, gotten from add mote type
@@ -79,6 +89,10 @@ var FORWARDING_SELECTIVE_INDEX = 2;
 
 function add_mote_simulation(mote_type, cord, malicious_active = {}) {
     var mote = mote_type.generateMote(sim);
+    var attack_modes = [];
+    for (var i = 0; i < AttackModeAmount; i++) {
+        attack_modes.push(false);
+    }
     mote.getInterfaces().getMoteID().setMoteID(total_motes + 1);
 
     mote.getInterfaces().getPosition().setCoordinates(cord.x, cord.y, 0);
@@ -86,14 +100,19 @@ function add_mote_simulation(mote_type, cord, malicious_active = {}) {
     mote.setProperty("blackhole", false);
     mote.setProperty("selective_forwarding", false);
     if (malicious_active.sinkhole) {
+        attack_modes[AttackModeSinkhole] = true;
         mote.setProperty("sinkhole", true);
     }
     if (malicious_active.forwarding === FORWARDING_BLACKHOLE_INDEX) {
+        attack_modes[AttackModeBlackhole] = true;
         mote.setProperty("blackhole", true);
     }
     if (malicious_active.forwarding === FORWARDING_SELECTIVE_INDEX) {
+        attack_modes[AttackModeSelectiveForwarding] = true;
         mote.setProperty("selective_forwarding", true);
     }
+    writeBoolArray(mote, "attack_modes", attack_modes);
+    writeBoolArray(mote, "attack_mode_updated", [true]);
     total_motes += 1;
     sim.addMote(mote);
     return cord;
