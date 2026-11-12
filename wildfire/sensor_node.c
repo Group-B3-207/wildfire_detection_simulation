@@ -1,11 +1,14 @@
 #include "contiki.h"
+#include "dev/radio.h"
 #include "dev/serial-line.h"
 #include "helpers/common.h"
 #include "helpers/serial_parser.h"
 #include "net/ipv6/simple-udp.h"
+#include "net/ipv6/uip-ds6-route.h"
 #include "net/linkaddr.h"
 #include "net/netstack.h"
 #include "net/routing/routing.h"
+#include "os_wrappers/ids/ids.h"
 #include "os_wrappers/rpl_dag/dio_info.h"
 #include "os_wrappers/udp_package_forwarding/package_forward_callbacks.h"
 #include "random.h"
@@ -109,6 +112,12 @@ static void send_sensor_package(const uip_ipaddr_t *dest_ipaddr) {
 
   simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
 
+  const uip_ipaddr_t *parent = uip_ds6_defrt_choose();
+  if (parent != NULL) {
+    uint16_t parent_id = (parent->u8[14] << 8) | parent->u8[15];
+    ids_watchdog_on_sent_to_parent(parent_id);
+  }
+
   reset_cycle();
 }
 
@@ -159,6 +168,15 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
   simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT,
                       udp_rx_callback);
+
+  {
+    radio_value_t rx_mode;
+    if (NETSTACK_RADIO.get_value(RADIO_PARAM_RX_MODE, &rx_mode) ==
+        RADIO_RESULT_OK) {
+      rx_mode &= ~RADIO_RX_MODE_ADDRESS_FILTER;
+      NETSTACK_RADIO.set_value(RADIO_PARAM_RX_MODE, rx_mode);
+    }
+  }
 
   etimer_set(&sensor_timer, CLOCK_SECOND * SENSOR_CHECK_INTERVAL_S);
 
@@ -211,6 +229,8 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
     if (etimer_expired(&sensor_timer)) {
       etimer_reset(&sensor_timer);
+
+      ids_watchdog_tick();
 
       emergency = check_sensor();
 
