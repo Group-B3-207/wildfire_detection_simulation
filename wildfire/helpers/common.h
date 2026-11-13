@@ -18,7 +18,8 @@ enum PACKET_TYPE {
   PACKET_TYPE_SENSOR,
   PACKET_TYPE_PROCESSED,
   PACKET_TYPE_DATA_REQUEST,
-  PACKET_TYPE_TIME_SYNC
+  PACKET_TYPE_TIME_SYNC,
+  PACKET_TYPE_ACKNOWLEDGEMENT
 };
 
 enum SENSOR_EMERGENCY_CODE {
@@ -31,6 +32,7 @@ enum SENSOR_EMERGENCY_CODE {
 struct packet_header {
   enum PACKET_TYPE packet_type;
   uint16_t node_id;
+  uint16_t seq;
 };
 
 struct packet_sensor_data {
@@ -56,6 +58,11 @@ struct packet_processed_data {
 
 struct data_request {
   struct packet_header header;
+};
+
+struct packet_acknowledgement {
+  struct packet_header header;
+  uint16_t acked_seq;
 };
 
 struct packet_time_sync {
