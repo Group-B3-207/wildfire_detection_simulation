@@ -45,7 +45,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     printf("received sensor packet\n");
     // dont know what to do here, cemtral server even receives these?
     break;
-  case PACKET_TYPE_PROCESSED:
+  case PACKET_TYPE_PROCESSED:{
     struct packet_processed_data packet;
 
     if (datalen != sizeof(struct packet_processed_data)) {
@@ -72,10 +72,14 @@ static void udp_rx_callback(struct simple_udp_connection *c,
           (unsigned long)packet.avg_humidity_value, (unsigned long)packet.avg_temperature_value, (unsigned long)packet.min_humidity_value,
           (unsigned long)packet.max_temperature_value, (unsigned long)packet.jump_counter);
 
-      //send acknowledgement of packet received
-      const char *ack_msg = "ACK";
-      simple_udp_sendto(&udp_conn, ack_msg, strlen(ack_msg), sender_addr);
-      break;
+    //send acknowledgement of packet received
+    struct packet_ack ack
+    memset(&ack, 0, sizeof(ack));
+    ack.header.packet_type = PACKET_TYPE_ACK;
+    ack.acked_seq = packet.header.seq;
+    simple_udp_sendto(&udp_conn, &ack, strlen(ack), sender_addr);
+    break;
+  }
   case PACKET_TYPE_DATA_REQUEST:
     printf("3 received data request\n");
     // dont know what to do here, cemtral server even receives these?

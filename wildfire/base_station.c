@@ -35,6 +35,7 @@ static bool waiting_for_ack = false;
 static volatile bool ack_received = false;
 static uint8_t attempts = 0;
 static struct etimer ack_timer;
+static uint16_t next_seq = 0;
 
 static void udp_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *sender_addr,
@@ -43,6 +44,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
                             uint16_t receiver_port, const uint8_t *data,
                             uint16_t datalen) {
   struct packet_header header;
+  struct packet_ack ack;
   
   if (datalen < sizeof(struct packet_header)) {
     printf("invalid packet\n");
@@ -51,10 +53,13 @@ static void udp_rx_callback(struct simple_udp_connection *c,
 
   memcpy(&header, data, sizeof(header)); 
   
-  if(uip_ipaddr_cmp(sender_addr, &root_addr)) {
-    printf("2 acknowledgement received\n");
-    ack_received = true;
-    process_poll(&wildfire_base_station);
+  if (header.packet_type == PACKET_TYPE_ACK && datalen == sizeof(ack)) {
+    memcpy(&ack, data, sizeof(ack));
+    if (waiting_for_ack && ack.acked_seq == pending_packet.header.seq) {
+      printf("2 acknowledgement received\n");
+      ack_received = true;
+      process_poll(&wildfire_base_station);
+    }
   }
 }
 
@@ -133,6 +138,12 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
     }
 
     if (!waiting_for_ack && callback_ctxt.data_ready) {
+      pending_packet = callback_ctxt.out_packet; /* snapshot */
+      pending_packet.header.seq = next_seq++;
+      callback_ctxt.data_ready = false;
+      ack_received = false;
+      attempts = 1;
+
       printf("2 sent package avg temp: %u, avg hum: %u, min hum: %u, max temp: "
         "%u\n",
              callback_ctxt.out_packet.avg_temperature_value,
@@ -144,7 +155,6 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
       callback_ctxt.data_ready = false;
       etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
       waiting_for_ack = true;
-      ack_received = false;
     }
   }
 
