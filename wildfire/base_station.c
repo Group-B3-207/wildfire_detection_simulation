@@ -65,7 +65,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
   }
 
   //sending ack to sensor node IF emergency code
-  if(header.packet_type == PACKET_TYPE_SENSOR && datalen == sizeof(ack)){
+  if(header.packet_type == PACKET_TYPE_SENSOR && datalen == sizeof(packet_sensor_data)){
     struct packet_ack ack;
     memcpy(&sensor, data, sizeof(sensor));
     if(sensor.emergency_code != SENSOR_EMERGENCY_CODE_NONE){
@@ -149,7 +149,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data){
           etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
         } else {
           printf("2 package lost attempts:" + attempts);
-          waiting_for_ack = false
+          waiting_for_ack = false;
         }
       } 
     }
@@ -167,7 +167,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data){
              callback_ctxt.out_packet.avg_humidity_value,
              callback_ctxt.out_packet.min_humidity_value,
              callback_ctxt.out_packet.max_temperature_value);
-      simple_udp_sendto(&udp_conn, &callback_ctxt.out_packet,
+      simple_udp_sendto(&udp_conn, &pending_packet,
                         sizeof(callback_ctxt.out_packet), &root_addr);
       callback_ctxt.data_ready = false;
       etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
