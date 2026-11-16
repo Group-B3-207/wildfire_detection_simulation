@@ -1,17 +1,11 @@
-#include "ids.h"
+#include "ids_consensus.h"
 #include <stdio.h>
 
 #define IDS_ROOT_ID 1u
-#define IDS_WATCHDOG_MIN_SAMPLES 3u
 
 #define IDS_MAX_SUSPECTS 4u
 #define IDS_MAX_ACCUSERS 4u
 #define IDS_CONSENSUS_THRESHOLD 2u
-
-static uint16_t wd_parent_id = 0;
-static uint16_t wd_sent = 0;
-static uint16_t wd_overheard = 0;
-static uint8_t wd_has_sibling = 0;
 
 typedef struct {
   uint16_t suspect_id;
@@ -21,49 +15,6 @@ typedef struct {
 } ids_suspect_t;
 
 static ids_suspect_t suspects[IDS_MAX_SUSPECTS];
-
-void ids_watchdog_on_sent_to_parent(uint16_t parent_id) {
-  if (parent_id != wd_parent_id) {
-    wd_parent_id = parent_id;
-    wd_sent = 0;
-    wd_overheard = 0;
-    wd_has_sibling = 0;
-  }
-  wd_sent++;
-}
-
-void ids_watchdog_on_overheard(uint16_t sender_id, uint16_t receiver_id) {
-  if (sender_id == 0 || wd_parent_id == 0) {
-    return;
-  }
-  if (sender_id == wd_parent_id) {
-    wd_overheard++;
-  } else if (receiver_id == wd_parent_id) {
-    wd_has_sibling = 1;
-  }
-}
-
-uint16_t ids_watchdog_tick(void) {
-  uint16_t suspect = 0;
-  if (wd_parent_id == 0 || wd_parent_id == IDS_ROOT_ID) {
-    return 0;
-  }
-  if (wd_sent >= IDS_WATCHDOG_MIN_SAMPLES) {
-    if (wd_overheard == 0) {
-      printf("IDS blackhole-suspect (local): parent %u got %u pkts, forwarded 0\n",
-             wd_parent_id, wd_sent);
-      if (wd_has_sibling) {
-        suspect = wd_parent_id;
-      } else {
-        printf("IDS blackhole-CONFIRMED (lone child): node %u, no siblings to corroborate\n",
-               wd_parent_id);
-      }
-    }
-    wd_sent = 0;
-    wd_overheard = 0;
-  }
-  return suspect;
-}
 
 static ids_suspect_t *find_or_add_suspect(uint16_t suspect_id) {
   uint8_t i;

@@ -8,7 +8,8 @@
 #include "net/linkaddr.h"
 #include "net/netstack.h"
 #include "net/routing/routing.h"
-#include "os_wrappers/ids/ids.h"
+#include "os_wrappers/ids/blackhole/blackhole_watchdog.h"
+#include "os_wrappers/ids/common/ids_consensus.h"
 #include "os_wrappers/rpl_dag/dio_info.h"
 #include "os_wrappers/udp_package_forwarding/package_forward_callbacks.h"
 #include "random.h"
@@ -46,6 +47,19 @@ static int32_t time_offset = 0;
 
 __attribute__((unused)) static uint32_t synced_time(void) {
   return (uint32_t)((int32_t)clock_seconds() + time_offset);
+}
+
+static void ids_set_promiscuous(uint8_t on) {
+  radio_value_t rx_mode;
+  if (NETSTACK_RADIO.get_value(RADIO_PARAM_RX_MODE, &rx_mode) ==
+      RADIO_RESULT_OK) {
+    if (on) {
+      rx_mode &= ~RADIO_RX_MODE_ADDRESS_FILTER;
+    } else {
+      rx_mode |= RADIO_RX_MODE_ADDRESS_FILTER;
+    }
+    NETSTACK_RADIO.set_value(RADIO_PARAM_RX_MODE, rx_mode);
+  }
 }
 
 static uint8_t random_walk(uint8_t value, uint8_t max) {
@@ -186,6 +200,7 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
   static struct etimer send_timer;
   static bool joined_dag = false;
   static uip_ipaddr_t dest_ipaddr;
+  static uint8_t ids_prev_sampling = 1;
 
   bool emergency;
 
@@ -199,14 +214,7 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
   simple_udp_register(&ids_conn, IDS_PORT, NULL, IDS_PORT, ids_rx_callback);
 
-  {
-    radio_value_t rx_mode;
-    if (NETSTACK_RADIO.get_value(RADIO_PARAM_RX_MODE, &rx_mode) ==
-        RADIO_RESULT_OK) {
-      rx_mode &= ~RADIO_RX_MODE_ADDRESS_FILTER;
-      NETSTACK_RADIO.set_value(RADIO_PARAM_RX_MODE, rx_mode);
-    }
-  }
+  ids_set_promiscuous(ids_watchdog_sampling_active());
 
   etimer_set(&sensor_timer, CLOCK_SECOND * SENSOR_CHECK_INTERVAL_S);
 
@@ -259,6 +267,15 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
     if (etimer_expired(&sensor_timer)) {
       etimer_reset(&sensor_timer);
+
+      {
+        uint8_t sampling = ids_watchdog_sampling_active();
+        if (sampling != ids_prev_sampling) {
+          ids_prev_sampling = sampling;
+          ids_set_promiscuous(sampling);
+          printf("IDS watchdog sampling %s\n", sampling ? "ON" : "OFF");
+        }
+      }
 
       {
         uint16_t suspect = ids_watchdog_tick();
