@@ -42,28 +42,45 @@ static void udp_rx_callback(struct simple_udp_connection *c,
                             uint16_t sender_port,
                             const uip_ipaddr_t *receiver_addr,
                             uint16_t receiver_port, const uint8_t *data,
-                            uint16_t datalen) {
+                            uint16_t datalen){
   struct packet_header header;
-  struct packet_ack ack;
+  struct packet_sensor_data sensor;
   
-  if (datalen < sizeof(struct packet_header)) {
+  if(datalen < sizeof(struct packet_header)){
     printf("invalid packet\n");
     return;
   }
-
+  
   memcpy(&header, data, sizeof(header)); 
   
-  if (header.packet_type == PACKET_TYPE_ACK && datalen == sizeof(ack)) {
+  //receiving ack from central server
+  if(header.packet_type == PACKET_TYPE_ACK && datalen == sizeof(ack)){
+    struct packet_ack ack;
     memcpy(&ack, data, sizeof(ack));
-    if (waiting_for_ack && ack.acked_seq == pending_packet.header.seq) {
+    if(waiting_for_ack && ack.acked_seq == pending_packet.header.seq){
       printf("2 acknowledgement received\n");
       ack_received = true;
       process_poll(&wildfire_base_station);
     }
   }
+
+  //sending ack to sensor node IF emergency code
+  if(header.packet_type == PACKET_TYPE_SENSOR && datalen == sizeof(ack)){
+    struct packet_ack ack;
+    memcpy(&sensor, data, sizeof(sensor));
+    if(sensor.emergency_code != SENSOR_EMERGENCY_CODE_NONE){
+      memset(&ack, 0, sizeof(ack));
+      ack.header.packet_type = PACKET_TYPE_ACK;
+      ack.header.node_id = my_short_id;
+      ack.acked_seq = sensor.header.seq;
+
+      print("2 sent acknowledge");
+      simple_udp_sendto_port(&udp_conn, &ack, sizeof(ack), sender_addr, sender_port);
+    }
+  }
 }
 
-PROCESS_THREAD(wildfire_base_station, ev, data) {
+PROCESS_THREAD(wildfire_base_station, ev, data){
   static struct etimer timer;
 
   my_short_id = (linkaddr_node_addr.u8[LINKADDR_SIZE - 2] << 8) |
@@ -81,41 +98,41 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
   etimer_set(&timer, CLOCK_SECOND * 10);
   etimer_set(&callback_ctxt.timer, CLOCK_SECOND * TIMEOUT_BASE_STATION_SEND_S);
 
-  while (1) {
+  while (1){
     PROCESS_WAIT_EVENT();
-    if (ev == PROCESS_EVENT_TIMER && etimer_expired(&timer)) {
+    if(ev == PROCESS_EVENT_TIMER && etimer_expired(&timer)){
       etimer_reset(&timer);
     }
 
-    if (attack_mode_updated) {
+    if(attack_mode_updated){
       printf("Updating attack modes\n");
       set_package_forwarding_callback(base_station_package_forward_callback);
       set_sinkhole(false);
       set_version_attack(false);
-      if (attack_modes[AttackModeBlackhole]) {
+      if(attack_modes[AttackModeBlackhole]){
         printf("Attack mode blackhole\n");
         callback_ctxt.data_ready = false;
         set_package_forwarding_callback(black_hole_package_forward_callback);
       }
-      if (attack_modes[AttackModeSelectiveForwarding]) {
+      if(attack_modes[AttackModeSelectiveForwarding]){
         printf("Attack mode selective forwarding\n");
         callback_ctxt.data_ready = false;
         set_package_forwarding_callback(
             selective_forwarding_package_forward_callback_base);
       }
-      if (attack_modes[AttackModeSinkhole]) {
+      if(attack_modes[AttackModeSinkhole]){
         printf("Attack mode sinkhole\n");
         set_sinkhole(true);
       }
-      if (attack_modes[AttackModeVersion]) {
+      if(attack_modes[AttackModeVersion]){
         printf("Attack mode version\n");
         set_version_attack(true);
       }
       attack_mode_updated = false;
     }
 
-    if (!(NETSTACK_ROUTING.node_is_reachable() &&
-          NETSTACK_ROUTING.get_root_ipaddr(&root_addr))) {
+    if(!(NETSTACK_ROUTING.node_is_reachable() &&
+          NETSTACK_ROUTING.get_root_ipaddr(&root_addr))){
       continue;
     }
 
@@ -137,7 +154,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
       } 
     }
 
-    if (!waiting_for_ack && callback_ctxt.data_ready) {
+    if(!waiting_for_ack && callback_ctxt.data_ready){
       pending_packet = callback_ctxt.out_packet; /* snapshot */
       pending_packet.header.seq = next_seq++;
       callback_ctxt.data_ready = false;
