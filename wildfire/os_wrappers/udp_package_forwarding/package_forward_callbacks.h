@@ -49,7 +49,6 @@ struct base_station_callback_ctxt_t {
   float *x_cordinates;
   float *y_cordinates;
   uint16_t *mote_id;
-  uint16_t *package_id;
   struct process *name;
 };
 

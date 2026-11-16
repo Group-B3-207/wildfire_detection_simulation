@@ -39,7 +39,6 @@ static uint8_t min_humidity = HUMIDITY_INITIAL;
 static uint8_t max_temperature = TEMPERATURE_INITIAL;
 static enum SENSOR_EMERGENCY_CODE emergency_code = SENSOR_EMERGENCY_CODE_NONE;
 static uint16_t node_id;
-uint16_t package_id = 0;
 
 static int32_t time_offset = 0;
 
@@ -95,8 +94,7 @@ static void send_sensor_package(const uip_ipaddr_t *dest_ipaddr) {
 
   out_data.header.packet_type = PACKET_TYPE_SENSOR;
   out_data.header.node_id = node_id;
-  out_data.header.package_id = package_id;
-  package_id += 1;
+  out_data.header.package_id = random_rand() % UINT16_MAX;
   out_data.emergency_code = emergency_code;
   out_data.temperature_value = temperature;
   out_data.max_temperature_value = max_temperature;

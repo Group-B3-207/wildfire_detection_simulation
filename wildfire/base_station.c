@@ -19,7 +19,6 @@ AUTOSTART_PROCESSES(&wildfire_base_station);
 bool attack_mode_updated = false;
 bool attack_modes[AttackModeAmount] = {0};
 static struct simple_udp_connection udp_conn;
-uint16_t package_id = 0;
 
 static uint16_t my_short_id = 0;
 extern void (*forward_callback)(const struct packet_sensor_data *payload,
@@ -32,6 +31,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
 
   node_type = MOTE_TYPE_BASE_STATION;
   static struct etimer timer;
+  static bool joined_dag = false;
 
   my_short_id = (linkaddr_node_addr.u8[LINKADDR_SIZE - 2] << 8) |
                 linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
@@ -42,7 +42,6 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
 
   callback_ctxt.name = &wildfire_base_station;
   callback_ctxt.mote_id = &my_short_id;
-  callback_ctxt.package_id = &package_id;
 
   simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT, NULL);
 
@@ -80,7 +79,15 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
 
     if (!(NETSTACK_ROUTING.node_is_reachable() &&
           NETSTACK_ROUTING.get_root_ipaddr(&root_addr))) {
+      if (joined_dag) {
+        joined_dag = false;
+        LOG_INFO(log_left_dag(node_type))
+      }
       continue;
+
+    } else if (!joined_dag) {
+      joined_dag = true;
+      LOG_INFO(log_joined_dag(node_type))
     }
     if (callback_ctxt.data_ready) {
       LOG_INFO(log_base_package_sent(node_type, &callback_ctxt.out_packet));

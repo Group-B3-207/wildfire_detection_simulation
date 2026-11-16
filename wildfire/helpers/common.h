@@ -9,7 +9,6 @@ extern bool attack_mode_updated;
 extern bool attack_modes[AttackModeAmount];
 
 extern enum MOTE_TYPE node_type;
-extern uint16_t package_id;
 
 enum MOTE_TYPE {
   MOTE_TYPE_CENTRAL_SERVER = 0,

@@ -1,6 +1,7 @@
 #include "../../helpers/common.h"
 #include "helpers/logger.h"
 #include "package_forward_callbacks.h"
+#include <random.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
@@ -23,8 +24,7 @@ static void assign_packet_copy(struct base_station_callback_ctxt_t *bs_ctxt) {
   bs_ctxt->packet_copy.data_amount = bs_ctxt->stored_data_amount;
   bs_ctxt->packet_copy.header.packet_type = PACKET_TYPE_PROCESSED;
   bs_ctxt->packet_copy.header.node_id = *bs_ctxt->mote_id;
-  bs_ctxt->packet_copy.header.package_id = *bs_ctxt->package_id;
-  *bs_ctxt->package_id += 1;
+  bs_ctxt->packet_copy.header.package_id = random_rand() % UINT16_MAX;
 }
 static void
 extract_tempature_values(struct base_station_callback_ctxt_t *bs_ctxt,
