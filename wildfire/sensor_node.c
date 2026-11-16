@@ -33,6 +33,7 @@ enum MOTE_TYPE node_type = MOTE_TYPE_SENSOR_NODE;
 #define SMOKE_PROBABILITY 200
 
 static struct simple_udp_connection udp_conn;
+static struct simple_udp_connection ids_conn;
 
 static uint8_t temperature = TEMPERATURE_INITIAL;
 static uint8_t humidity = HUMIDITY_INITIAL;
@@ -149,6 +150,33 @@ static void udp_rx_callback(struct simple_udp_connection *c,
          (unsigned long)sync.master_time, (long)time_offset);
 }
 
+static void ids_rx_callback(struct simple_udp_connection *c,
+                            const uip_ipaddr_t *sender_addr,
+                            uint16_t sender_port,
+                            const uip_ipaddr_t *receiver_addr,
+                            uint16_t receiver_port, const uint8_t *data,
+                            uint16_t datalen) {
+  struct ids_accusation_msg msg;
+
+  if (datalen != sizeof(msg)) {
+    return;
+  }
+
+  memcpy(&msg, data, sizeof(msg));
+  ids_consensus_on_accusation(msg.accuser_id, msg.suspect_id);
+}
+
+static void ids_broadcast_accusation(uint16_t suspect_id) {
+  struct ids_accusation_msg msg;
+  uip_ipaddr_t allnodes;
+
+  msg.accuser_id = node_id;
+  msg.suspect_id = suspect_id;
+
+  uip_create_linklocal_allnodes_mcast(&allnodes);
+  simple_udp_sendto(&ids_conn, &msg, sizeof(msg), &allnodes);
+}
+
 static clock_time_t random_send_interval(void) {
   return CLOCK_SECOND * (1 + random_rand() % TIMEOUT_SENSOR_SEND_S);
 }
@@ -168,6 +196,8 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
   simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT,
                       udp_rx_callback);
+
+  simple_udp_register(&ids_conn, IDS_PORT, NULL, IDS_PORT, ids_rx_callback);
 
   {
     radio_value_t rx_mode;
@@ -230,7 +260,13 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
     if (etimer_expired(&sensor_timer)) {
       etimer_reset(&sensor_timer);
 
-      ids_watchdog_tick();
+      {
+        uint16_t suspect = ids_watchdog_tick();
+        if (suspect != 0) {
+          ids_consensus_on_accusation(node_id, suspect);
+          ids_broadcast_accusation(suspect);
+        }
+      }
 
       emergency = check_sensor();
 
