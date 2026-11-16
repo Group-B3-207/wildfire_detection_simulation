@@ -14,6 +14,9 @@
 #include <stdio.h>
 #include <string.h>
 
+#define ACK_TIMEOUT_S 3
+#define MAX_ATTEMPTS 3
+
 PROCESS(wildfire_sensor_node, "Sensor node process");
 AUTOSTART_PROCESSES(&wildfire_sensor_node);
 
@@ -42,6 +45,14 @@ static enum SENSOR_EMERGENCY_CODE emergency_code = SENSOR_EMERGENCY_CODE_NONE;
 static uint16_t node_id;
 
 static int32_t time_offset = 0;
+
+/* ACK / retransmission state */
+static struct packet_sensor_data pending_packet;
+static bool waiting_for_ack = false;
+static bool ack_received = false;
+static uint8_t attempts = 0;
+static struct etimer ack_timer;
+static uint16_t next_seq = 0;
 
 __attribute__((unused)) static uint32_t synced_time(void) {
   return (uint32_t)((int32_t)clock_seconds() + time_offset);
@@ -97,6 +108,7 @@ static void send_sensor_package(const uip_ipaddr_t *dest_ipaddr) {
 
   out_data.header.packet_type = PACKET_TYPE_SENSOR;
   out_data.header.node_id = node_id;
+  out_data.header.seq = next_seq++;
   out_data.emergency_code = emergency_code;
   out_data.humidity_value = humidity;
   out_data.temperature_value = temperature;
@@ -112,6 +124,13 @@ static void send_sensor_package(const uip_ipaddr_t *dest_ipaddr) {
 
   simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
 
+  /* Start waiting for ACK; keep a copy for retransmission */
+  pending_packet = out_data;
+  attempts = 0;
+  waiting_for_ack = true;
+  ack_received = false;
+  etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
+
   reset_cycle();
 }
 
@@ -121,26 +140,53 @@ static void udp_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *receiver_addr,
                             uint16_t receiver_port, const uint8_t *data,
                             uint16_t datalen) {
-  struct packet_time_sync sync;
-
   printf("Received packet, len:%u\n", datalen);
 
-  if (datalen != sizeof(struct packet_time_sync)) {
+  if (datalen < sizeof(struct packet_header)) {
     printf("Invalid packet\n");
     return;
   }
 
-  memcpy(&sync, data, sizeof(sync));
+  const struct packet_header *hdr = (const struct packet_header *)data;
 
-  if (sync.header.packet_type != PACKET_TYPE_TIME_SYNC) {
-    printf("Unexpected packet type: %u\n", sync.header.packet_type);
+  /* ---- ACK ---- */
+  if (hdr->packet_type == PACKET_TYPE_ACK) {
+    struct packet_ack ack;
+
+    if (datalen != sizeof(ack)) {
+      printf("Invalid ACK length: %u\n", datalen);
+      return;
+    }
+
+    memcpy(&ack, data, sizeof(ack));
+
+    if (waiting_for_ack && ack.acked_seq == pending_packet.header.seq) {
+      printf("2 acknowledgement received\n");
+      ack_received = true;
+      process_poll(&wildfire_sensor_node);
+    }
     return;
   }
 
-  time_offset = (int32_t)sync.master_time - (int32_t)clock_seconds();
+  /* ---- TIME SYNC ---- */
+  if (hdr->packet_type == PACKET_TYPE_TIME_SYNC) {
+    struct packet_time_sync sync;
 
-  printf("Time synced, master_time: %lu, offset: %ld\n",
-         (unsigned long)sync.master_time, (long)time_offset);
+    if (datalen != sizeof(sync)) {
+      printf("Invalid time sync length: %u\n", datalen);
+      return;
+    }
+
+    memcpy(&sync, data, sizeof(sync));
+
+    time_offset = (int32_t)sync.master_time - (int32_t)clock_seconds();
+
+    printf("Time synced, master_time: %lu, offset: %ld\n",
+           (unsigned long)sync.master_time, (long)time_offset);
+    return;
+  }
+
+  printf("Unexpected packet type: %u\n", hdr->packet_type);
 }
 
 static clock_time_t random_send_interval(void) {
@@ -169,6 +215,7 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
   while (1) {
     PROCESS_WAIT_EVENT();
+
     if (attack_mode_updated) {
       printf("Updating attack modes\n");
       set_package_forwarding_callback(default_package_forward_callback);
@@ -213,7 +260,8 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
       emergency = check_sensor();
 
-      if (emergency && joined_dag) {
+      /* Don't overwrite a packet that is still waiting for its ACK */
+      if (emergency && joined_dag && !waiting_for_ack) {
         printf("Emergency detected, code: %u\n", emergency_code);
 
         send_sensor_package(&dest_ipaddr);
@@ -222,7 +270,27 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
       }
     }
 
-    if (etimer_expired(&send_timer)) {
+    /* ---- ACK handling / retransmission ---- */
+    if (waiting_for_ack) {
+      if (ack_received) {
+        waiting_for_ack = false;
+        ack_received = false;
+        etimer_stop(&ack_timer);
+      } else if (etimer_expired(&ack_timer)) {
+        if (attempts < MAX_ATTEMPTS && joined_dag) {
+          attempts++;
+          printf("1 package retry: %u\n", attempts);
+          simple_udp_sendto(&udp_conn, &pending_packet, sizeof(pending_packet),
+                            &dest_ipaddr);
+          etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
+        } else {
+          printf("1 package lost attempts: %u\n", attempts);
+          waiting_for_ack = false;
+        }
+      }
+    }
+
+    if (etimer_expired(&send_timer) && !waiting_for_ack) {
       if (joined_dag) {
         send_sensor_package(&dest_ipaddr);
       }
