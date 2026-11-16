@@ -39,11 +39,9 @@ struct base_station_callback_ctxt_t {
   // Specific for callback
   struct packet_processed_data packet_copy;
   struct packet_processed_data out_packet;
-  uint64_t total_humidity_value;
   uint64_t total_temperature_value;
   uint64_t stored_data_amount;
   uint64_t extra_temp;
-  uint64_t extra_hum;
   struct etimer timer;
   uint8_t data_ready;
 
@@ -51,6 +49,7 @@ struct base_station_callback_ctxt_t {
   float *x_cordinates;
   float *y_cordinates;
   uint16_t *mote_id;
+  uint16_t *package_id;
   struct process *name;
 };
 

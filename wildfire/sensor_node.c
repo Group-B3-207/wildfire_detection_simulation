@@ -1,6 +1,7 @@
 #include "contiki.h"
 #include "dev/serial-line.h"
 #include "helpers/common.h"
+#include "helpers/logger.h"
 #include "helpers/serial_parser.h"
 #include "net/ipv6/simple-udp.h"
 #include "net/linkaddr.h"
@@ -16,8 +17,6 @@
 
 PROCESS(wildfire_sensor_node, "Sensor node process");
 AUTOSTART_PROCESSES(&wildfire_sensor_node);
-
-enum MOTE_TYPE node_type = MOTE_TYPE_SENSOR_NODE;
 
 bool attack_mode_updated = false;
 bool attack_modes[AttackModeAmount] = {0};
@@ -40,6 +39,7 @@ static uint8_t min_humidity = HUMIDITY_INITIAL;
 static uint8_t max_temperature = TEMPERATURE_INITIAL;
 static enum SENSOR_EMERGENCY_CODE emergency_code = SENSOR_EMERGENCY_CODE_NONE;
 static uint16_t node_id;
+uint16_t package_id = 0;
 
 static int32_t time_offset = 0;
 
@@ -79,12 +79,10 @@ static bool check_sensor(void) {
     max_temperature = temperature;
   }
 
-  if (random_rand() % SMOKE_PROBABILITY == 0) {
-    emergency_code = SENSOR_EMERGENCY_CODE_SMOKE;
-  } else if (temperature >= THRESHOLD_TEMPERATURE) {
+  if (temperature >= THRESHOLD_TEMPERATURE) {
+
+    log_sensor_threshold(node_type, temperature);
     emergency_code = SENSOR_EMRGENCY_CODE_THRESHOLD_TEMPERATURE;
-  } else if (humidity <= THRESHOLD_HUMIDITY) {
-    emergency_code = SENSOR_EMRGENCY_CODE_THRESHOLD_HUMIDITY;
   } else {
     return false;
   }
@@ -97,18 +95,13 @@ static void send_sensor_package(const uip_ipaddr_t *dest_ipaddr) {
 
   out_data.header.packet_type = PACKET_TYPE_SENSOR;
   out_data.header.node_id = node_id;
+  out_data.header.package_id = package_id;
+  package_id += 1;
   out_data.emergency_code = emergency_code;
-  out_data.humidity_value = humidity;
   out_data.temperature_value = temperature;
-  out_data.min_humidity_value = min_humidity;
   out_data.max_temperature_value = max_temperature;
-  out_data.jump_counter = 0;
 
-  printf("1 sent package temp: %u, hum: %u, max_temp: %u, "
-         "low_hum: %u, emergency: %u\n",
-         out_data.temperature_value, out_data.humidity_value,
-         out_data.max_temperature_value, out_data.min_humidity_value,
-         out_data.emergency_code);
+  LOG_INFO(log_sensor_package_sent(node_type, &out_data))
 
   simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
 
@@ -120,34 +113,15 @@ static void udp_rx_callback(struct simple_udp_connection *c,
                             uint16_t sender_port,
                             const uip_ipaddr_t *receiver_addr,
                             uint16_t receiver_port, const uint8_t *data,
-                            uint16_t datalen) {
-  struct packet_time_sync sync;
-
-  printf("Received packet, len:%u\n", datalen);
-
-  if (datalen != sizeof(struct packet_time_sync)) {
-    printf("Invalid packet\n");
-    return;
-  }
-
-  memcpy(&sync, data, sizeof(sync));
-
-  if (sync.header.packet_type != PACKET_TYPE_TIME_SYNC) {
-    printf("Unexpected packet type: %u\n", sync.header.packet_type);
-    return;
-  }
-
-  time_offset = (int32_t)sync.master_time - (int32_t)clock_seconds();
-
-  printf("Time synced, master_time: %lu, offset: %ld\n",
-         (unsigned long)sync.master_time, (long)time_offset);
-}
+                            uint16_t datalen) {}
 
 static clock_time_t random_send_interval(void) {
   return CLOCK_SECOND * (1 + random_rand() % TIMEOUT_SENSOR_SEND_S);
 }
 
 PROCESS_THREAD(wildfire_sensor_node, ev, data) {
+
+  node_type = MOTE_TYPE_SENSOR_NODE;
   static struct etimer sensor_timer;
   static struct etimer send_timer;
   static bool joined_dag = false;
@@ -170,25 +144,21 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
   while (1) {
     PROCESS_WAIT_EVENT();
     if (attack_mode_updated) {
-      printf("Updating attack modes\n");
+      LOG_INFO(log_updated_modes(node_type, attack_modes))
       set_package_forwarding_callback(default_package_forward_callback);
       set_sinkhole(false);
       set_version_attack(false);
       if (attack_modes[AttackModeBlackhole]) {
-        printf("Attack mode blackhole\n");
         set_package_forwarding_callback(black_hole_package_forward_callback);
       }
       if (attack_modes[AttackModeSelectiveForwarding]) {
-        printf("Attack mode selective forwarding\n");
         set_package_forwarding_callback(
             selective_forwarding_package_forward_callback_sensor);
       }
       if (attack_modes[AttackModeSinkhole]) {
-        printf("Attack mode sinkhole\n");
         set_sinkhole(true);
       }
       if (attack_modes[AttackModeVersion]) {
-        printf("Attack mode version\n");
         set_version_attack(true);
       }
 
@@ -200,12 +170,12 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
       if (joined_dag) {
         joined_dag = false;
-        printf("Left DODAG\n");
+        LOG_INFO(log_left_dag(node_type))
       }
 
     } else if (!joined_dag) {
       joined_dag = true;
-      printf("Joined DODAG\n");
+      LOG_INFO(log_joined_dag(node_type))
     }
 
     if (etimer_expired(&sensor_timer)) {
@@ -214,8 +184,6 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
       emergency = check_sensor();
 
       if (emergency && joined_dag) {
-        printf("Emergency detected, code: %u\n", emergency_code);
-
         send_sensor_package(&dest_ipaddr);
 
         etimer_set(&send_timer, random_send_interval());

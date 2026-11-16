@@ -8,6 +8,9 @@
 extern bool attack_mode_updated;
 extern bool attack_modes[AttackModeAmount];
 
+extern enum MOTE_TYPE node_type;
+extern uint16_t package_id;
+
 enum MOTE_TYPE {
   MOTE_TYPE_CENTRAL_SERVER = 0,
   MOTE_TYPE_BASE_STATION = 1,
@@ -15,53 +18,36 @@ enum MOTE_TYPE {
 };
 
 enum PACKET_TYPE {
-  PACKET_TYPE_SENSOR,
-  PACKET_TYPE_PROCESSED,
-  PACKET_TYPE_DATA_REQUEST,
-  PACKET_TYPE_TIME_SYNC
+  PACKET_TYPE_SENSOR = 0,
+  PACKET_TYPE_PROCESSED = 1,
 };
 
 enum SENSOR_EMERGENCY_CODE {
-  SENSOR_EMERGENCY_CODE_NONE,
-  SENSOR_EMERGENCY_CODE_SMOKE,
-  SENSOR_EMRGENCY_CODE_THRESHOLD_TEMPERATURE,
-  SENSOR_EMRGENCY_CODE_THRESHOLD_HUMIDITY,
+  SENSOR_EMERGENCY_CODE_NONE = 0,
+  SENSOR_EMRGENCY_CODE_THRESHOLD_TEMPERATURE = 1,
 };
 
 struct packet_header {
   enum PACKET_TYPE packet_type;
   uint16_t node_id;
+  uint16_t package_id;
 };
 
 struct packet_sensor_data {
   struct packet_header header;
   enum SENSOR_EMERGENCY_CODE emergency_code;
-  uint8_t humidity_value;
   uint8_t temperature_value;
-  uint8_t min_humidity_value;
   uint8_t max_temperature_value;
-  uint8_t jump_counter;
 };
 
 struct packet_processed_data {
   struct packet_header header;
   enum SENSOR_EMERGENCY_CODE emergency_code;
   uint64_t data_amount;
-  uint8_t avg_humidity_value;
   uint8_t avg_temperature_value;
-  uint8_t min_humidity_value;
   uint8_t max_temperature_value;
-  uint8_t jump_counter;
 };
 
-struct data_request {
-  struct packet_header header;
-};
-
-struct packet_time_sync {
-  struct packet_header header;
-  uint32_t master_time;
-};
 #define UDP_CLIENT_PORT 8765
 #define UDP_SERVER_PORT 5678
 
