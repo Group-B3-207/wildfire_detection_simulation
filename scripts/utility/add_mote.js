@@ -17,6 +17,7 @@ function setField(obj, name, val) {
 }
 
 var ContikiMoteType = Java.type("org.contikios.cooja.contikimote.ContikiMoteType");
+var MoteAttributes = Java.type("org.contikios.cooja.interfaces.MoteAttributes");
 var File = Java.type("java.io.File");
 var MessageContainer = Java.type("org.contikios.cooja.dialogs.MessageContainer");
 
@@ -67,9 +68,19 @@ function load_base_motes() {
 
     return out_object
 }
+
 var FORWARDING_NONE_INDEX = 0;
 var FORWARDING_BLACKHOLE_INDEX = 1;
 var FORWARDING_SELECTIVE_INDEX = 2;
+
+var AttackModeBlackhole = 0;
+var AttackModeSelectiveForwarding = 1;
+var AttackModeSinkhole = 2;
+var AttackModeVersion = 3;
+var AttackModeNormal = 4;
+var AttackModeAmount = 5;
+
+
 /**
  *
  *@param {ContikiMoteType} mote_type - The type of mote to add, gotten from add mote type
@@ -79,21 +90,35 @@ var FORWARDING_SELECTIVE_INDEX = 2;
 
 function add_mote_simulation(mote_type, cord, malicious_active = {}) {
     var mote = mote_type.generateMote(sim);
+    var attack_modes = [];
+    for (var i = 0; i < AttackModeAmount; i++) {
+        attack_modes.push(false);
+    }
     mote.getInterfaces().getMoteID().setMoteID(total_motes + 1);
 
     mote.getInterfaces().getPosition().setCoordinates(cord.x, cord.y, 0);
-    mote.setProperty("sinkhole", false);
-    mote.setProperty("blackhole", false);
-    mote.setProperty("selective_forwarding", false);
+
+    var attribute_interface = mote.getInterfaces().getInterfaceOfType(MoteAttributes.class);
+
+    attribute_interface.setAttributes("sinkhole=false");
+    attribute_interface.setAttributes("blackhole=false");
+    attribute_interface.setAttributes("selective_forwarding=false");
+
+
     if (malicious_active.sinkhole) {
-        mote.setProperty("sinkhole", true);
+        attack_modes[AttackModeSinkhole] = true;
+        attribute_interface.setAttributes("sinkhole=true");
     }
     if (malicious_active.forwarding === FORWARDING_BLACKHOLE_INDEX) {
-        mote.setProperty("blackhole", true);
+        attack_modes[AttackModeBlackhole] = true;
+        attribute_interface.setAttributes("blackhole=true");
     }
     if (malicious_active.forwarding === FORWARDING_SELECTIVE_INDEX) {
-        mote.setProperty("selective_forwarding", true);
+        attack_modes[AttackModeSelectiveForwarding] = true;
+        attribute_interface.setAttributes("selective_forwarding=true");
     }
+    writeBoolArray(mote, "attack_modes", attack_modes);
+    writeBoolArray(mote, "attack_mode_updated", [true]);
     total_motes += 1;
     sim.addMote(mote);
     return cord;

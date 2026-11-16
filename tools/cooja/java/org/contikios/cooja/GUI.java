@@ -50,6 +50,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Array;
 import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -57,6 +58,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
+import java.util.Vector;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.SynchronousQueue;
@@ -100,6 +102,8 @@ import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.event.MenuEvent;
 import javax.swing.event.MenuListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
+
+import org.contikios.cooja.Simulation.SimConfig;
 import org.contikios.cooja.dialogs.AddMoteDialog;
 import org.contikios.cooja.dialogs.BufferSettings;
 import org.contikios.cooja.dialogs.CreateSimDialog;
@@ -107,6 +111,7 @@ import org.contikios.cooja.dialogs.ExternalToolsDialog;
 import org.contikios.cooja.dialogs.MessageList;
 import org.contikios.cooja.dialogs.MessageListUI;
 import org.contikios.cooja.dialogs.ProjectDirectoriesDialog;
+import org.contikios.cooja.interfaces.MoteAttributes;
 import org.contikios.cooja.interfaces.Position;
 import org.contikios.cooja.util.Annotations;
 import org.jdom2.Element;
@@ -1292,21 +1297,75 @@ public class GUI {
         return menuMotePlugins;
     }
 
+    private void updateModeAttack(Mote mote) {
+        var AttackModeBlackhole = 0;
+        var AttackModeSelectiveForwarding = 1;
+        var AttackModeSinkhole = 2;
+        var AttackModeVersion = 3;
+        var AttackModeNormal = 4;
+        var AttackModeAmount = 5;
+
+        var attribute_interface = mote.getInterfaces().getInterfaceOfType(MoteAttributes.class);
+
+        Boolean sinkhole_active = Boolean.parseBoolean(attribute_interface.getAttribute("sinkhole"));
+        Boolean blackhole_active = Boolean.parseBoolean(attribute_interface.getAttribute("blackhole"));
+        Boolean selective_forwarding_active = Boolean
+                .parseBoolean(attribute_interface.getAttribute("selective_forwarding"));
+
+        byte true_byte = 1;
+        byte false_byte = 0;
+
+        Vector<Byte> attack_modes = new Vector<Byte>();
+        for (int i = 0; i < AttackModeAmount; i++) {
+            attack_modes.add(false_byte);
+        }
+        if (blackhole_active) {
+            attack_modes.set(AttackModeBlackhole, true_byte);
+        }
+
+        if (sinkhole_active) {
+            attack_modes.set(AttackModeSinkhole, true_byte);
+        }
+
+        if (selective_forwarding_active) {
+            attack_modes.set(AttackModeSelectiveForwarding, true_byte);
+        }
+        var mem = mote.getMemory();
+        var attack_modes_sym = mem.getSymbolMap().get("attack_modes");
+        var attack_update_sym = mem.getSymbolMap().get("attack_mode_updated");
+        if (attack_update_sym == null || attack_modes_sym == null) {
+            System.out.println("Could not find syms");
+            return;
+        }
+        byte[] bytes = (byte[]) Array.newInstance(byte.class, AttackModeAmount);
+        for (var i = 0; i < AttackModeAmount; i++) {
+            bytes[i] = (byte) attack_modes.get(i);
+        }
+        byte[] true_data = { true_byte };
+        mem.setMemorySegment(attack_modes_sym.addr, bytes);
+        mem.setMemorySegment(attack_update_sym.addr, true_data);
+
+    }
+
     public JMenu createCustomMoteMaliciousSubmenu(Mote mote) {
+        var attribute_interface = mote.getInterfaces().getInterfaceOfType(MoteAttributes.class);
+
         JMenu menuMotePlugins = new JMenu("Malicious state for " + mote);
-        Boolean sinkhole_active = (Boolean) mote.getProperty("sinkhole");
-        Boolean blackhole_active = (Boolean) mote.getProperty("blackhole");
-        Boolean selective_forwarding_active = (Boolean) mote.getProperty("selective_forwarding");
+        Boolean sinkhole_active = Boolean.parseBoolean(attribute_interface.getAttribute("sinkhole"));
+        Boolean blackhole_active = Boolean.parseBoolean(attribute_interface.getAttribute("blackhole"));
+        Boolean selective_forwarding_active = Boolean
+                .parseBoolean(attribute_interface.getAttribute("selective_forwarding"));
         if (sinkhole_active == null || blackhole_active == null || selective_forwarding_active == null) {
             return menuMotePlugins;
         }
         JCheckBoxMenuItem sinkhole_button = new JCheckBoxMenuItem("Sinkhole", sinkhole_active);
         sinkhole_button.addItemListener(e -> {
             if (sinkhole_button.isSelected()) {
-                mote.setProperty("sinkhole", true);
+                attribute_interface.setAttributes("sinkhole=true");
             } else {
-                mote.setProperty("sinkhole", false);
+                attribute_interface.setAttributes("sinkhole=false");
             }
+            updateModeAttack(mote);
         });
 
         JCheckBoxMenuItem blackhole_button = new JCheckBoxMenuItem("Blackhole", blackhole_active);
@@ -1316,24 +1375,28 @@ public class GUI {
 
         blackhole_button.addItemListener(e -> {
             if (blackhole_button.isSelected()) {
-                mote.setProperty("blackhole", true);
-                mote.setProperty("selective_forwarding", false);
+                attribute_interface.setAttributes("blackhole=true");
+                attribute_interface.setAttributes("selective_forwarding=false");
                 selective_forwarding__button.setSelected(false);
 
             } else {
-                mote.setProperty("blackhole", false);
+                attribute_interface.setAttributes("blackhole=false");
             }
+
+            updateModeAttack(mote);
         });
 
         selective_forwarding__button.addItemListener(e -> {
             if (selective_forwarding__button.isSelected()) {
-                mote.setProperty("blackhole", false);
-                mote.setProperty("selective_forwarding", true);
+                attribute_interface.setAttributes("blackhole=false");
+                attribute_interface.setAttributes("selective_forwarding=true");
                 blackhole_button.setSelected(false);
 
             } else {
-                mote.setProperty("selective_forwarding", false);
+                attribute_interface.setAttributes("selective_forwarding=false");
             }
+
+            updateModeAttack(mote);
         });
 
         menuMotePlugins.add(sinkhole_button);
@@ -1352,7 +1415,22 @@ public class GUI {
         if (warnMemory()) {
             return;
         }
-        var worker = createLoadSimWorker(null, true, seed);
+        File snapshot;
+        try {
+            snapshot = File.createTempFile("cooja_reload", ".csc");
+            snapshot.deleteOnExit();
+            cooja.saveSimulationConfig(snapshot);
+
+        } catch (IOException e) {
+            System.out.println("Could not create snapshot file\n");
+            return;
+        }
+        // SimConfig a = new SimConfig(snapshot.getAbsolutePath(), seed, false, false,
+        // false, null);
+        var cfg = new Simulation.SimConfig(snapshot.getAbsolutePath(), null, false, false,
+                Cooja.configuration.logDir(), new HashMap<>());
+
+        var worker = createLoadSimWorker(cfg, true, seed);
         if (worker == null)
             return;
         worker.execute();
@@ -1873,16 +1951,19 @@ public class GUI {
         }
 
         var closeAction = new AbstractAction() {
+
             @Override
             public void actionPerformed(ActionEvent e) {
                 dialog.dispose();
             }
         };
+
         JButton closeButton = new JButton(closeAction);
         closeButton.setText("Close");
         buttonBox.add(closeButton);
 
-        var inputMap = dialog.getRootPane().getInputMap(JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
+        var inputMap = dialog.getRootPane().getInputMap(
+                JComponent.WHEN_ANCESTOR_OF_FOCUSED_COMPONENT);
         inputMap.put(KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0, false), "close");
         dialog.getRootPane().getActionMap().put("close", closeAction);
         dialog.getRootPane().setDefaultButton(closeButton);
@@ -2034,6 +2115,7 @@ public class GUI {
                 }
                 for (Mote m : newMotes) {
                     var moteID = m.getInterfaces().getMoteID();
+
                     if (moteID != null) {
                         moteID.setMoteID(nextMoteID++);
                     } else {

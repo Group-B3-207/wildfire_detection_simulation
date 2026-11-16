@@ -31,16 +31,19 @@ package org.contikios.cooja;
 import java.awt.Color;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
+import java.lang.reflect.Array;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
+import java.util.Vector;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingDeque;
 import javax.swing.JTextArea;
 import org.contikios.cooja.Cooja.PluginConstructionException;
 import org.contikios.cooja.Cooja.SimulationCreationException;
+import org.contikios.cooja.interfaces.MoteAttributes;
 import org.contikios.cooja.util.EventTriggers;
 import org.contikios.cooja.util.EventTriggers.AddRemove;
 import org.jdom2.Element;
@@ -437,12 +440,64 @@ public final class Simulation {
         }
     }
 
+    private void updateModeAttack(Mote mote) {
+        var AttackModeBlackhole = 0;
+        var AttackModeSelectiveForwarding = 1;
+        var AttackModeSinkhole = 2;
+        var AttackModeVersion = 3;
+        var AttackModeNormal = 4;
+        var AttackModeAmount = 5;
+
+        var attribute_interface = mote.getInterfaces().getInterfaceOfType(MoteAttributes.class);
+
+        Boolean sinkhole_active = Boolean.parseBoolean(attribute_interface.getAttribute("sinkhole"));
+        Boolean blackhole_active = Boolean.parseBoolean(attribute_interface.getAttribute("blackhole"));
+        Boolean selective_forwarding_active = Boolean
+                .parseBoolean(attribute_interface.getAttribute("selective_forwarding"));
+
+        byte true_byte = 1;
+        byte false_byte = 0;
+
+        Vector<Byte> attack_modes = new Vector<Byte>();
+        for (int i = 0; i < AttackModeAmount; i++) {
+            attack_modes.add(false_byte);
+        }
+        if (blackhole_active) {
+            attack_modes.set(AttackModeBlackhole, true_byte);
+        }
+
+        if (sinkhole_active) {
+            attack_modes.set(AttackModeSinkhole, true_byte);
+        }
+
+        if (selective_forwarding_active) {
+            attack_modes.set(AttackModeSelectiveForwarding, true_byte);
+        }
+        var mem = mote.getMemory();
+        var attack_modes_sym = mem.getSymbolMap().get("attack_modes");
+        var attack_update_sym = mem.getSymbolMap().get("attack_mode_updated");
+        if (attack_update_sym == null || attack_modes_sym == null) {
+            System.out.println("Could not find syms");
+            return;
+        }
+        byte[] bytes = (byte[]) Array.newInstance(byte.class, AttackModeAmount);
+        for (var i = 0; i < AttackModeAmount; i++) {
+            bytes[i] = (byte) attack_modes.get(i);
+        }
+        byte[] true_data = { true_byte };
+        mem.setMemorySegment(attack_modes_sym.addr, bytes);
+        mem.setMemorySegment(attack_update_sym.addr, true_data);
+
+    }
+
     private void createMote(MoteType moteType, Element root) throws MoteType.MoteTypeCreationException {
+        // CUSTOM PRE MOTE
         var mote = moteType.generateMote(this);
         if (!mote.setConfigXML(this, root.getChildren(), Cooja.isVisualized())) {
             logger.error("Mote was not created: " + root.getText().trim());
             throw new MoteType.MoteTypeCreationException("Could not configure mote " + moteType);
         }
+        updateModeAttack(mote);
         addMote(mote);
     }
 
