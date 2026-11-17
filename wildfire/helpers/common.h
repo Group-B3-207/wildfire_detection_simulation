@@ -47,6 +47,15 @@ struct packet_processed_data {
   uint8_t max_temperature_value;
 };
 
+#define MAX_NODES 64
+
+extern uint32_t node_key;
+
+extern uint16_t reg_ids[MAX_NODES];
+extern uint32_t reg_keys[MAX_NODES];
+extern uint8_t reg_types[MAX_NODES];
+extern uint16_t reg_count;
+
 #define UDP_CLIENT_PORT 8765
 #define UDP_SERVER_PORT 5678
 
