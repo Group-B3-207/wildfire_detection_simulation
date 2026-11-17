@@ -40,144 +40,145 @@ import java.util.Map;
  */
 public interface MemoryInterface {
 
-  /**
-   * Represents a symbol in memory (variable / function)
-   */
-  class Symbol {
+    /**
+     * Represents a symbol in memory (variable / function)
+     */
+    class Symbol {
 
-    public final Type type;
-    public final String name;
-    public final long addr;
-    public final int size;
+        public final Type type;
+        public final String name;
+        public final long addr;
+        public final int size;
 
-    public enum Type {
+        public enum Type {
 
-      VARIABLE,
-      FUNCTION
-    }
+            VARIABLE,
+            FUNCTION
+        }
 
-    public Symbol(Type type, String name, long addr, int size) {
-      this.type = type;
-      this.name = name;
-      this.addr = addr;
-      this.size = size;
-    }
+        public Symbol(Type type, String name, long addr, int size) {
+            this.type = type;
+            this.name = name;
+            this.addr = addr;
+            this.size = size;
+        }
 
-    @Override
-    public String toString() {
-      return "Symbol(" + (type == null ? "N/A" : type.toString()) +
-              ") '" + name +
-              "' at 0x" + (addr == -1 ? "N/A" : Long.toHexString(addr)) +
-              " size " + (size == -1 ? "N/A" : String.valueOf(size));
-    }
-  }
-
-  /**
-   * Class represents memory access exceptions.
-   */
-  class MoteMemoryException extends RuntimeException {
-    MoteMemoryException(String message, Object... args) {
-      super(String.format(message, args));
-    }
-  }
-
-  /**
-   * Returns entire mote memory
-   * @return Memory byte array
-   * @throws org.contikios.cooja.mote.memory.MemoryInterface.MoteMemoryException 
-   */
-  byte[] getMemory() throws MoteMemoryException;
-
-  /**
-   * Reads a segment from memory.
-   *
-   * @param addr Start address to read from
-   * @param size Size to read [bytes]
-   * @return Byte array
-   */
-  byte[] getMemorySegment(long addr, int size) throws MoteMemoryException;
-
-  /**
-   * Sets a segment of memory.
-   *
-   * @param addr Start address to write to
-   * @param data Size to write [bytes]
-   */
-  void setMemorySegment(long addr, byte[] data) throws MoteMemoryException;
-
-  /**
-   * Clears the memory.
-   */
-  void clearMemory();
-
-  /**
-   * 
-   * @return 
-   */
-  long getStartAddr();
-
-  /**
-   * Returns total size of memory.
-   *
-   * @return Size [bytes]
-   */
-  int getTotalSize();// XXX getSize();
-
-  /**
-   * Returns Map of all variables in memory.
-   * Map must be of typ name / symbol.
-   *
-   * @return Variables
-   */
-  Map<String, Symbol> getSymbolMap();
-
-  /**
-   * Returns the MemoryLayout for this memory.
-   * 
-   * @return Memory layout for this memory
-   */
-  MemoryLayout getLayout();
-
-  /**
-   * Monitor to listen for memory updates.
-   */
-  interface SegmentMonitor {
-
-    enum EventType {
-      READ,
-      WRITE,
-      READWRITE
+        @Override
+        public String toString() {
+            return "Symbol(" + (type == null ? "N/A" : type.toString()) +
+                    ") '" + name +
+                    "' at 0x" + (addr == -1 ? "N/A" : Long.toHexString(addr)) +
+                    " size " + (size == -1 ? "N/A" : String.valueOf(size));
+        }
     }
 
     /**
-     * Invoked if the monitored segment changed
-     * 
-     * @param memory Reference to the memory
-     * @param type XXX ???
-     * @param address Address in segment where modification occured
+     * Class represents memory access exceptions.
      */
-    void memoryChanged(MemoryInterface memory, EventType type, long address);
-  }
+    class MoteMemoryException extends RuntimeException {
+        MoteMemoryException(String message, Object... args) {
+            super(String.format(message, args));
+        }
+    }
 
-  /**
-   * Adds a SegmentMonitor for the specified address region.
-   *
-   * @param flag Select memory operation(s) to listen for
-   * (read, write, read/write)
-   * @param address Start address of monitored data region
-   * @param size Size of monitored data region
-   * @param monitor SegmentMonitor to add
-   * @return true if monitor could be added, false if not
-   */
-  boolean addSegmentMonitor(SegmentMonitor.EventType flag, long address, int size, SegmentMonitor monitor);
+    /**
+     * Returns entire mote memory
+     * 
+     * @return Memory byte array
+     * @throws org.contikios.cooja.mote.memory.MemoryInterface.MoteMemoryException
+     */
+    byte[] getMemory() throws MoteMemoryException;
 
-  /**
-   * Removes SegmentMonitor assigned to the specified region.
-   *
-   * @param address Start address of Monitor data region
-   * @param size Size of Monitor data region
-   * @param monitor SegmentMonitor to remove
-   * @return true if monitor was removed, false if not
-   */
-  boolean removeSegmentMonitor(long address, int size, SegmentMonitor monitor);
+    /**
+     * Reads a segment from memory.
+     *
+     * @param addr Start address to read from
+     * @param size Size to read [bytes]
+     * @return Byte array
+     */
+    byte[] getMemorySegment(long addr, int size) throws MoteMemoryException;
+
+    /**
+     * Sets a segment of memory.
+     *
+     * @param addr Start address to write to
+     * @param data Size to write [bytes]
+     */
+    void setMemorySegment(long addr, byte[] data) throws MoteMemoryException;
+
+    /**
+     * Clears the memory.
+     */
+    void clearMemory();
+
+    /**
+     * 
+     * @return
+     */
+    long getStartAddr();
+
+    /**
+     * Returns total size of memory.
+     *
+     * @return Size [bytes]
+     */
+    int getTotalSize();// XXX getSize();
+
+    /**
+     * Returns Map of all variables in memory.
+     * Map must be of typ name / symbol.
+     *
+     * @return Variables
+     */
+    Map<String, Symbol> getSymbolMap();
+
+    /**
+     * Returns the MemoryLayout for this memory.
+     * 
+     * @return Memory layout for this memory
+     */
+    MemoryLayout getLayout();
+
+    /**
+     * Monitor to listen for memory updates.
+     */
+    interface SegmentMonitor {
+
+        enum EventType {
+            READ,
+            WRITE,
+            READWRITE
+        }
+
+        /**
+         * Invoked if the monitored segment changed
+         * 
+         * @param memory  Reference to the memory
+         * @param type    XXX ???
+         * @param address Address in segment where modification occured
+         */
+        void memoryChanged(MemoryInterface memory, EventType type, long address);
+    }
+
+    /**
+     * Adds a SegmentMonitor for the specified address region.
+     *
+     * @param flag    Select memory operation(s) to listen for
+     *                (read, write, read/write)
+     * @param address Start address of monitored data region
+     * @param size    Size of monitored data region
+     * @param monitor SegmentMonitor to add
+     * @return true if monitor could be added, false if not
+     */
+    boolean addSegmentMonitor(SegmentMonitor.EventType flag, long address, int size, SegmentMonitor monitor);
+
+    /**
+     * Removes SegmentMonitor assigned to the specified region.
+     *
+     * @param address Start address of Monitor data region
+     * @param size    Size of Monitor data region
+     * @param monitor SegmentMonitor to remove
+     * @return true if monitor was removed, false if not
+     */
+    boolean removeSegmentMonitor(long address, int size, SegmentMonitor monitor);
 }
