@@ -53,6 +53,7 @@
 #include <inttypes.h>
 #include <limits.h>
 #include <stdbool.h>
+#include <stdio.h>
 /* Log configuration */
 #include "sys/log.h"
 #define LOG_MODULE "RPL"
@@ -403,9 +404,11 @@ void rpl_icmp6_dio_output(uip_ipaddr_t *uc_addr) {
   buffer[pos++] = curr_instance.dag.version;
   if (sinkhole_active) {
     set16(buffer, pos, node_rank);
+    printf("Sent sinkhole DIO with rank: %u\n", node_rank);
   } else {
     set16(buffer, pos,
           rpl_get_leaf_only() ? RPL_INFINITE_RANK : curr_instance.dag.rank);
+    printf("Sent legitimate DIO with rank: %u\n", curr_instance.dag.rank);
   }
 
   pos += 2;
