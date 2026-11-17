@@ -32,6 +32,8 @@ import java.awt.Color;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.lang.reflect.Array;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -490,6 +492,63 @@ public final class Simulation {
 
     }
 
+    
+    private void updateIdentity(Mote mote) {
+        // update the identity table in the mote memory based on its attributes
+        var attrs = mote.getInterfaces().getInterfaceOfType(MoteAttributes.class);
+        if (attrs == null) {
+            return;
+        }
+        var mem = mote.getMemory();
+
+        String ks = attrs.getAttribute("node_key");
+        if (ks != null) {
+            try {
+                long key = Long.parseLong(ks.trim()); // parse the key as a long
+                var sym = mem.getSymbolMap().get("node_key"); // get the symbol for node_key
+                if (sym != null) {  // if the symbol exists write the key to memory
+                    ByteBuffer bb = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN); 
+                    bb.putInt((int) key); // convert the long to an int and put it in the byte buffer
+                    mem.setMemorySegment(sym.addr, bb.array()); 
+                }
+            } catch (NumberFormatException e) { // if key isnt a valid number, do nothin
+            }
+        }
+
+        // update the identity table in the mote memory based on its attributes
+        String idsAttr = attrs.getAttribute("reg_ids");
+        if (idsAttr != null && !idsAttr.isEmpty()) {
+            try {
+                String[] idArr = idsAttr.split(",");
+                String[] keyArr = attrs.getAttribute("reg_keys").split(",");
+                String[] typeArr = attrs.getAttribute("reg_types").split(",");
+                int n = idArr.length;
+
+                var idSym = mem.getSymbolMap().get("reg_ids");
+                var keySym = mem.getSymbolMap().get("reg_keys");
+                var typeSym = mem.getSymbolMap().get("reg_types");
+                var countSym = mem.getSymbolMap().get("reg_count");
+                if (idSym != null && keySym != null && typeSym != null && countSym != null) {
+                    ByteBuffer idBuf = ByteBuffer.allocate(n * 2).order(ByteOrder.LITTLE_ENDIAN);
+                    ByteBuffer keyBuf = ByteBuffer.allocate(n * 4).order(ByteOrder.LITTLE_ENDIAN);
+                    byte[] typeBuf = (byte[]) Array.newInstance(byte.class, n);
+                    for (int i = 0; i < n; i++) {
+                        idBuf.putShort((short) Integer.parseInt(idArr[i].trim()));
+                        keyBuf.putInt((int) Long.parseLong(keyArr[i].trim()));
+                        typeBuf[i] = (byte) Integer.parseInt(typeArr[i].trim());
+                    }
+                    ByteBuffer countBuf = ByteBuffer.allocate(2).order(ByteOrder.LITTLE_ENDIAN);
+                    countBuf.putShort((short) n);
+                    mem.setMemorySegment(idSym.addr, idBuf.array());
+                    mem.setMemorySegment(keySym.addr, keyBuf.array());
+                    mem.setMemorySegment(typeSym.addr, typeBuf);
+                    mem.setMemorySegment(countSym.addr, countBuf.array());
+                }
+            } catch (NumberFormatException e) {
+            }
+        }
+    }
+
     private void createMote(MoteType moteType, Element root) throws MoteType.MoteTypeCreationException {
         // CUSTOM PRE MOTE
         var mote = moteType.generateMote(this);
@@ -498,6 +557,7 @@ public final class Simulation {
             throw new MoteType.MoteTypeCreationException("Could not configure mote " + moteType);
         }
         updateModeAttack(mote);
+        updateIdentity(mote);
         addMote(mote);
     }
 

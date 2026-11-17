@@ -126,6 +126,8 @@ function main() {
     log.log("Missing sensor amount: ");
     log.log(SENSOR_AMOUNT - placed_sensor_amount);
     log.log("\n");
+
+    finalize_registry();
 }
 
 main()
