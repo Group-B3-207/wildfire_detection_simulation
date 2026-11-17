@@ -517,26 +517,34 @@ public final class Simulation {
 
         // update the identity table in the mote memory based on its attributes
         String idsAttr = attrs.getAttribute("reg_ids");
-        if (idsAttr != null && !idsAttr.isEmpty()) {
+        if (idsAttr != null && !idsAttr.isEmpty()) { 
             try {
-                String[] idArr = idsAttr.split(",");
+                // parse the ids, keys, and types from the attributes and write them to memory
+                String[] idArr = idsAttr.split(","); 
                 String[] keyArr = attrs.getAttribute("reg_keys").split(",");
                 String[] typeArr = attrs.getAttribute("reg_types").split(",");
-                int n = idArr.length;
+                int n = idArr.length; // get the number of entries
 
-                var idSym = mem.getSymbolMap().get("reg_ids");
+                // get the atributes for the identity table 
+                var idSym = mem.getSymbolMap().get("reg_ids"); 
                 var keySym = mem.getSymbolMap().get("reg_keys");
                 var typeSym = mem.getSymbolMap().get("reg_types");
                 var countSym = mem.getSymbolMap().get("reg_count");
+
+                // if all the symbols exist, write the data to memory
                 if (idSym != null && keySym != null && typeSym != null && countSym != null) {
                     ByteBuffer idBuf = ByteBuffer.allocate(n * 2).order(ByteOrder.LITTLE_ENDIAN);
                     ByteBuffer keyBuf = ByteBuffer.allocate(n * 4).order(ByteOrder.LITTLE_ENDIAN);
-                    byte[] typeBuf = (byte[]) Array.newInstance(byte.class, n);
+
+                    // create a byte array for the types 
+                    byte[] typeBuf = (byte[]) Array.newInstance(byte.class, n); 
+                    // write the ids, keys, and types to the byte buffers and array
                     for (int i = 0; i < n; i++) {
                         idBuf.putShort((short) Integer.parseInt(idArr[i].trim()));
                         keyBuf.putInt((int) Long.parseLong(keyArr[i].trim()));
                         typeBuf[i] = (byte) Integer.parseInt(typeArr[i].trim());
                     }
+                    // write the byte buffers and array to memory
                     ByteBuffer countBuf = ByteBuffer.allocate(2).order(ByteOrder.LITTLE_ENDIAN);
                     countBuf.putShort((short) n);
                     mem.setMemorySegment(idSym.addr, idBuf.array());
