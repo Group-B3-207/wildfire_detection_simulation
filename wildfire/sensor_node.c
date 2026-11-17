@@ -1,12 +1,16 @@
 #include "contiki.h"
+#include "dev/radio.h"
 #include "dev/serial-line.h"
 #include "helpers/common.h"
 #include "helpers/logger.h"
 #include "helpers/serial_parser.h"
 #include "net/ipv6/simple-udp.h"
+#include "net/ipv6/uip-ds6-route.h"
 #include "net/linkaddr.h"
 #include "net/netstack.h"
 #include "net/routing/routing.h"
+#include "os_wrappers/ids/blackhole/blackhole_watchdog.h"
+#include "os_wrappers/ids/common/ids_consensus.h"
 #include "os_wrappers/rpl_dag/dio_info.h"
 #include "os_wrappers/udp_package_forwarding/package_forward_callbacks.h"
 #include "random.h"
@@ -29,6 +33,7 @@ AUTOSTART_PROCESSES(&wildfire_sensor_node);
 #define SMOKE_PROBABILITY 200
 
 static struct simple_udp_connection udp_conn;
+static struct simple_udp_connection ids_conn;
 
 static uint8_t temperature = TEMPERATURE_INITIAL;
 static uint8_t humidity = HUMIDITY_INITIAL;
@@ -41,6 +46,19 @@ static int32_t time_offset = 0;
 
 __attribute__((unused)) static uint32_t synced_time(void) {
   return (uint32_t)((int32_t)clock_seconds() + time_offset);
+}
+
+static void ids_set_promiscuous(uint8_t on) {
+  radio_value_t rx_mode;
+  if (NETSTACK_RADIO.get_value(RADIO_PARAM_RX_MODE, &rx_mode) ==
+      RADIO_RESULT_OK) {
+    if (on) {
+      rx_mode &= ~RADIO_RX_MODE_ADDRESS_FILTER;
+    } else {
+      rx_mode |= RADIO_RX_MODE_ADDRESS_FILTER;
+    }
+    NETSTACK_RADIO.set_value(RADIO_PARAM_RX_MODE, rx_mode);
+  }
 }
 
 static uint8_t random_walk(uint8_t value, uint8_t max) {
@@ -100,6 +118,12 @@ static void send_sensor_package(const uip_ipaddr_t *dest_ipaddr) {
 
   simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
 
+  const uip_ipaddr_t *parent = uip_ds6_defrt_choose();
+  if (parent != NULL) {
+    uint16_t parent_id = (parent->u8[14] << 8) | parent->u8[15];
+    ids_watchdog_on_sent_to_parent(parent_id);
+  }
+
   reset_cycle();
 }
 
@@ -109,6 +133,33 @@ static void udp_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *receiver_addr,
                             uint16_t receiver_port, const uint8_t *data,
                             uint16_t datalen) {}
+
+static void ids_rx_callback(struct simple_udp_connection *c,
+                            const uip_ipaddr_t *sender_addr,
+                            uint16_t sender_port,
+                            const uip_ipaddr_t *receiver_addr,
+                            uint16_t receiver_port, const uint8_t *data,
+                            uint16_t datalen) {
+  struct ids_accusation_msg msg;
+
+  if (datalen != sizeof(msg)) {
+    return;
+  }
+
+  memcpy(&msg, data, sizeof(msg));
+  ids_consensus_on_accusation(msg.accuser_id, msg.suspect_id);
+}
+
+static void ids_broadcast_accusation(uint16_t suspect_id) {
+  struct ids_accusation_msg msg;
+  uip_ipaddr_t allnodes;
+
+  msg.accuser_id = node_id;
+  msg.suspect_id = suspect_id;
+
+  uip_create_linklocal_allnodes_mcast(&allnodes);
+  simple_udp_sendto(&ids_conn, &msg, sizeof(msg), &allnodes);
+}
 
 static clock_time_t random_send_interval(void) {
   return CLOCK_SECOND * (1 + random_rand() % TIMEOUT_SENSOR_SEND_S);
@@ -121,6 +172,7 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
   static struct etimer send_timer;
   static bool joined_dag = false;
   static uip_ipaddr_t dest_ipaddr;
+  static uint8_t ids_prev_sampling = 1;
 
   bool emergency;
 
@@ -131,6 +183,10 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
   simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT,
                       udp_rx_callback);
+
+  simple_udp_register(&ids_conn, IDS_PORT, NULL, IDS_PORT, ids_rx_callback);
+
+  ids_set_promiscuous(ids_watchdog_sampling_active());
 
   etimer_set(&sensor_timer, CLOCK_SECOND * SENSOR_CHECK_INTERVAL_S);
 
@@ -175,6 +231,23 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
     if (etimer_expired(&sensor_timer)) {
       etimer_reset(&sensor_timer);
+
+      {
+        uint8_t sampling = ids_watchdog_sampling_active();
+        if (sampling != ids_prev_sampling) {
+          ids_prev_sampling = sampling;
+          ids_set_promiscuous(sampling);
+          printf("IDS watchdog sampling %s\n", sampling ? "ON" : "OFF");
+        }
+      }
+
+      {
+        uint16_t suspect = ids_watchdog_tick();
+        if (suspect != 0) {
+          ids_consensus_on_accusation(node_id, suspect);
+          ids_broadcast_accusation(suspect);
+        }
+      }
 
       emergency = check_sensor();
 
