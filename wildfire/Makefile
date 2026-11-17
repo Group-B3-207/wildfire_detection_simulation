@@ -1,4 +1,5 @@
 CONTIKI_PROJECT = central_server sensor_node test base_station
+
 all: $(CONTIKI_PROJECT)
 
 PLATFORMS_EXCLUDE += sky z1
@@ -13,7 +14,7 @@ PROJECTDIRS += helpers
 PROJECT_SOURCEFILES += package_forward_callbacks.c
 PROJECT_SOURCEFILES += base_station_package_forward_callback.c
 PROJECT_SOURCEFILES += dio_info.c
-PROJECT_SOURCEFILES += serial_parser.c
+#PROJECT_SOURCEFILES += serial_parser.c
 PROJECT_SOURCEFILES += ids_consensus.c
 PROJECT_SOURCEFILES += blackhole_watchdog.c
 PROJECT_SOURCEFILES += logger.c 

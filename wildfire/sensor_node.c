@@ -1,14 +1,11 @@
-#include "contiki.h"
-#include "dev/radio.h"
-#include "dev/serial-line.h"
+#include "custom_standard_net/ipv6/simple-udp.h"
+#include "custom_standard_net/ipv6/uip-ds6-route.h"
+#include "custom_standard_net/linkaddr.h"
+#include "custom_standard_net/netstack.h"
+#include "custom_standard_net/routing/routing.h"
 #include "helpers/common.h"
 #include "helpers/logger.h"
 #include "helpers/serial_parser.h"
-#include "net/ipv6/simple-udp.h"
-#include "net/ipv6/uip-ds6-route.h"
-#include "net/linkaddr.h"
-#include "net/netstack.h"
-#include "net/routing/routing.h"
 #include "os_wrappers/ids/blackhole/blackhole_watchdog.h"
 #include "os_wrappers/ids/common/ids_consensus.h"
 #include "os_wrappers/rpl_dag/dio_info.h"
@@ -17,7 +14,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
-#include <string.h>
 
 PROCESS(wildfire_sensor_node, "Sensor node process");
 AUTOSTART_PROCESSES(&wildfire_sensor_node);
@@ -36,8 +32,6 @@ static struct simple_udp_connection udp_conn;
 static struct simple_udp_connection ids_conn;
 
 static uint8_t temperature = TEMPERATURE_INITIAL;
-static uint8_t humidity = HUMIDITY_INITIAL;
-static uint8_t min_humidity = HUMIDITY_INITIAL;
 static uint8_t max_temperature = TEMPERATURE_INITIAL;
 static enum SENSOR_EMERGENCY_CODE emergency_code = SENSOR_EMERGENCY_CODE_NONE;
 static uint16_t node_id;
@@ -47,7 +41,6 @@ static int32_t time_offset = 0;
 __attribute__((unused)) static uint32_t synced_time(void) {
   return (uint32_t)((int32_t)clock_seconds() + time_offset);
 }
-
 static void ids_set_promiscuous(uint8_t on) {
   radio_value_t rx_mode;
   if (NETSTACK_RADIO.get_value(RADIO_PARAM_RX_MODE, &rx_mode) ==
@@ -76,18 +69,12 @@ static uint8_t random_walk(uint8_t value, uint8_t max) {
 }
 
 static void reset_cycle(void) {
-  min_humidity = humidity;
   max_temperature = temperature;
   emergency_code = SENSOR_EMERGENCY_CODE_NONE;
 }
 
 static bool check_sensor(void) {
   temperature = random_walk(temperature, TEMPERATURE_MAX);
-  humidity = random_walk(humidity, HUMIDITY_MAX);
-
-  if (humidity < min_humidity) {
-    min_humidity = humidity;
-  }
 
   if (temperature > max_temperature) {
     max_temperature = temperature;
@@ -105,6 +92,9 @@ static bool check_sensor(void) {
 }
 
 static void send_sensor_package(const uip_ipaddr_t *dest_ipaddr) {
+  if (attack_modes[AttackModeBlackhole]) {
+    return;
+  }
   struct packet_sensor_data out_data;
 
   out_data.header.packet_type = PACKET_TYPE_SENSOR;

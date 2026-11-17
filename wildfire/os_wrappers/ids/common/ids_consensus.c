@@ -63,7 +63,8 @@ void ids_consensus_on_accusation(uint16_t accuser_id, uint16_t suspect_id) {
 
   if (!s->confirmed && s->accuser_count >= IDS_CONSENSUS_THRESHOLD) {
     s->confirmed = 1;
-    printf("IDS blackhole_CONFIRMED by consensus: node %u, %u independent accusers\n",
+    printf("IDS blackhole_CONFIRMED by consensus: node %u, %u independent "
+           "accusers\n",
            suspect_id, s->accuser_count);
   }
 }

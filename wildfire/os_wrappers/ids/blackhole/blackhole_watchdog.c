@@ -54,12 +54,14 @@ uint16_t ids_watchdog_tick(void) {
   }
   if (wd_sent >= IDS_WATCHDOG_MIN_SAMPLES) {
     if (wd_overheard == 0) {
-      printf("IDS blackhole-suspect (local): parent %u got %u pkts, forwarded 0\n",
-             wd_parent_id, wd_sent);
+      printf(
+          "IDS blackhole-suspect (local): parent %u got %u pkts, forwarded 0\n",
+          wd_parent_id, wd_sent);
       if (wd_has_sibling) {
         suspect = wd_parent_id;
       } else {
-        printf("IDS blackhole-CONFIRMED (lone child): node %u, no siblings to corroborate\n",
+        printf("IDS blackhole-CONFIRMED (lone child): node %u, no siblings to "
+               "corroborate\n",
                wd_parent_id);
       }
     }

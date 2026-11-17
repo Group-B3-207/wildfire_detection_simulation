@@ -1,8 +1,6 @@
 #include "package_forward_callbacks.h"
-#include "../../helpers/common.h"
+#include "helpers/common.h"
 #include "helpers/logger.h"
-#include <stdio.h>
-#include <string.h>
 
 void set_package_forwarding_callback(
     package_forwarding_callback_t _package_forward_callback) {
