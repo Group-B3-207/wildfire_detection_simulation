@@ -50,6 +50,8 @@
 #define LOG_MODULE "CSMA"
 #define LOG_LEVEL LOG_LEVEL_MAC
 
+void ids_watchdog_on_overheard(uint16_t sender_id, uint16_t receiver_id);
+
 
 static void
 init_sec(void)
@@ -88,6 +90,15 @@ input_packet(void)
                                          &linkaddr_node_addr) &&
             !packetbuf_holds_broadcast()) {
     LOG_WARN("not for us\n");
+    {
+      const linkaddr_t *s = packetbuf_addr(PACKETBUF_ADDR_SENDER);
+      const linkaddr_t *r = packetbuf_addr(PACKETBUF_ADDR_RECEIVER);
+      uint16_t sender_id =
+          (s->u8[LINKADDR_SIZE - 2] << 8) | s->u8[LINKADDR_SIZE - 1];
+      uint16_t receiver_id =
+          (r->u8[LINKADDR_SIZE - 2] << 8) | r->u8[LINKADDR_SIZE - 1];
+      ids_watchdog_on_overheard(sender_id, receiver_id);
+    }
   } else if(linkaddr_cmp(packetbuf_addr(PACKETBUF_ADDR_SENDER), &linkaddr_node_addr)) {
     LOG_WARN("frame from ourselves\n");
   } else {
