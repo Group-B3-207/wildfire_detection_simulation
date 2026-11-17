@@ -3,7 +3,7 @@ load("scripts/utility/add_mote.js");
 load("scripts/utility/globals.js");
 load("scripts/utility/random.js");
 var BASE_STATION_AMOUNT = 2;
-var SENSOR_AMOUNT = 2;
+var SENSOR_AMOUNT = 1;
 
 var DISTANCE_BETWEEN_BASE = TX_DISTANCE - 5
 var MIN_DISTANCE = 20;
