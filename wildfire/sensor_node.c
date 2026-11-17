@@ -135,6 +135,8 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
   simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT,
                       udp_rx_callback);
 
+  printf("IDENTITY: node %u key %lu\n", node_id, (unsigned long)node_key);
+
   etimer_set(&sensor_timer, CLOCK_SECOND * SENSOR_CHECK_INTERVAL_S);
 
   etimer_set(&send_timer, random_send_interval());

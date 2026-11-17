@@ -1,6 +1,7 @@
 #include "contiki.h"
 #include "helpers/common.h"
 #include "helpers/logger.h"
+#include "os_wrappers/registry/node_registry.h"
 #include "net/ipv6/simple-udp.h"
 #include "net/netstack.h"
 #include "net/routing/routing.h"
@@ -59,6 +60,9 @@ PROCESS_THREAD(wildfire_central_server, ev, data) {
   node_type = MOTE_TYPE_CENTRAL_SERVER;
   static struct etimer check_timer;
   PROCESS_BEGIN();
+
+  registry_init();
+  registry_print();
 
   NETSTACK_ROUTING.root_start();
   simple_udp_register(&udp_conn, UDP_SERVER_PORT, NULL, UDP_CLIENT_PORT,
