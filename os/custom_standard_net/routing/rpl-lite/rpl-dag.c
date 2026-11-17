@@ -42,12 +42,12 @@
  * Contributors: George Oikonomou <oikonomou@users.sourceforge.net> (multicast)
  */
 
+#include "helpers/logger.h"
 #include "net/ipv6/uip-sr.h"
 #include "net/link-stats.h"
 #include "net/nbr-table.h"
 #include "net/routing/rpl-lite/rpl.h"
 #include "sys/cc.h"
-
 /* Log configuration */
 #include "sys/log.h"
 #define LOG_MODULE "RPL"
@@ -257,6 +257,7 @@ void rpl_dag_update_state(void) {
     curr_instance.dag.rank = RPL_INFINITE_RANK;
     if (old_rank != RPL_INFINITE_RANK) {
       /* Advertise that we are leaving, and leave after a delay */
+
       LOG_WARN("poisoning and leaving after a delay\n");
       rpl_timers_dio_reset("Poison routes");
       rpl_timers_schedule_leaving();
@@ -321,6 +322,8 @@ void rpl_dag_update_state(void) {
               rpl_neighbor_get_ipaddr(curr_instance.dag.preferred_parent));
           LOG_WARN_(", staying in DAG\n");
           rpl_timers_unschedule_leaving();
+          APP_LOG_DEBUG(log_parent_aquired(node_type,
+                                           curr_instance.dag.preferred_parent));
         }
         /* Schedule a DAO */
         rpl_timers_schedule_dao();

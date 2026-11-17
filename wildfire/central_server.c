@@ -46,7 +46,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     memcpy(&packet, data, sizeof(packet));
 
     // copy base station address
-    LOG_INFO(log_base_package_received(node_type, &packet));
+    APP_LOG_INFO(log_base_package_received(node_type, &packet));
 
     break;
   default:

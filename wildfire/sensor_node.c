@@ -18,9 +18,6 @@
 PROCESS(wildfire_sensor_node, "Sensor node process");
 AUTOSTART_PROCESSES(&wildfire_sensor_node);
 
-bool attack_mode_updated = false;
-bool attack_modes[AttackModeAmount] = {0};
-
 #define SENSOR_CHECK_INTERVAL_S 10
 
 #define TEMPERATURE_INITIAL 25
@@ -99,7 +96,7 @@ static void send_sensor_package(const uip_ipaddr_t *dest_ipaddr) {
   out_data.temperature_value = temperature;
   out_data.max_temperature_value = max_temperature;
 
-  LOG_INFO(log_sensor_package_sent(node_type, &out_data))
+  APP_LOG_INFO(log_sensor_package_sent(node_type, &out_data))
 
   simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
 
@@ -142,7 +139,7 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
   while (1) {
     PROCESS_WAIT_EVENT();
     if (attack_mode_updated) {
-      LOG_INFO(log_updated_modes(node_type, attack_modes))
+      APP_LOG_INFO(log_updated_modes(node_type, attack_modes))
       set_package_forwarding_callback(default_package_forward_callback);
       set_sinkhole(false);
       set_version_attack(false);
@@ -168,12 +165,12 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
       if (joined_dag) {
         joined_dag = false;
-        LOG_INFO(log_left_dag(node_type))
+        APP_LOG_INFO(log_left_dag(node_type))
       }
 
     } else if (!joined_dag) {
       joined_dag = true;
-      LOG_INFO(log_joined_dag(node_type))
+      APP_LOG_INFO(log_joined_dag(node_type))
     }
 
     if (etimer_expired(&sensor_timer)) {
