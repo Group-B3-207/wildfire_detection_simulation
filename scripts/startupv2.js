@@ -2,7 +2,7 @@ load("scripts/utility/modify_mote.js");
 load("scripts/utility/add_mote.js");
 load("scripts/utility/globals.js");
 load("scripts/utility/random.js");
-var BASE_STATION_AMOUNT = 1;
+var BASE_STATION_AMOUNT = 2;
 var SENSOR_AMOUNT = 1;
 
 var DISTANCE_BETWEEN_BASE = TX_DISTANCE - 5
@@ -27,8 +27,8 @@ var SINKHOLE_CHANCE = 0.0;
 //If blackhole + selective < num, then none 
 //I.e. Selective is 0.3, blackhole is 0.2, num is 0.4, then selective as 0.2 < 0.4 < (0.2 + 0.3)
 //Blackhole is returned first, so lets say blackhole 1.0, selective 1.0, then always blackhole
-var SELECTIVE_FORWARDING_CHANCE = 0.0;
-var BLACKHOLE_CHANCE = 0.0;
+var SELECTIVE_FORWARDING_CHANCE = 0.01;
+var BLACKHOLE_CHANCE = 0.01;
 //
 
 function get_mote_distance(mote1, mote2) {

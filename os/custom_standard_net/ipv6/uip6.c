@@ -1482,7 +1482,6 @@ void uip_process(uint8_t flag) {
       }
       // CUSTOM FORWARDING
       if (should_swap_callback) {
-        printf("Swapping callback\n");
         package_forward_callback = swap_callback;
         should_swap_callback = 0;
       }

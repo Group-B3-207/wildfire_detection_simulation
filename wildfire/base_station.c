@@ -2,6 +2,7 @@
 #include "dev/serial-line.h"
 #include "etimer.h"
 #include "helpers/common.h"
+#include "helpers/logger.h"
 #include "helpers/serial_parser.h"
 #include "net/routing/routing.h"
 #include "netstack.h"
@@ -18,7 +19,6 @@
 
 PROCESS(wildfire_base_station, "Base station process");
 AUTOSTART_PROCESSES(&wildfire_base_station);
-enum MOTE_TYPE node_type = MOTE_TYPE_BASE_STATION;
 bool attack_mode_updated = false;
 bool attack_modes[AttackModeAmount] = {0};
 static struct simple_udp_connection udp_conn;
@@ -80,8 +80,11 @@ static void udp_rx_callback(struct simple_udp_connection *c,
   }
 }
 
-PROCESS_THREAD(wildfire_base_station, ev, data){
+PROCESS_THREAD(wildfire_base_station, ev, data) {
+
+  node_type = MOTE_TYPE_BASE_STATION;
   static struct etimer timer;
+  static bool joined_dag = false;
 
   my_short_id = (linkaddr_node_addr.u8[LINKADDR_SIZE - 2] << 8) |
                 linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
@@ -104,36 +107,40 @@ PROCESS_THREAD(wildfire_base_station, ev, data){
       etimer_reset(&timer);
     }
 
-    if(attack_mode_updated){
-      printf("Updating attack modes\n");
+    if (attack_mode_updated) {
+      LOG_DEBUG(log_updated_modes(node_type, attack_modes))
       set_package_forwarding_callback(base_station_package_forward_callback);
       set_sinkhole(false);
       set_version_attack(false);
-      if(attack_modes[AttackModeBlackhole]){
-        printf("Attack mode blackhole\n");
+      if (attack_modes[AttackModeBlackhole]) {
         callback_ctxt.data_ready = false;
         set_package_forwarding_callback(black_hole_package_forward_callback);
       }
-      if(attack_modes[AttackModeSelectiveForwarding]){
-        printf("Attack mode selective forwarding\n");
+      if (attack_modes[AttackModeSelectiveForwarding]) {
         callback_ctxt.data_ready = false;
         set_package_forwarding_callback(
             selective_forwarding_package_forward_callback_base);
       }
-      if(attack_modes[AttackModeSinkhole]){
-        printf("Attack mode sinkhole\n");
+      if (attack_modes[AttackModeSinkhole]) {
         set_sinkhole(true);
       }
-      if(attack_modes[AttackModeVersion]){
-        printf("Attack mode version\n");
+      if (attack_modes[AttackModeVersion]) {
         set_version_attack(true);
       }
       attack_mode_updated = false;
     }
 
-    if(!(NETSTACK_ROUTING.node_is_reachable() &&
-          NETSTACK_ROUTING.get_root_ipaddr(&root_addr))){
+    if (!(NETSTACK_ROUTING.node_is_reachable() &&
+          NETSTACK_ROUTING.get_root_ipaddr(&root_addr))) {
+      if (joined_dag) {
+        joined_dag = false;
+        LOG_INFO(log_left_dag(node_type))
+      }
       continue;
+
+    } else if (!joined_dag) {
+      joined_dag = true;
+      LOG_INFO(log_joined_dag(node_type))
     }
 
     if(waiting_for_ack){
@@ -167,11 +174,14 @@ PROCESS_THREAD(wildfire_base_station, ev, data){
              callback_ctxt.out_packet.avg_humidity_value,
              callback_ctxt.out_packet.min_humidity_value,
              callback_ctxt.out_packet.max_temperature_value);
-      simple_udp_sendto(&udp_conn, &pending_packet,
-                        sizeof(callback_ctxt.out_packet), &root_addr);
-      callback_ctxt.data_ready = false;
-      etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
-      waiting_for_ack = true;
+      if (callback_ctxt.data_ready) {
+        LOG_INFO(log_base_package_sent(node_type, &callback_ctxt.out_packet));
+        simple_udp_sendto(&udp_conn, &callback_ctxt.out_packet,
+                          sizeof(callback_ctxt.out_packet), &root_addr);
+        callback_ctxt.data_ready = false;
+        etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
+        waiting_for_ack = true;
+      }
     }
   }
 
