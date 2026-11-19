@@ -16,7 +16,7 @@ sinkhole_affected_nodes = []
 
 packet_timeline = []
 
-with open(base / "../logs/sinkhole_blackhole_middle.txt") as f:
+with open(base / "../logs/test.txt") as f:
     user_input = input("Find packet: ")
     find_packet = 0
     try: find_packet = int(user_input)
@@ -82,7 +82,7 @@ print(f"packages sent: {base_package_sent + sensor_node_sent}, packages forwarde
 for x in packet_timeline:
     print(x)
 sinkhole_affected_nodes = list(set(sinkhole_affected_nodes))
-print(sinkhole_affected_nodes)
+print(f"nodes affected by sinkhole, either indirectly or directly: {sinkhole_affected_nodes}")
 
 
 """To Do
