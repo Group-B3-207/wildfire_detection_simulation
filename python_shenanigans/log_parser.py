@@ -9,22 +9,41 @@ base_package_sent = 0
 base_package_forwarded= 0
 central_server_received = 0
 
-with open(base / "../logs/loglistener.txt") as f:
+blackhole_dropped = 0
+
+sinkhole_id_list = []
+sinkhole_affected_nodes = []
+
+packet_timeline = []
+
+with open(base / "../logs/sinkhole_blackhole_middle.txt") as f:
+    user_input = input("Find packet: ")
+    find_packet = 0
+    try: find_packet = int(user_input)
+    except ValueError: print("Not a valid number")
+
+
     for line in f:
         line = line.strip()
         if not line:
             continue
         
         if len(line.split('\t', 2)) == 3:
-            timestamp, node, message = line.split('\t', 2)
+            timestamp, node_id, message = line.split('\t', 2)
             
-            if message.split(':')[0] == '[SENSOR]' and len(message.split(':')) == 3:
-                node, process, data = message.split(':')
-                if process == '[SENSOR_PACKAGE_SENT]':
-                    sensor_node_sent += 1
-                if process == '[SENSOR_PACKAGE_FORWARDED]':
-                       sensor_package_forwarded += 1
-        if message.split(':')[0] == '[BASE]' and len(message.split(':')) == 3:
+            if len(message.split(':')) == 3:
+                if message.split(':')[0] == '[SENSOR]':
+                        node, process, data = message.split(':')
+                        if process == '[SENSOR_PACKAGE_SENT]':
+                            sensor_node_sent += 1
+                        if process == '[SENSOR_PACKAGE_FORWARDED]':
+                            sensor_package_forwarded += 1
+                        if process == '[BLACKHOLE_SENSOR_DROPPED]':
+                            blackhole_dropped += 1
+                        if process == '[UPDATED_MODES]':
+                            if data.find("sinkhole=1") > -1:
+                                sinkhole_id_list.append(int(node_id.split(':')[1]))
+                if message.split(':')[0] == '[BASE]':
                         node, process, data = message.split(':')
                         if process == '[BASE_PACKAGE_SENT]':
                             base_package_sent += 1
@@ -32,18 +51,38 @@ with open(base / "../logs/loglistener.txt") as f:
                             base_package_forwarded += 1
                         if process == '[SENSOR_PACKAGE_FORWARDED]':
                             sensor_package_forwarded += 1
-                            
-        if message.split(':')[0] == '[CENTRAL]' and len(message.split(':')) == 3:
-                                node, process, data = message.split(':')
-                                if process == '[BASE_PACKAGE_RECEIVED]':
-                                    central_server_received += 1
+                        if process == '[BLACKHOLE_SENSOR_DROPPED]':
+                            blackhole_dropped += 1
+                        if process == '[UPDATED_MODES]':
+                            if data.find("sinkhole=1") > -1:
+                                sinkhole_id_list.append(int(node_id.split(':')[1]))
+                if message.split(':')[0] == '[CENTRAL]':
+                        node, process, data = message.split(':')
+                        if process == '[BASE_PACKAGE_RECEIVED]':
+                            central_server_received += 1
+            
+            
+                if message.split(':')[2].find("packet_id="+user_input+",") > -1:
+                    packet_timeline.append(line)
+        
+                for x in sinkhole_id_list:
+                    if message.split(':')[2].find("parent="+str(x)+",") > -1:
+                        sinkhole_affected_nodes.append(int(node_id.split(':')[1]))
+                sinkhole_affected_nodes = list(set(sinkhole_affected_nodes))
+                for x in sinkhole_affected_nodes:
+                    if message.split(':')[2].find("parent="+str(x)+",") > -1:
+                        sinkhole_affected_nodes.append(int(node_id.split(':')[1]))
+    
+    
+    
 
 
-packages_dropped = sensor_node_sent - central_server_received
-print(f"packages dropped: {packages_dropped}")
-print(f"packages sent: {base_package_sent + sensor_node_sent}, packages forwarded: {base_package_forwarded + sensor_package_forwarded}, central server received: {central_server_received} \n")
 
-
+print(f"packages sent: {base_package_sent + sensor_node_sent}, packages forwarded: {base_package_forwarded + sensor_package_forwarded}, central server received: {central_server_received}, blackhole dropped: {blackhole_dropped} \n")
+for x in packet_timeline:
+    print(x)
+sinkhole_affected_nodes = list(set(sinkhole_affected_nodes))
+print(sinkhole_affected_nodes)
 
 
 """To Do
