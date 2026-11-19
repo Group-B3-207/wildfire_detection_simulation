@@ -492,7 +492,6 @@ public final class Simulation {
 
     }
 
-    
     private void updateIdentity(Mote mote) {
         // update the identity table in the mote memory based on its attributes
         var attrs = mote.getInterfaces().getInterfaceOfType(MoteAttributes.class);
@@ -506,38 +505,44 @@ public final class Simulation {
             try {
                 long key = Long.parseLong(ks.trim()); // parse the key as a long
                 var sym = mem.getSymbolMap().get("node_key"); // get the symbol for node_key
-                if (sym != null) {  // if the symbol exists write the key to memory
-                    ByteBuffer bb = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN); 
+                if (sym != null) { // if the symbol exists write the key to memory
+                    ByteBuffer bb = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN);
                     bb.putInt((int) key); // convert the long to an int and put it in the byte buffer
-                    mem.setMemorySegment(sym.addr, bb.array()); 
+                    mem.setMemorySegment(sym.addr, bb.array());
                 }
             } catch (NumberFormatException e) { // if key isnt a valid number, do nothin
+                throw new RuntimeException(
+                        "Update identity: node key cannot invalid, probably reloaded with default node");
             }
+        } else {
+            throw new RuntimeException("Update identity: node key cannot be null, probably reloaded with default node");
         }
 
         // update the identity table in the mote memory based on its attributes
         String idsAttr = attrs.getAttribute("reg_ids");
-        if (idsAttr != null && !idsAttr.isEmpty()) { 
+        if (idsAttr != null && !idsAttr.isEmpty()) {
             try {
                 // parse the ids, keys, and types from the attributes and write them to memory
-                String[] idArr = idsAttr.split(","); 
-                String[] keyArr = attrs.getAttribute("reg_keys").split(",");
-                String[] typeArr = attrs.getAttribute("reg_types").split(",");
+                String[] idArr = idsAttr.split("/");
+                String[] keyArr = attrs.getAttribute("reg_keys").split("/");
+                String[] typeArr = attrs.getAttribute("reg_types").split("/");
                 int n = idArr.length; // get the number of entries
 
-                // get the atributes for the identity table 
-                var idSym = mem.getSymbolMap().get("reg_ids"); 
+                // get the atributes for the identity table
+                var idSym = mem.getSymbolMap().get("reg_ids");
                 var keySym = mem.getSymbolMap().get("reg_keys");
                 var typeSym = mem.getSymbolMap().get("reg_types");
                 var countSym = mem.getSymbolMap().get("reg_count");
 
                 // if all the symbols exist, write the data to memory
+                //
                 if (idSym != null && keySym != null && typeSym != null && countSym != null) {
+
                     ByteBuffer idBuf = ByteBuffer.allocate(n * 2).order(ByteOrder.LITTLE_ENDIAN);
                     ByteBuffer keyBuf = ByteBuffer.allocate(n * 4).order(ByteOrder.LITTLE_ENDIAN);
 
-                    // create a byte array for the types 
-                    byte[] typeBuf = (byte[]) Array.newInstance(byte.class, n); 
+                    // create a byte array for the types
+                    byte[] typeBuf = (byte[]) Array.newInstance(byte.class, n);
                     // write the ids, keys, and types to the byte buffers and array
                     for (int i = 0; i < n; i++) {
                         idBuf.putShort((short) Integer.parseInt(idArr[i].trim()));
@@ -551,8 +556,16 @@ public final class Simulation {
                     mem.setMemorySegment(keySym.addr, keyBuf.array());
                     mem.setMemorySegment(typeSym.addr, typeBuf);
                     mem.setMemorySegment(countSym.addr, countBuf.array());
+                } else {
+                    throw new RuntimeException(
+                            "Update identity: update symbols cannot be null, probably reloaded with default node");
+                    assert (false);
+
                 }
             } catch (NumberFormatException e) {
+                throw new RuntimeException(
+                        "Update identity: symbol data cannot be invalid, probably reloaded with default node");
+                assert (false);
             }
         }
     }

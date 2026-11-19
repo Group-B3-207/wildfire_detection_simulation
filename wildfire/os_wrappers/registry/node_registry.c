@@ -39,11 +39,10 @@ node_info_t registry_lookup(uint16_t node_id) {
 }
 
 void registry_print(void) {
-  static const char *type_name[] = { "central", "base", "sensor" };
+  static const char *type_name[] = {"central", "base", "sensor"};
   printf("REGISTRY: %u nodes\n", reg_count);
   for (uint16_t i = 0; i < reg_count && i < MAX_NODES; i++) {
-    printf("REGISTRY: ip %u -> key %lu, %s\n",
-           reg_ids[i], (unsigned long)reg_keys[i], type_name[reg_types[i]]);
+    printf("REGISTRY: ip %u -> key %lu, %s\n", reg_ids[i],
+           (unsigned long)reg_keys[i], type_name[reg_types[i]]);
   }
 }
-

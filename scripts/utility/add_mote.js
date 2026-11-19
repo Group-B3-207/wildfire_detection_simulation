@@ -9,7 +9,7 @@ var registry_central_mote = null;
 var registry_key_rng = null;
 
 function registry_next_key() {
-    if (registry_key_rng == null) { 
+    if (registry_key_rng == null) {
         registry_key_rng = construct_rng(RANDOM_SEED + 1);
     }
     return Math.floor(gen_range(registry_key_rng, 1, 2147483647)); //random 32bit int rounded
@@ -140,7 +140,7 @@ function add_mote_simulation(mote_type, cord, malicious_active = {}) {
     // determine the type of mote and add it to the registry
     var desc = mote_type.getDescription();
     var type_num = desc === "base" ? 1 : (desc === "sensor" ? 2 : 0);
-    
+
     registry_entries.push({ id: node_id, key: key, type: type_num });
     if (type_num === 0) {
         registry_central_mote = mote;
@@ -171,9 +171,9 @@ function finalize_registry() {
 
     // Write the identity table to the central mote
     var attrs = registry_central_mote.getInterfaces().getInterfaceOfType(MoteAttributes.class);
-    attrs.setAttributes("reg_ids=" + ids.join(","));
-    attrs.setAttributes("reg_keys=" + keys.join(","));
-    attrs.setAttributes("reg_types=" + types.join(","));
+    attrs.setAttributes("reg_ids=" + ids.join("/"));
+    attrs.setAttributes("reg_keys=" + keys.join("/"));
+    attrs.setAttributes("reg_types=" + types.join("/"));
     attrs.setAttributes("reg_count=" + ids.length);
 
     writeUint16Array(registry_central_mote, "reg_ids", ids);
