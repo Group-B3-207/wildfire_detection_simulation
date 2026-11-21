@@ -515,8 +515,6 @@ public final class Simulation {
                 return;
             }
         } else {
-            // Mote has no node_key attribute (e.g. a mote added manually, not via the startup
-            // script); it is not a registry participant, so skip it instead of failing the reload.
             return;
         }
 
