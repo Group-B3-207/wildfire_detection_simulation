@@ -510,12 +510,14 @@ public final class Simulation {
                     bb.putInt((int) key); // convert the long to an int and put it in the byte buffer
                     mem.setMemorySegment(sym.addr, bb.array());
                 }
-            } catch (NumberFormatException e) { // if key isnt a valid number, do nothin
-                throw new RuntimeException(
-                        "Update identity: node key cannot invalid, probably reloaded with default node");
+            } catch (NumberFormatException e) { // malformed key: skip this mote, don't crash the reload
+                logger.warn("updateIdentity: invalid node_key on mote, skipping");
+                return;
             }
         } else {
-            throw new RuntimeException("Update identity: node key cannot be null, probably reloaded with default node");
+            // Mote has no node_key attribute (e.g. a mote added manually, not via the startup
+            // script); it is not a registry participant, so skip it instead of failing the reload.
+            return;
         }
 
         // update the identity table in the mote memory based on its attributes
@@ -557,15 +559,10 @@ public final class Simulation {
                     mem.setMemorySegment(typeSym.addr, typeBuf);
                     mem.setMemorySegment(countSym.addr, countBuf.array());
                 } else {
-                    throw new RuntimeException(
-                            "Update identity: update symbols cannot be null, probably reloaded with default node");
-                    assert (false);
-
+                    logger.warn("updateIdentity: registry symbols missing on mote, skipping table restore");
                 }
             } catch (NumberFormatException e) {
-                throw new RuntimeException(
-                        "Update identity: symbol data cannot be invalid, probably reloaded with default node");
-                assert (false);
+                logger.warn("updateIdentity: invalid registry data on mote, skipping table restore");
             }
         }
     }
