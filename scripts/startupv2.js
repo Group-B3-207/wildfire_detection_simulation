@@ -1,18 +1,17 @@
 load("scripts/utility/modify_mote.js");
-load("scripts/utility/add_mote.js");
 load("scripts/utility/globals.js");
+load("scripts/utility/add_mote.js");
 load("scripts/utility/random.js");
-var BASE_STATION_AMOUNT = 2;
-var SENSOR_AMOUNT = 1;
+var BASE_STATION_AMOUNT = 9;
+var SENSOR_AMOUNT = 30;
 
 var DISTANCE_BETWEEN_BASE = TX_DISTANCE - 5
 var MIN_DISTANCE = 20;
 
-var MAX_PR_ROW = 2;
+var MAX_PR_ROW = 3;
 
 var CENTER_CORD = { x: 0, y: 0 };
 
-var RANDOM_SEED = 67;
 var RANDOM_OFFSET_X = TX_DISTANCE - 10;
 var RANDOM_OFFSET_Y = TX_DISTANCE - 10;
 
@@ -126,6 +125,8 @@ function main() {
     log.log("Missing sensor amount: ");
     log.log(SENSOR_AMOUNT - placed_sensor_amount);
     log.log("\n");
+
+    finalize_registry();
 }
 
 main()

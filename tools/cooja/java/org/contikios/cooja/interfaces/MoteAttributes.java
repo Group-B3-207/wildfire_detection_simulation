@@ -144,7 +144,6 @@ public class MoteAttributes implements MoteInterface {
 
     public void setAttributes(String att) {
         if (att.contains(",")) {
-            /* Handle each attribute separately */
             for (String s : att.split(",")) {
                 setAttributes(s);
             }
