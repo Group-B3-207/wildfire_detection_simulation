@@ -7,6 +7,7 @@
 #include "net/linkaddr.h"
 #include "net/netstack.h"
 #include "net/routing/routing.h"
+#include "os_wrappers/ids/ids_report.h"
 #include "os_wrappers/rpl_dag/dio_info.h"
 #include "os_wrappers/udp_package_forwarding/package_forward_callbacks.h"
 #include "random.h"
@@ -122,6 +123,7 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
   node_type = MOTE_TYPE_SENSOR_NODE;
   static struct etimer sensor_timer;
   static struct etimer send_timer;
+  static struct etimer ids_timer;
   static bool joined_dag = false;
   static uip_ipaddr_t dest_ipaddr;
 
@@ -140,6 +142,8 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
   etimer_set(&sensor_timer, CLOCK_SECOND * SENSOR_CHECK_INTERVAL_S);
 
   etimer_set(&send_timer, random_send_interval());
+
+  etimer_set(&ids_timer, CLOCK_SECOND * IDS_REPORT_INTERVAL_S);
 
   while (1) {
     PROCESS_WAIT_EVENT();
@@ -196,6 +200,13 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
       }
 
       etimer_set(&send_timer, random_send_interval());
+    }
+
+    if (etimer_expired(&ids_timer)) {
+      etimer_reset(&ids_timer);
+      if (joined_dag) {
+        ids_send_report(&udp_conn);
+      }
     }
   }
 
