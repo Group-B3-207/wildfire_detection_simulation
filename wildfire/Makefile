@@ -17,6 +17,7 @@ PROJECT_SOURCEFILES += logger.c
 PROJECT_SOURCEFILES += common.c
 PROJECT_SOURCEFILES += node_registry.c
 PROJECT_SOURCEFILES += ids_report.c
+PROJECT_SOURCEFILES += ids_store.c
 
 CONTIKI = ../
 

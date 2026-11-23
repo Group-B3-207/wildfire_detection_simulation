@@ -2,6 +2,7 @@
 #include "helpers/common.h"
 #include "helpers/logger.h"
 #include "os_wrappers/registry/node_registry.h"
+#include "os_wrappers/ids/ids_store.h"
 #include "net/ipv6/simple-udp.h"
 #include "net/netstack.h"
 #include "net/routing/routing.h"
@@ -56,7 +57,8 @@ static void udp_rx_callback(struct simple_udp_connection *c,
       printf("invalid ids report\n");
       break;
     }
-    memcpy(&rep, data, sizeof(rep)); 
+    memcpy(&rep, data, sizeof(rep));
+    ids_store_update(&rep);
     printf("IDS: node %u rank %u parent %u nbrs %u", rep.header.node_id,
            rep.own_rank, rep.parent_id, rep.nbr_count);
     uint8_t cnt = rep.nbr_count > IDS_MAX_NBRS ? IDS_MAX_NBRS : rep.nbr_count;
