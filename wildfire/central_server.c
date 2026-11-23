@@ -50,6 +50,22 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     LOG_INFO(log_base_package_received(node_type, &packet));
 
     break;
+  case PACKET_TYPE_IDS_REPORT: {
+    struct packet_ids_report rep;
+    if (datalen < sizeof(rep)) {
+      printf("invalid ids report\n");
+      break;
+    }
+    memcpy(&rep, data, sizeof(rep)); 
+    printf("IDS: node %u rank %u parent %u nbrs %u", rep.header.node_id,
+           rep.own_rank, rep.parent_id, rep.nbr_count);
+    uint8_t cnt = rep.nbr_count > IDS_MAX_NBRS ? IDS_MAX_NBRS : rep.nbr_count;
+    for (uint8_t i = 0; i < cnt; i++) {
+      printf(" [%u:%u]", rep.nbrs[i].id, rep.nbrs[i].rank);
+    }
+    printf("\n");
+    break;
+  }
   default:
     printf("packet unkown\n");
   }

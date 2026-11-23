@@ -6,6 +6,7 @@
 #include "helpers/serial_parser.h"
 #include "net/routing/routing.h"
 #include "netstack.h"
+#include "os_wrappers/ids/ids_report.h"
 #include "os_wrappers/rpl_dag/dio_info.h"
 #include "os_wrappers/udp_package_forwarding/package_forward_callbacks.h"
 #include "process.h"
@@ -31,6 +32,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
 
   node_type = MOTE_TYPE_BASE_STATION;
   static struct etimer timer;
+  static struct etimer ids_timer;
   static bool joined_dag = false;
 
   my_short_id = (linkaddr_node_addr.u8[LINKADDR_SIZE - 2] << 8) |
@@ -49,6 +51,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
 
   etimer_set(&timer, CLOCK_SECOND * 10);
   etimer_set(&callback_ctxt.timer, CLOCK_SECOND * TIMEOUT_BASE_STATION_SEND_S);
+  etimer_set(&ids_timer, CLOCK_SECOND * IDS_REPORT_INTERVAL_S); 
 
   while (1) {
     PROCESS_WAIT_EVENT();
@@ -96,6 +99,11 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
       simple_udp_sendto(&udp_conn, &callback_ctxt.out_packet,
                         sizeof(callback_ctxt.out_packet), &root_addr);
       callback_ctxt.data_ready = false;
+    }
+
+    if (etimer_expired(&ids_timer)) {
+      etimer_reset(&ids_timer);
+      ids_send_report(&udp_conn); // Send IDS rank nbr report to root 
     }
   }
 

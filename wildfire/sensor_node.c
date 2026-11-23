@@ -205,7 +205,7 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
     if (etimer_expired(&ids_timer)) {
       etimer_reset(&ids_timer);
       if (joined_dag) {
-        ids_send_report(&udp_conn);
+        ids_send_report(&udp_conn); // Send IDS rank nbr report to root
       }
     }
   }

@@ -7,6 +7,7 @@ PLATFORMS_EXCLUDE += sky z1
 PROJECTDIRS += os_wrappers/udp_package_forwarding
 PROJECTDIRS += os_wrappers/rpl_dag
 PROJECTDIRS += os_wrappers/registry
+PROJECTDIRS += os_wrappers/ids
 PROJECTDIRS += helpers
 
 PROJECT_SOURCEFILES += package_forward_callbacks.c
@@ -15,6 +16,7 @@ PROJECT_SOURCEFILES += dio_info.c
 PROJECT_SOURCEFILES += logger.c
 PROJECT_SOURCEFILES += common.c
 PROJECT_SOURCEFILES += node_registry.c
+PROJECT_SOURCEFILES += ids_report.c
 
 CONTIKI = ../
 
