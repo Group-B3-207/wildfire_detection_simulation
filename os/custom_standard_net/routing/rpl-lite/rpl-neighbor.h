@@ -165,6 +165,8 @@ rpl_nbr_t *rpl_neighbor_get_from_ipaddr(uip_ipaddr_t *addr);
 */
 int rpl_neighbor_count(void);
 
+int rpl_neighbor_snapshot(uint16_t *ids, uint16_t *ranks, int max);
+
 /**
  * Prints a summary of all RPL neighbors and their properties
  *
