@@ -1,0 +1,1093 @@
+00:00.026	ID:39	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.026	ID:39	[INFO: Main      ] - Routing: RPL Lite
+00:00.026	ID:39	[INFO: Main      ] - Net: sicslowpan
+00:00.026	ID:39	[INFO: Main      ] - MAC: CSMA
+00:00.026	ID:39	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.026	ID:39	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.026	ID:39	[INFO: Main      ] Node ID: 39
+00:00.026	ID:39	[INFO: Main      ] Link-layer address: 0027.0027.0027.0027
+00:00.026	ID:39	[INFO: Main      ] Tentative link-local IPv6 address: fe80::227:27:27:27
+00:00.027	ID:34	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.027	ID:34	[INFO: Main      ] - Routing: RPL Lite
+00:00.027	ID:34	[INFO: Main      ] - Net: sicslowpan
+00:00.027	ID:34	[INFO: Main      ] - MAC: CSMA
+00:00.027	ID:34	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.027	ID:34	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.027	ID:34	[INFO: Main      ] Node ID: 34
+00:00.027	ID:34	[INFO: Main      ] Link-layer address: 0022.0022.0022.0022
+00:00.027	ID:34	[INFO: Main      ] Tentative link-local IPv6 address: fe80::222:22:22:22
+00:00.035	ID:24	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.035	ID:24	[INFO: Main      ] - Routing: RPL Lite
+00:00.035	ID:24	[INFO: Main      ] - Net: sicslowpan
+00:00.035	ID:24	[INFO: Main      ] - MAC: CSMA
+00:00.035	ID:24	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.035	ID:24	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.035	ID:24	[INFO: Main      ] Node ID: 24
+00:00.035	ID:24	[INFO: Main      ] Link-layer address: 0018.0018.0018.0018
+00:00.035	ID:24	[INFO: Main      ] Tentative link-local IPv6 address: fe80::218:18:18:18
+00:00.073	ID:8	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.073	ID:8	[INFO: Main      ] - Routing: RPL Lite
+00:00.073	ID:8	[INFO: Main      ] - Net: sicslowpan
+00:00.073	ID:8	[INFO: Main      ] - MAC: CSMA
+00:00.073	ID:8	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.073	ID:8	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.073	ID:8	[INFO: Main      ] Node ID: 8
+00:00.073	ID:8	[INFO: Main      ] Link-layer address: 0008.0008.0008.0008
+00:00.073	ID:8	[INFO: Main      ] Tentative link-local IPv6 address: fe80::208:8:8:8
+00:00.142	ID:28	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.142	ID:28	[INFO: Main      ] - Routing: RPL Lite
+00:00.142	ID:28	[INFO: Main      ] - Net: sicslowpan
+00:00.142	ID:28	[INFO: Main      ] - MAC: CSMA
+00:00.142	ID:28	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.142	ID:28	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.142	ID:28	[INFO: Main      ] Node ID: 28
+00:00.142	ID:28	[INFO: Main      ] Link-layer address: 001c.001c.001c.001c
+00:00.142	ID:28	[INFO: Main      ] Tentative link-local IPv6 address: fe80::21c:1c:1c:1c
+00:00.190	ID:11	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.190	ID:11	[INFO: Main      ] - Routing: RPL Lite
+00:00.190	ID:11	[INFO: Main      ] - Net: sicslowpan
+00:00.190	ID:11	[INFO: Main      ] - MAC: CSMA
+00:00.190	ID:11	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.190	ID:11	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.190	ID:11	[INFO: Main      ] Node ID: 11
+00:00.190	ID:11	[INFO: Main      ] Link-layer address: 000b.000b.000b.000b
+00:00.190	ID:11	[INFO: Main      ] Tentative link-local IPv6 address: fe80::20b:b:b:b
+00:00.203	ID:31	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.203	ID:31	[INFO: Main      ] - Routing: RPL Lite
+00:00.203	ID:31	[INFO: Main      ] - Net: sicslowpan
+00:00.203	ID:31	[INFO: Main      ] - MAC: CSMA
+00:00.203	ID:31	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.203	ID:31	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.203	ID:31	[INFO: Main      ] Node ID: 31
+00:00.203	ID:31	[INFO: Main      ] Link-layer address: 001f.001f.001f.001f
+00:00.203	ID:31	[INFO: Main      ] Tentative link-local IPv6 address: fe80::21f:1f:1f:1f
+00:00.213	ID:35	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.213	ID:35	[INFO: Main      ] - Routing: RPL Lite
+00:00.213	ID:35	[INFO: Main      ] - Net: sicslowpan
+00:00.213	ID:35	[INFO: Main      ] - MAC: CSMA
+00:00.213	ID:35	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.213	ID:35	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.213	ID:35	[INFO: Main      ] Node ID: 35
+00:00.213	ID:35	[INFO: Main      ] Link-layer address: 0023.0023.0023.0023
+00:00.213	ID:35	[INFO: Main      ] Tentative link-local IPv6 address: fe80::223:23:23:23
+00:00.236	ID:2	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.236	ID:2	[INFO: Main      ] - Routing: RPL Lite
+00:00.236	ID:2	[INFO: Main      ] - Net: sicslowpan
+00:00.236	ID:2	[INFO: Main      ] - MAC: CSMA
+00:00.236	ID:2	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.236	ID:2	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.236	ID:2	[INFO: Main      ] Node ID: 2
+00:00.236	ID:2	[INFO: Main      ] Link-layer address: 0002.0002.0002.0002
+00:00.236	ID:2	[INFO: Main      ] Tentative link-local IPv6 address: fe80::202:2:2:2
+00:00.244	ID:30	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.244	ID:30	[INFO: Main      ] - Routing: RPL Lite
+00:00.244	ID:30	[INFO: Main      ] - Net: sicslowpan
+00:00.244	ID:30	[INFO: Main      ] - MAC: CSMA
+00:00.244	ID:30	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.244	ID:30	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.244	ID:30	[INFO: Main      ] Node ID: 30
+00:00.244	ID:30	[INFO: Main      ] Link-layer address: 001e.001e.001e.001e
+00:00.244	ID:30	[INFO: Main      ] Tentative link-local IPv6 address: fe80::21e:1e:1e:1e
+00:00.250	ID:6	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.250	ID:6	[INFO: Main      ] - Routing: RPL Lite
+00:00.250	ID:6	[INFO: Main      ] - Net: sicslowpan
+00:00.250	ID:6	[INFO: Main      ] - MAC: CSMA
+00:00.250	ID:6	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.250	ID:6	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.250	ID:6	[INFO: Main      ] Node ID: 6
+00:00.250	ID:6	[INFO: Main      ] Link-layer address: 0006.0006.0006.0006
+00:00.250	ID:6	[INFO: Main      ] Tentative link-local IPv6 address: fe80::206:6:6:6
+00:00.326	ID:18	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.326	ID:18	[INFO: Main      ] - Routing: RPL Lite
+00:00.326	ID:18	[INFO: Main      ] - Net: sicslowpan
+00:00.326	ID:18	[INFO: Main      ] - MAC: CSMA
+00:00.326	ID:18	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.326	ID:18	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.326	ID:18	[INFO: Main      ] Node ID: 18
+00:00.326	ID:18	[INFO: Main      ] Link-layer address: 0012.0012.0012.0012
+00:00.326	ID:18	[INFO: Main      ] Tentative link-local IPv6 address: fe80::212:12:12:12
+00:00.348	ID:4	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.348	ID:4	[INFO: Main      ] - Routing: RPL Lite
+00:00.348	ID:4	[INFO: Main      ] - Net: sicslowpan
+00:00.348	ID:4	[INFO: Main      ] - MAC: CSMA
+00:00.348	ID:4	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.348	ID:4	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.348	ID:4	[INFO: Main      ] Node ID: 4
+00:00.348	ID:4	[INFO: Main      ] Link-layer address: 0004.0004.0004.0004
+00:00.348	ID:4	[INFO: Main      ] Tentative link-local IPv6 address: fe80::204:4:4:4
+00:00.355	ID:33	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.355	ID:33	[INFO: Main      ] - Routing: RPL Lite
+00:00.355	ID:33	[INFO: Main      ] - Net: sicslowpan
+00:00.355	ID:33	[INFO: Main      ] - MAC: CSMA
+00:00.355	ID:33	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.355	ID:33	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.355	ID:33	[INFO: Main      ] Node ID: 33
+00:00.355	ID:33	[INFO: Main      ] Link-layer address: 0021.0021.0021.0021
+00:00.355	ID:33	[INFO: Main      ] Tentative link-local IPv6 address: fe80::221:21:21:21
+00:00.382	ID:1	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.382	ID:1	[INFO: Main      ] - Routing: RPL Lite
+00:00.382	ID:1	[INFO: Main      ] - Net: sicslowpan
+00:00.382	ID:1	[INFO: Main      ] - MAC: CSMA
+00:00.382	ID:1	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.382	ID:1	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.382	ID:1	[INFO: Main      ] Node ID: 1
+00:00.382	ID:1	[INFO: Main      ] Link-layer address: 0001.0001.0001.0001
+00:00.382	ID:1	[INFO: Main      ] Tentative link-local IPv6 address: fe80::201:1:1:1
+00:00.385	ID:27	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.385	ID:27	[INFO: Main      ] - Routing: RPL Lite
+00:00.385	ID:27	[INFO: Main      ] - Net: sicslowpan
+00:00.385	ID:27	[INFO: Main      ] - MAC: CSMA
+00:00.385	ID:27	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.385	ID:27	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.385	ID:27	[INFO: Main      ] Node ID: 27
+00:00.385	ID:27	[INFO: Main      ] Link-layer address: 001b.001b.001b.001b
+00:00.385	ID:27	[INFO: Main      ] Tentative link-local IPv6 address: fe80::21b:1b:1b:1b
+00:00.389	ID:41	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.389	ID:41	[INFO: Main      ] - Routing: RPL Lite
+00:00.389	ID:41	[INFO: Main      ] - Net: sicslowpan
+00:00.389	ID:41	[INFO: Main      ] - MAC: CSMA
+00:00.389	ID:41	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.389	ID:41	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.389	ID:41	[INFO: Main      ] Node ID: 41
+00:00.389	ID:41	[INFO: Main      ] Link-layer address: 0029.0029.0029.0029
+00:00.389	ID:41	[INFO: Main      ] Tentative link-local IPv6 address: fe80::229:29:29:29
+00:00.402	ID:7	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.402	ID:7	[INFO: Main      ] - Routing: RPL Lite
+00:00.402	ID:7	[INFO: Main      ] - Net: sicslowpan
+00:00.402	ID:7	[INFO: Main      ] - MAC: CSMA
+00:00.402	ID:7	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.402	ID:7	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.402	ID:7	[INFO: Main      ] Node ID: 7
+00:00.402	ID:7	[INFO: Main      ] Link-layer address: 0007.0007.0007.0007
+00:00.402	ID:7	[INFO: Main      ] Tentative link-local IPv6 address: fe80::207:7:7:7
+00:00.412	ID:40	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.412	ID:40	[INFO: Main      ] - Routing: RPL Lite
+00:00.412	ID:40	[INFO: Main      ] - Net: sicslowpan
+00:00.412	ID:40	[INFO: Main      ] - MAC: CSMA
+00:00.412	ID:40	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.412	ID:40	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.412	ID:40	[INFO: Main      ] Node ID: 40
+00:00.412	ID:40	[INFO: Main      ] Link-layer address: 0028.0028.0028.0028
+00:00.412	ID:40	[INFO: Main      ] Tentative link-local IPv6 address: fe80::228:28:28:28
+00:00.450	ID:14	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.450	ID:14	[INFO: Main      ] - Routing: RPL Lite
+00:00.450	ID:14	[INFO: Main      ] - Net: sicslowpan
+00:00.450	ID:14	[INFO: Main      ] - MAC: CSMA
+00:00.450	ID:14	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.450	ID:14	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.450	ID:14	[INFO: Main      ] Node ID: 14
+00:00.450	ID:14	[INFO: Main      ] Link-layer address: 000e.000e.000e.000e
+00:00.450	ID:14	[INFO: Main      ] Tentative link-local IPv6 address: fe80::20e:e:e:e
+00:00.462	ID:15	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.462	ID:15	[INFO: Main      ] - Routing: RPL Lite
+00:00.462	ID:15	[INFO: Main      ] - Net: sicslowpan
+00:00.462	ID:15	[INFO: Main      ] - MAC: CSMA
+00:00.462	ID:15	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.462	ID:15	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.462	ID:15	[INFO: Main      ] Node ID: 15
+00:00.462	ID:15	[INFO: Main      ] Link-layer address: 000f.000f.000f.000f
+00:00.462	ID:15	[INFO: Main      ] Tentative link-local IPv6 address: fe80::20f:f:f:f
+00:00.467	ID:25	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.467	ID:25	[INFO: Main      ] - Routing: RPL Lite
+00:00.467	ID:25	[INFO: Main      ] - Net: sicslowpan
+00:00.467	ID:25	[INFO: Main      ] - MAC: CSMA
+00:00.467	ID:25	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.467	ID:25	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.467	ID:25	[INFO: Main      ] Node ID: 25
+00:00.467	ID:25	[INFO: Main      ] Link-layer address: 0019.0019.0019.0019
+00:00.467	ID:25	[INFO: Main      ] Tentative link-local IPv6 address: fe80::219:19:19:19
+00:00.472	ID:20	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.472	ID:20	[INFO: Main      ] - Routing: RPL Lite
+00:00.472	ID:20	[INFO: Main      ] - Net: sicslowpan
+00:00.472	ID:20	[INFO: Main      ] - MAC: CSMA
+00:00.472	ID:20	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.472	ID:20	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.472	ID:20	[INFO: Main      ] Node ID: 20
+00:00.472	ID:20	[INFO: Main      ] Link-layer address: 0014.0014.0014.0014
+00:00.472	ID:20	[INFO: Main      ] Tentative link-local IPv6 address: fe80::214:14:14:14
+00:00.473	ID:16	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.473	ID:16	[INFO: Main      ] - Routing: RPL Lite
+00:00.473	ID:16	[INFO: Main      ] - Net: sicslowpan
+00:00.473	ID:16	[INFO: Main      ] - MAC: CSMA
+00:00.473	ID:16	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.473	ID:16	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.473	ID:16	[INFO: Main      ] Node ID: 16
+00:00.473	ID:16	[INFO: Main      ] Link-layer address: 0010.0010.0010.0010
+00:00.473	ID:16	[INFO: Main      ] Tentative link-local IPv6 address: fe80::210:10:10:10
+00:00.473	ID:37	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.473	ID:37	[INFO: Main      ] - Routing: RPL Lite
+00:00.473	ID:37	[INFO: Main      ] - Net: sicslowpan
+00:00.473	ID:37	[INFO: Main      ] - MAC: CSMA
+00:00.473	ID:37	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.473	ID:37	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.473	ID:37	[INFO: Main      ] Node ID: 37
+00:00.473	ID:37	[INFO: Main      ] Link-layer address: 0025.0025.0025.0025
+00:00.473	ID:37	[INFO: Main      ] Tentative link-local IPv6 address: fe80::225:25:25:25
+00:00.556	ID:10	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.556	ID:10	[INFO: Main      ] - Routing: RPL Lite
+00:00.556	ID:10	[INFO: Main      ] - Net: sicslowpan
+00:00.556	ID:10	[INFO: Main      ] - MAC: CSMA
+00:00.556	ID:10	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.556	ID:10	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.556	ID:10	[INFO: Main      ] Node ID: 10
+00:00.556	ID:10	[INFO: Main      ] Link-layer address: 000a.000a.000a.000a
+00:00.556	ID:10	[INFO: Main      ] Tentative link-local IPv6 address: fe80::20a:a:a:a
+00:00.594	ID:12	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.594	ID:12	[INFO: Main      ] - Routing: RPL Lite
+00:00.594	ID:12	[INFO: Main      ] - Net: sicslowpan
+00:00.594	ID:12	[INFO: Main      ] - MAC: CSMA
+00:00.594	ID:12	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.594	ID:12	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.594	ID:12	[INFO: Main      ] Node ID: 12
+00:00.594	ID:12	[INFO: Main      ] Link-layer address: 000c.000c.000c.000c
+00:00.594	ID:12	[INFO: Main      ] Tentative link-local IPv6 address: fe80::20c:c:c:c
+00:00.637	ID:29	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.637	ID:29	[INFO: Main      ] - Routing: RPL Lite
+00:00.637	ID:29	[INFO: Main      ] - Net: sicslowpan
+00:00.637	ID:29	[INFO: Main      ] - MAC: CSMA
+00:00.637	ID:29	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.637	ID:29	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.637	ID:29	[INFO: Main      ] Node ID: 29
+00:00.637	ID:29	[INFO: Main      ] Link-layer address: 001d.001d.001d.001d
+00:00.637	ID:29	[INFO: Main      ] Tentative link-local IPv6 address: fe80::21d:1d:1d:1d
+00:00.663	ID:22	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.663	ID:22	[INFO: Main      ] - Routing: RPL Lite
+00:00.663	ID:22	[INFO: Main      ] - Net: sicslowpan
+00:00.663	ID:22	[INFO: Main      ] - MAC: CSMA
+00:00.663	ID:22	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.663	ID:22	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.663	ID:22	[INFO: Main      ] Node ID: 22
+00:00.663	ID:22	[INFO: Main      ] Link-layer address: 0016.0016.0016.0016
+00:00.663	ID:22	[INFO: Main      ] Tentative link-local IPv6 address: fe80::216:16:16:16
+00:00.690	ID:26	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.690	ID:26	[INFO: Main      ] - Routing: RPL Lite
+00:00.690	ID:26	[INFO: Main      ] - Net: sicslowpan
+00:00.690	ID:26	[INFO: Main      ] - MAC: CSMA
+00:00.690	ID:26	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.690	ID:26	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.690	ID:26	[INFO: Main      ] Node ID: 26
+00:00.690	ID:26	[INFO: Main      ] Link-layer address: 001a.001a.001a.001a
+00:00.690	ID:26	[INFO: Main      ] Tentative link-local IPv6 address: fe80::21a:1a:1a:1a
+00:00.708	ID:9	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.708	ID:9	[INFO: Main      ] - Routing: RPL Lite
+00:00.708	ID:9	[INFO: Main      ] - Net: sicslowpan
+00:00.708	ID:9	[INFO: Main      ] - MAC: CSMA
+00:00.708	ID:9	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.708	ID:9	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.708	ID:9	[INFO: Main      ] Node ID: 9
+00:00.708	ID:9	[INFO: Main      ] Link-layer address: 0009.0009.0009.0009
+00:00.708	ID:9	[INFO: Main      ] Tentative link-local IPv6 address: fe80::209:9:9:9
+00:00.715	ID:5	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.715	ID:5	[INFO: Main      ] - Routing: RPL Lite
+00:00.715	ID:5	[INFO: Main      ] - Net: sicslowpan
+00:00.715	ID:5	[INFO: Main      ] - MAC: CSMA
+00:00.715	ID:5	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.715	ID:5	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.715	ID:5	[INFO: Main      ] Node ID: 5
+00:00.715	ID:5	[INFO: Main      ] Link-layer address: 0005.0005.0005.0005
+00:00.715	ID:5	[INFO: Main      ] Tentative link-local IPv6 address: fe80::205:5:5:5
+00:00.719	ID:19	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.719	ID:19	[INFO: Main      ] - Routing: RPL Lite
+00:00.719	ID:19	[INFO: Main      ] - Net: sicslowpan
+00:00.719	ID:19	[INFO: Main      ] - MAC: CSMA
+00:00.719	ID:19	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.719	ID:19	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.719	ID:19	[INFO: Main      ] Node ID: 19
+00:00.719	ID:19	[INFO: Main      ] Link-layer address: 0013.0013.0013.0013
+00:00.719	ID:19	[INFO: Main      ] Tentative link-local IPv6 address: fe80::213:13:13:13
+00:00.719	ID:42	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.719	ID:42	[INFO: Main      ] - Routing: RPL Lite
+00:00.719	ID:42	[INFO: Main      ] - Net: sicslowpan
+00:00.719	ID:42	[INFO: Main      ] - MAC: CSMA
+00:00.719	ID:42	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.719	ID:42	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.719	ID:42	[INFO: Main      ] Node ID: 42
+00:00.719	ID:42	[INFO: Main      ] Link-layer address: 002a.002a.002a.002a
+00:00.719	ID:42	[INFO: Main      ] Tentative link-local IPv6 address: fe80::22a:2a:2a:2a
+00:00.788	ID:38	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.788	ID:38	[INFO: Main      ] - Routing: RPL Lite
+00:00.788	ID:38	[INFO: Main      ] - Net: sicslowpan
+00:00.788	ID:38	[INFO: Main      ] - MAC: CSMA
+00:00.788	ID:38	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.788	ID:38	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.788	ID:38	[INFO: Main      ] Node ID: 38
+00:00.788	ID:38	[INFO: Main      ] Link-layer address: 0026.0026.0026.0026
+00:00.788	ID:38	[INFO: Main      ] Tentative link-local IPv6 address: fe80::226:26:26:26
+00:00.809	ID:17	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.809	ID:17	[INFO: Main      ] - Routing: RPL Lite
+00:00.809	ID:17	[INFO: Main      ] - Net: sicslowpan
+00:00.809	ID:17	[INFO: Main      ] - MAC: CSMA
+00:00.809	ID:17	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.809	ID:17	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.809	ID:17	[INFO: Main      ] Node ID: 17
+00:00.809	ID:17	[INFO: Main      ] Link-layer address: 0011.0011.0011.0011
+00:00.809	ID:17	[INFO: Main      ] Tentative link-local IPv6 address: fe80::211:11:11:11
+00:00.881	ID:36	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.881	ID:36	[INFO: Main      ] - Routing: RPL Lite
+00:00.881	ID:36	[INFO: Main      ] - Net: sicslowpan
+00:00.881	ID:36	[INFO: Main      ] - MAC: CSMA
+00:00.881	ID:36	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.881	ID:36	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.881	ID:36	[INFO: Main      ] Node ID: 36
+00:00.881	ID:36	[INFO: Main      ] Link-layer address: 0024.0024.0024.0024
+00:00.881	ID:36	[INFO: Main      ] Tentative link-local IPv6 address: fe80::224:24:24:24
+00:00.884	ID:13	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.884	ID:13	[INFO: Main      ] - Routing: RPL Lite
+00:00.884	ID:13	[INFO: Main      ] - Net: sicslowpan
+00:00.884	ID:13	[INFO: Main      ] - MAC: CSMA
+00:00.884	ID:13	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.884	ID:13	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.884	ID:13	[INFO: Main      ] Node ID: 13
+00:00.884	ID:13	[INFO: Main      ] Link-layer address: 000d.000d.000d.000d
+00:00.884	ID:13	[INFO: Main      ] Tentative link-local IPv6 address: fe80::20d:d:d:d
+00:00.899	ID:3	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.899	ID:3	[INFO: Main      ] - Routing: RPL Lite
+00:00.899	ID:3	[INFO: Main      ] - Net: sicslowpan
+00:00.899	ID:3	[INFO: Main      ] - MAC: CSMA
+00:00.899	ID:3	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.899	ID:3	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.899	ID:3	[INFO: Main      ] Node ID: 3
+00:00.899	ID:3	[INFO: Main      ] Link-layer address: 0003.0003.0003.0003
+00:00.899	ID:3	[INFO: Main      ] Tentative link-local IPv6 address: fe80::203:3:3:3
+00:00.906	ID:21	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.906	ID:21	[INFO: Main      ] - Routing: RPL Lite
+00:00.906	ID:21	[INFO: Main      ] - Net: sicslowpan
+00:00.906	ID:21	[INFO: Main      ] - MAC: CSMA
+00:00.906	ID:21	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.906	ID:21	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.906	ID:21	[INFO: Main      ] Node ID: 21
+00:00.906	ID:21	[INFO: Main      ] Link-layer address: 0015.0015.0015.0015
+00:00.906	ID:21	[INFO: Main      ] Tentative link-local IPv6 address: fe80::215:15:15:15
+00:00.945	ID:23	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.945	ID:23	[INFO: Main      ] - Routing: RPL Lite
+00:00.945	ID:23	[INFO: Main      ] - Net: sicslowpan
+00:00.945	ID:23	[INFO: Main      ] - MAC: CSMA
+00:00.945	ID:23	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.945	ID:23	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.945	ID:23	[INFO: Main      ] Node ID: 23
+00:00.945	ID:23	[INFO: Main      ] Link-layer address: 0017.0017.0017.0017
+00:00.945	ID:23	[INFO: Main      ] Tentative link-local IPv6 address: fe80::217:17:17:17
+00:00.978	ID:32	[INFO: Main      ] Starting Contiki-NG-0a779b24b-dirty
+00:00.978	ID:32	[INFO: Main      ] - Routing: RPL Lite
+00:00.978	ID:32	[INFO: Main      ] - Net: sicslowpan
+00:00.978	ID:32	[INFO: Main      ] - MAC: CSMA
+00:00.978	ID:32	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.978	ID:32	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.978	ID:32	[INFO: Main      ] Node ID: 32
+00:00.978	ID:32	[INFO: Main      ] Link-layer address: 0020.0020.0020.0020
+00:00.978	ID:32	[INFO: Main      ] Tentative link-local IPv6 address: fe80::220:20:20:20
+00:02.203	ID:31	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:02.450	ID:14	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:03.487	ID:1	Sent legitimate DIO with rank: 128
+00:03.721	ID:9	Sent legitimate DIO with rank: 65535
+00:04.142	ID:28	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:04.210	ID:3	Sent legitimate DIO with rank: 65535
+00:04.385	ID:27	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:04.517	ID:6	Sent legitimate DIO with rank: 65535
+00:04.638	ID:5	Sent legitimate DIO with rank: 65535
+00:04.995	ID:5	Sent legitimate DIO with rank: 65535
+00:05.618	ID:9	Sent legitimate DIO with rank: 65535
+00:05.657	ID:7	Sent legitimate DIO with rank: 65535
+00:05.676	ID:5	Sent legitimate DIO with rank: 65535
+00:06.083	ID:6	Sent legitimate DIO with rank: 65535
+00:06.406	ID:9	Sent legitimate DIO with rank: 65535
+00:06.460	ID:9	Sent legitimate DIO with rank: 65535
+00:07.135	ID:3	Sent legitimate DIO with rank: 65535
+00:07.338	ID:3	Sent legitimate DIO with rank: 65535
+00:07.381	ID:5	Sent legitimate DIO with rank: 65535
+00:07.848	ID:7	Sent legitimate DIO with rank: 65535
+00:08.473	ID:16	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:08.829	ID:1	Sent legitimate DIO with rank: 128
+00:09.032	ID:3	Sent legitimate DIO with rank: 65535
+00:09.463	ID:7	Sent legitimate DIO with rank: 65535
+00:09.620	ID:6	Sent legitimate DIO with rank: 65535
+00:10.026	ID:39	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.027	ID:34	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.035	ID:24	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.073	ID:8	[BASE]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.190	ID:11	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.213	ID:35	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.236	ID:2	[BASE]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.244	ID:30	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.250	ID:6	[BASE]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.326	ID:18	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.348	ID:4	[BASE]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.355	ID:33	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.366	ID:6	Sent legitimate DIO with rank: 65535
+00:10.389	ID:41	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.402	ID:7	[BASE]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.412	ID:40	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.462	ID:15	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.467	ID:25	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.472	ID:20	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.473	ID:37	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.556	ID:10	[BASE]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.594	ID:12	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.637	ID:29	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.663	ID:22	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.690	ID:26	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.708	ID:9	[BASE]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.708	ID:9	[BASE]:[JOINED_DAG]
+00:10.715	ID:5	[BASE]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.719	ID:19	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.719	ID:42	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.788	ID:38	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.809	ID:17	[SENSOR]:[UPDATED_MODES]: sinkhole=1,selective=0,blackhole=1
+00:10.881	ID:36	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.884	ID:13	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.899	ID:3	[BASE]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.906	ID:21	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.945	ID:23	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:10.978	ID:32	[SENSOR]:[UPDATED_MODES]: sinkhole=0,selective=0,blackhole=0
+00:11.905	ID:7	Sent legitimate DIO with rank: 65535
+00:13.093	ID:9	Sent legitimate DIO with rank: 336
+00:13.836	ID:3	Sent legitimate DIO with rank: 336
+00:13.984	ID:5	Sent legitimate DIO with rank: 336
+00:14.260	ID:8	Sent legitimate DIO with rank: 65535
+00:14.351	ID:42	Sent legitimate DIO with rank: 65535
+00:14.657	ID:21	Sent legitimate DIO with rank: 65535
+00:14.954	ID:10	Sent legitimate DIO with rank: 65535
+00:15.073	ID:6	Sent legitimate DIO with rank: 299
+00:15.207	ID:4	Sent legitimate DIO with rank: 65535
+00:15.401	ID:21	Sent legitimate DIO with rank: 65535
+00:15.474	ID:35	Sent legitimate DIO with rank: 65535
+00:15.527	ID:12	Sent legitimate DIO with rank: 65535
+00:16.011	ID:38	Sent legitimate DIO with rank: 65535
+00:16.311	ID:33	Sent legitimate DIO with rank: 65535
+00:16.441	ID:8	Sent legitimate DIO with rank: 65535
+00:16.465	ID:36	Sent legitimate DIO with rank: 65535
+00:16.541	ID:24	Sent legitimate DIO with rank: 65535
+00:16.566	ID:27	Sent legitimate DIO with rank: 65535
+00:16.603	ID:29	Sent legitimate DIO with rank: 65535
+00:16.644	ID:10	Sent legitimate DIO with rank: 65535
+00:16.815	ID:42	Sent legitimate DIO with rank: 65535
+00:16.890	ID:34	Sent legitimate DIO with rank: 65535
+00:16.932	ID:12	Sent legitimate DIO with rank: 65535
+00:16.935	ID:11	Sent legitimate DIO with rank: 65535
+00:16.938	ID:20	Sent legitimate DIO with rank: 65535
+00:17.097	ID:12	Sent legitimate DIO with rank: 65535
+00:17.139	ID:36	Sent legitimate DIO with rank: 65535
+00:17.234	ID:23	Sent legitimate DIO with rank: 65535
+00:17.248	ID:8	Sent legitimate DIO with rank: 65535
+00:17.306	ID:2	Sent legitimate DIO with rank: 65535
+00:17.600	ID:4	Sent legitimate DIO with rank: 65535
+00:17.672	ID:37	Sent legitimate DIO with rank: 65535
+00:17.820	ID:11	Sent legitimate DIO with rank: 65535
+00:17.853	ID:29	Sent legitimate DIO with rank: 65535
+00:18.201	ID:10	Sent legitimate DIO with rank: 65535
+00:18.308	ID:42	Sent legitimate DIO with rank: 65535
+00:18.366	ID:9	Sent legitimate DIO with rank: 336
+00:18.427	ID:27	Sent legitimate DIO with rank: 65535
+00:18.642	ID:37	Sent legitimate DIO with rank: 65535
+00:18.675	ID:21	Sent legitimate DIO with rank: 65535
+00:18.688	ID:34	Sent legitimate DIO with rank: 65535
+00:18.730	ID:35	Sent legitimate DIO with rank: 65535
+00:18.755	ID:42	Sent legitimate DIO with rank: 65535
+00:18.822	ID:20	Sent legitimate DIO with rank: 65535
+00:18.904	ID:38	Sent legitimate DIO with rank: 65535
+00:19.046	ID:33	Sent legitimate DIO with rank: 65535
+00:19.095	ID:27	Sent legitimate DIO with rank: 65535
+00:19.108	ID:24	Sent legitimate DIO with rank: 65535
+00:19.196	ID:35	Sent legitimate DIO with rank: 65535
+00:19.344	ID:33	Sent legitimate DIO with rank: 65535
+00:19.564	ID:27	Sent legitimate DIO with rank: 65535
+00:19.764	ID:11	Sent legitimate DIO with rank: 65535
+00:19.941	ID:7	Sent legitimate DIO with rank: 336
+00:20.224	ID:3	Sent legitimate DIO with rank: 336
+00:20.232	ID:29	Sent legitimate DIO with rank: 65535
+00:20.250	ID:6	[BASE]:[JOINED_DAG]
+00:20.340	ID:36	Sent legitimate DIO with rank: 65535
+00:20.357	ID:23	Sent legitimate DIO with rank: 65535
+00:20.402	ID:7	[BASE]:[JOINED_DAG]
+00:20.528	ID:2	Sent legitimate DIO with rank: 65535
+00:20.594	ID:12	[SENSOR]:[JOINED_DAG]
+00:20.715	ID:5	[BASE]:[JOINED_DAG]
+00:20.899	ID:3	[BASE]:[JOINED_DAG]
+00:20.924	ID:20	Sent legitimate DIO with rank: 65535
+00:21.026	ID:10	Sent legitimate DIO with rank: 65535
+00:21.202	ID:22	Sent legitimate DIO with rank: 65535
+00:21.386	ID:2	Sent legitimate DIO with rank: 65535
+00:21.425	ID:22	Sent legitimate DIO with rank: 65535
+00:21.475	ID:4	Sent legitimate DIO with rank: 65535
+00:21.607	ID:6	Sent legitimate DIO with rank: 299
+00:21.841	ID:23	Sent legitimate DIO with rank: 65535
+00:21.885	ID:15	Sent legitimate DIO with rank: 65535
+00:22.021	ID:12	Sent legitimate DIO with rank: 547
+00:22.080	ID:24	Sent legitimate DIO with rank: 65535
+00:22.106	ID:1	Sent legitimate DIO with rank: 128
+00:22.242	ID:23	Sent legitimate DIO with rank: 65535
+00:22.276	ID:38	Sent legitimate DIO with rank: 65535
+00:22.296	ID:29	Sent legitimate DIO with rank: 65535
+00:22.333	ID:24	Sent legitimate DIO with rank: 65535
+00:22.342	ID:2	Sent legitimate DIO with rank: 65535
+00:22.367	ID:4	Sent legitimate DIO with rank: 65535
+00:22.421	ID:18	Sent legitimate DIO with rank: 65535
+00:22.434	ID:26	Sent legitimate DIO with rank: 65535
+00:22.503	ID:38	Sent legitimate DIO with rank: 65535
+00:22.588	ID:37	Sent legitimate DIO with rank: 65535
+00:22.596	ID:33	Sent legitimate DIO with rank: 65535
+00:22.784	ID:26	Sent legitimate DIO with rank: 65535
+00:22.911	ID:35	Sent legitimate DIO with rank: 65535
+00:23.192	ID:5	Sent legitimate DIO with rank: 320
+00:23.339	ID:8	Sent legitimate DIO with rank: 582
+00:23.455	ID:9	Sent legitimate DIO with rank: 320
+00:23.468	ID:41	Sent legitimate DIO with rank: 65535
+00:23.838	ID:34	Sent legitimate DIO with rank: 563
+00:24.027	ID:34	[SENSOR]:[JOINED_DAG]
+00:24.027	ID:34	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=46826,code=0,temp=24,max=25
+00:24.047	ID:5	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=46826,code=0,temp=24,max=25
+00:24.057	ID:36	Sent legitimate DIO with rank: 65535
+00:24.149	ID:18	Sent legitimate DIO with rank: 65535
+00:24.353	ID:37	Sent legitimate DIO with rank: 65535
+00:24.360	ID:25	Sent legitimate DIO with rank: 65535
+00:24.511	ID:21	Sent legitimate DIO with rank: 563
+00:24.516	ID:14	Sent legitimate DIO with rank: 65535
+00:24.570	ID:22	Sent legitimate DIO with rank: 65535
+00:24.721	ID:3	Sent legitimate DIO with rank: 340
+00:25.404	ID:11	Sent legitimate DIO with rank: 545
+00:25.600	ID:25	Sent legitimate DIO with rank: 65535
+00:25.617	ID:15	Sent legitimate DIO with rank: 65535
+00:25.951	ID:32	Sent legitimate DIO with rank: 65535
+00:25.989	ID:41	Sent legitimate DIO with rank: 65535
+00:26.022	ID:7	Sent legitimate DIO with rank: 336
+00:26.362	ID:18	Sent legitimate DIO with rank: 65535
+00:26.586	ID:32	Sent legitimate DIO with rank: 65535
+00:26.715	ID:17	Sent sinkhole DIO with rank: 128
+00:26.766	ID:32	Sent legitimate DIO with rank: 65535
+00:26.794	ID:26	Sent legitimate DIO with rank: 65535
+00:26.926	ID:16	Sent legitimate DIO with rank: 65535
+00:27.175	ID:27	Sent legitimate DIO with rank: 491
+00:27.258	ID:42	Sent legitimate DIO with rank: 531
+00:27.334	ID:20	Sent legitimate DIO with rank: 529
+00:27.467	ID:15	Sent legitimate DIO with rank: 65535
+00:27.510	ID:17	Sent sinkhole DIO with rank: 128
+00:27.539	ID:18	Sent legitimate DIO with rank: 65535
+00:27.932	ID:24	Sent legitimate DIO with rank: 520
+00:27.945	ID:23	[SENSOR]:[JOINED_DAG]
+00:27.945	ID:23	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=16050,code=0,temp=23,max=25
+00:27.952	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=16050,code=0,temp=23,max=25
+00:28.204	ID:14	Sent legitimate DIO with rank: 65535
+00:28.254	ID:32	Sent legitimate DIO with rank: 65535
+00:28.592	ID:25	Sent legitimate DIO with rank: 65535
+00:28.784	ID:9	Sent legitimate DIO with rank: 292
+00:28.973	ID:10	Sent legitimate DIO with rank: 500
+00:28.978	ID:16	Sent legitimate DIO with rank: 65535
+00:29.017	ID:41	Sent legitimate DIO with rank: 65535
+00:29.043	ID:31	Sent legitimate DIO with rank: 65535
+00:29.267	ID:29	Sent legitimate DIO with rank: 507
+00:29.486	ID:4	Sent legitimate DIO with rank: 558
+00:29.536	ID:3	Sent legitimate DIO with rank: 299
+00:29.568	ID:5	Sent legitimate DIO with rank: 307
+00:29.572	ID:30	Sent legitimate DIO with rank: 65535
+00:29.573	ID:31	Sent legitimate DIO with rank: 65535
+00:29.594	ID:12	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=21715,code=0,temp=27,max=27
+00:29.623	ID:28	Sent legitimate DIO with rank: 65535
+00:29.645	ID:5	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=21715,code=0,temp=27,max=27
+00:30.035	ID:24	[SENSOR]:[JOINED_DAG]
+00:30.073	ID:8	[BASE]:[JOINED_DAG]
+00:30.105	ID:8	Sent legitimate DIO with rank: 538
+00:30.121	ID:36	Sent legitimate DIO with rank: 512
+00:30.130	ID:15	Sent legitimate DIO with rank: 65535
+00:30.179	ID:34	Sent legitimate DIO with rank: 551
+00:30.190	ID:11	[SENSOR]:[JOINED_DAG]
+00:30.213	ID:35	[SENSOR]:[JOINED_DAG]
+00:30.236	ID:2	[BASE]:[JOINED_DAG]
+00:30.348	ID:4	[BASE]:[JOINED_DAG]
+00:30.354	ID:28	Sent legitimate DIO with rank: 65535
+00:30.355	ID:33	[SENSOR]:[JOINED_DAG]
+00:30.385	ID:27	[SENSOR]:[JOINED_DAG]
+00:30.395	ID:14	Sent legitimate DIO with rank: 65535
+00:30.420	ID:35	Sent legitimate DIO with rank: 536
+00:30.472	ID:20	[SENSOR]:[JOINED_DAG]
+00:30.473	ID:37	[SENSOR]:[JOINED_DAG]
+00:30.556	ID:10	[BASE]:[JOINED_DAG]
+00:30.637	ID:29	[SENSOR]:[JOINED_DAG]
+00:30.663	ID:22	[SENSOR]:[JOINED_DAG]
+00:30.690	ID:26	[SENSOR]:[JOINED_DAG]
+00:30.713	ID:25	Sent legitimate DIO with rank: 65535
+00:30.719	ID:42	[SENSOR]:[JOINED_DAG]
+00:30.739	ID:33	Sent legitimate DIO with rank: 463
+00:30.788	ID:38	[SENSOR]:[JOINED_DAG]
+00:30.845	ID:2	Sent legitimate DIO with rank: 558
+00:30.881	ID:36	[SENSOR]:[JOINED_DAG]
+00:30.906	ID:21	[SENSOR]:[JOINED_DAG]
+00:31.045	ID:21	Sent legitimate DIO with rank: 535
+00:31.087	ID:30	Sent legitimate DIO with rank: 65535
+00:31.327	ID:38	Sent legitimate DIO with rank: 511
+00:31.387	ID:17	Sent sinkhole DIO with rank: 128
+00:31.500	ID:19	Sent legitimate DIO with rank: 65535
+00:31.565	ID:16	Sent legitimate DIO with rank: 65535
+00:31.572	ID:19	Sent legitimate DIO with rank: 65535
+00:31.726	ID:12	Sent legitimate DIO with rank: 535
+00:31.803	ID:23	Sent legitimate DIO with rank: 506
+00:32.149	ID:17	Sent sinkhole DIO with rank: 128
+00:32.154	ID:13	Sent legitimate DIO with rank: 65535
+00:32.265	ID:26	Sent legitimate DIO with rank: 557
+00:32.277	ID:30	Sent legitimate DIO with rank: 65535
+00:32.355	ID:33	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=0,code=0,temp=24,max=26
+00:32.364	ID:9	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=0,code=0,temp=24,max=26
+00:32.385	ID:22	Sent legitimate DIO with rank: 547
+00:32.389	ID:40	Sent legitimate DIO with rank: 65535
+00:32.425	ID:41	Sent legitimate DIO with rank: 65535
+00:32.649	ID:27	Sent legitimate DIO with rank: 463
+00:32.682	ID:37	Sent legitimate DIO with rank: 508
+00:32.836	ID:11	Sent legitimate DIO with rank: 545
+00:32.995	ID:13	Sent legitimate DIO with rank: 65535
+00:33.083	ID:31	Sent legitimate DIO with rank: 65535
+00:33.129	ID:14	Sent legitimate DIO with rank: 65535
+00:33.162	ID:28	Sent legitimate DIO with rank: 65535
+00:33.401	ID:40	Sent legitimate DIO with rank: 65535
+00:33.402	ID:19	Sent legitimate DIO with rank: 65535
+00:33.464	ID:13	Sent legitimate DIO with rank: 65535
+00:33.553	ID:18	Sent legitimate DIO with rank: 548
+00:33.654	ID:19	Sent legitimate DIO with rank: 65535
+00:34.226	ID:20	Sent legitimate DIO with rank: 501
+00:34.342	ID:30	Sent legitimate DIO with rank: 65535
+00:34.433	ID:7	Sent legitimate DIO with rank: 313
+00:34.564	ID:28	Sent legitimate DIO with rank: 65535
+00:34.631	ID:40	Sent legitimate DIO with rank: 65535
+00:35.213	ID:28	Sent legitimate DIO with rank: 65535
+00:35.433	ID:16	Sent legitimate DIO with rank: 65535
+00:35.881	ID:31	Sent legitimate DIO with rank: 65535
+00:35.906	ID:21	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=14682,code=0,temp=24,max=25
+00:35.938	ID:9	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=14682,code=0,temp=24,max=25
+00:36.162	ID:24	Sent legitimate DIO with rank: 520
+00:36.301	ID:8	Sent legitimate DIO with rank: 538
+00:36.677	ID:32	Sent legitimate DIO with rank: 772
+00:36.688	ID:14	Sent legitimate DIO with rank: 65535
+00:36.746	ID:40	Sent legitimate DIO with rank: 65535
+00:36.906	ID:29	Sent legitimate DIO with rank: 507
+00:37.106	ID:42	Sent legitimate DIO with rank: 531
+00:37.180	ID:4	Sent legitimate DIO with rank: 517
+00:37.293	ID:13	Sent legitimate DIO with rank: 65535
+00:37.646	ID:35	Sent legitimate DIO with rank: 536
+00:37.668	ID:2	Sent legitimate DIO with rank: 558
+00:37.691	ID:14	Sent legitimate DIO with rank: 65535
+00:37.842	ID:21	Sent legitimate DIO with rank: 523
+00:37.978	ID:10	Sent legitimate DIO with rank: 500
+00:38.214	ID:23	Sent legitimate DIO with rank: 506
+00:38.311	ID:38	Sent legitimate DIO with rank: 511
+00:38.335	ID:33	Sent legitimate DIO with rank: 458
+00:38.433	ID:36	Sent legitimate DIO with rank: 512
+00:38.437	ID:20	Sent legitimate DIO with rank: 501
+00:38.605	ID:25	Sent legitimate DIO with rank: 731
+00:38.844	ID:15	Sent legitimate DIO with rank: 484
+00:39.160	ID:22	Sent legitimate DIO with rank: 524
+00:39.293	ID:6	Sent legitimate DIO with rank: 299
+00:39.356	ID:33	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=29764,code=0,temp=24,max=24
+00:39.385	ID:9	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=29764,code=0,temp=24,max=24
+00:39.609	ID:41	Sent legitimate DIO with rank: 745
+00:39.718	ID:18	Sent legitimate DIO with rank: 525
+00:39.767	ID:17	Sent sinkhole DIO with rank: 128
+00:39.810	ID:16	Hysteris failed, switching parent
+00:39.810	ID:25	Hysteris failed, switching parent
+00:39.810	ID:41	Hysteris failed, switching parent
+00:40.062	ID:25	Hysteris failed, switching parent
+00:40.062	ID:25	Sent legitimate DIO with rank: 731
+00:40.073	ID:25	Hysteris failed, switching parent
+00:40.142	ID:28	[SENSOR]:[JOINED_DAG]
+00:40.244	ID:30	[SENSOR]:[JOINED_DAG]
+00:40.326	ID:18	[SENSOR]:[JOINED_DAG]
+00:40.389	ID:41	[SENSOR]:[JOINED_DAG]
+00:40.412	ID:40	[SENSOR]:[JOINED_DAG]
+00:40.462	ID:15	[SENSOR]:[JOINED_DAG]
+00:40.467	ID:25	[SENSOR]:[JOINED_DAG]
+00:40.473	ID:16	[SENSOR]:[JOINED_DAG]
+00:40.719	ID:19	[SENSOR]:[JOINED_DAG]
+00:40.783	ID:37	Sent legitimate DIO with rank: 508
+00:40.809	ID:17	[SENSOR]:[JOINED_DAG]
+00:40.884	ID:13	[SENSOR]:[JOINED_DAG]
+00:40.943	ID:26	Sent legitimate DIO with rank: 534
+00:40.978	ID:32	[SENSOR]:[JOINED_DAG]
+00:41.177	ID:16	Hysteris failed, switching parent
+00:41.177	ID:16	Sent legitimate DIO with rank: 720
+00:41.190	ID:16	Hysteris failed, switching parent
+00:41.213	ID:35	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=33023,code=0,temp=29,max=29
+00:41.220	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=33023,code=0,temp=29,max=29
+00:41.550	ID:16	Hysteris failed, switching parent
+00:41.550	ID:16	Sent legitimate DIO with rank: 720
+00:41.571	ID:16	Hysteris failed, switching parent
+00:41.662	ID:28	Sent legitimate DIO with rank: 671
+00:41.726	ID:16	Hysteris failed, switching parent
+00:41.726	ID:16	Sent legitimate DIO with rank: 720
+00:41.762	ID:16	Hysteris failed, switching parent
+00:41.812	ID:9	Sent legitimate DIO with rank: 275
+00:41.999	ID:19	Sent legitimate DIO with rank: 742
+00:42.237	ID:16	Hysteris failed, switching parent
+00:42.237	ID:16	Sent legitimate DIO with rank: 720
+00:42.239	ID:41	Hysteris failed, switching parent
+00:42.239	ID:41	Sent legitimate DIO with rank: 745
+00:42.249	ID:25	Hysteris failed, switching parent
+00:42.249	ID:41	Hysteris failed, switching parent
+00:42.285	ID:25	Hysteris failed, switching parent
+00:42.285	ID:25	Sent legitimate DIO with rank: 731
+00:42.329	ID:41	Hysteris failed, switching parent
+00:42.420	ID:25	Hysteris failed, switching parent
+00:42.532	ID:13	Sent legitimate DIO with rank: 678
+00:42.563	ID:40	Sent legitimate DIO with rank: 697
+00:42.959	ID:10	Sent legitimate DIO with rank: 460
+00:43.028	ID:34	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=5979,code=0,temp=23,max=24
+00:43.068	ID:5	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=5979,code=0,temp=23,max=24
+00:43.188	ID:30	Sent legitimate DIO with rank: 669
+00:43.319	ID:12	Sent legitimate DIO with rank: 518
+00:43.327	ID:25	Hysteris failed, switching parent
+00:43.327	ID:41	Hysteris failed, switching parent
+00:43.595	ID:12	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=49255,code=0,temp=25,max=27
+00:43.601	ID:5	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=49255,code=0,temp=25,max=27
+00:44.133	ID:34	Sent legitimate DIO with rank: 540
+00:44.300	ID:31	Sent legitimate DIO with rank: 760
+00:44.341	ID:25	Hysteris failed, switching parent
+00:44.341	ID:25	Sent legitimate DIO with rank: 714
+00:44.350	ID:15	Sent legitimate DIO with rank: 484
+00:44.353	ID:16	Hysteris failed, switching parent
+00:44.353	ID:16	Sent legitimate DIO with rank: 720
+00:44.364	ID:16	Hysteris failed, switching parent
+00:44.386	ID:25	Hysteris failed, switching parent
+00:44.581	ID:20	Sent legitimate DIO with rank: 484
+00:44.594	ID:25	Hysteris failed, switching parent
+00:44.594	ID:25	Sent legitimate DIO with rank: 714
+00:44.635	ID:25	Hysteris failed, switching parent
+00:44.699	ID:33	Sent legitimate DIO with rank: 437
+00:44.974	ID:41	Hysteris failed, switching parent
+00:44.974	ID:41	Sent legitimate DIO with rank: 728
+00:45.017	ID:41	Hysteris failed, switching parent
+00:45.190	ID:11	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=63952,code=0,temp=21,max=25
+00:45.203	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=63952,code=0,temp=21,max=25
+00:45.205	ID:14	Sent legitimate DIO with rank: 691
+00:45.369	ID:17	Sent sinkhole DIO with rank: 128
+00:45.406	ID:41	Hysteris failed, switching parent
+00:45.447	ID:29	Sent legitimate DIO with rank: 490
+00:45.874	ID:32	Sent legitimate DIO with rank: 772
+00:46.153	ID:41	Hysteris failed, switching parent
+00:46.153	ID:41	Sent legitimate DIO with rank: 728
+00:46.165	ID:41	Hysteris failed, switching parent
+00:46.411	ID:3	Sent legitimate DIO with rank: 293
+00:46.464	ID:25	Sent legitimate DIO with rank: 304
+00:46.470	ID:41	Hysteris failed, switching parent
+00:46.606	ID:41	Hysteris failed, switching parent
+00:46.606	ID:41	Sent legitimate DIO with rank: 728
+00:46.948	ID:39	Sent legitimate DIO with rank: 65535
+00:46.974	ID:17	Sent sinkhole DIO with rank: 128
+00:46.988	ID:17	Hysteris failed, switching parent
+00:47.015	ID:17	Hysteris failed, switching parent
+00:47.127	ID:17	Hysteris failed, switching parent
+00:47.156	ID:42	Sent legitimate DIO with rank: 484
+00:47.385	ID:27	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=51729,code=0,temp=25,max=26
+00:47.428	ID:9	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=51729,code=0,temp=25,max=26
+00:47.462	ID:15	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=12688,code=0,temp=30,max=30
+00:47.502	ID:7	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=12688,code=0,temp=30,max=30
+00:47.640	ID:39	Sent legitimate DIO with rank: 65535
+00:47.909	ID:4	Sent legitimate DIO with rank: 504
+00:48.169	ID:24	Sent legitimate DIO with rank: 512
+00:48.220	ID:13	Sent legitimate DIO with rank: 638
+00:49.326	ID:18	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=19069,code=0,temp=26,max=26
+00:49.336	ID:7	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=19069,code=0,temp=26,max=26
+00:49.343	ID:36	Sent legitimate DIO with rank: 512
+00:49.360	ID:17	Hysteris failed, switching parent
+00:49.360	ID:41	Hysteris failed, switching parent
+00:49.377	ID:5	Sent legitimate DIO with rank: 288
+00:49.441	ID:41	Hysteris failed, switching parent
+00:49.441	ID:41	Sent legitimate DIO with rank: 728
+00:49.469	ID:17	Hysteris failed, switching parent
+00:49.469	ID:41	Hysteris failed, switching parent
+00:49.471	ID:19	Sent legitimate DIO with rank: 729
+00:49.711	ID:17	Hysteris failed, switching parent
+00:49.711	ID:17	Sent sinkhole DIO with rank: 128
+00:49.719	ID:19	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=44954,code=0,temp=20,max=25
+00:49.724	ID:17	Hysteris failed, switching parent
+00:49.750	ID:17	Hysteris failed, switching parent
+00:49.756	ID:4	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=44954,code=0,temp=20,max=25
+00:49.923	ID:17	Hysteris failed, switching parent
+00:50.142	ID:28	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=44325,code=0,temp=29,max=29
+00:50.172	ID:10	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=44325,code=0,temp=29,max=29
+00:50.203	ID:31	[SENSOR]:[JOINED_DAG]
+00:50.222	ID:28	Sent legitimate DIO with rank: 626
+00:50.227	ID:16	Sent legitimate DIO with rank: 299
+00:50.240	ID:17	Hysteris failed, switching parent
+00:50.276	ID:14	Sent legitimate DIO with rank: 683
+00:50.450	ID:14	[SENSOR]:[JOINED_DAG]
+00:50.558	ID:30	Sent legitimate DIO with rank: 669
+00:50.710	ID:11	Sent legitimate DIO with rank: 486
+00:50.852	ID:2	Sent legitimate DIO with rank: 511
+00:50.884	ID:13	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=12924,code=0,temp=23,max=26
+00:50.924	ID:10	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=12924,code=0,temp=23,max=26
+00:51.035	ID:24	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=51690,code=0,temp=25,max=27
+00:51.056	ID:5	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=51690,code=0,temp=25,max=27
+00:51.078	ID:17	Hysteris failed, switching parent
+00:51.078	ID:17	Sent sinkhole DIO with rank: 128
+00:51.102	ID:17	Hysteris failed, switching parent
+00:51.162	ID:7	Sent legitimate DIO with rank: 307
+00:51.204	ID:39	Sent legitimate DIO with rank: 65535
+00:51.385	ID:31	Sent legitimate DIO with rank: 701
+00:51.450	ID:26	Sent legitimate DIO with rank: 528
+00:51.611	ID:38	Sent legitimate DIO with rank: 464
+00:51.919	ID:40	Sent legitimate DIO with rank: 684
+00:51.954	ID:39	Sent legitimate DIO with rank: 65535
+00:52.291	ID:17	Hysteris failed, switching parent
+00:52.291	ID:17	Sent sinkhole DIO with rank: 128
+00:52.303	ID:17	Hysteris failed, switching parent
+00:52.336	ID:17	Hysteris failed, switching parent
+00:52.421	ID:8	Sent legitimate DIO with rank: 479
+00:52.550	ID:27	Sent legitimate DIO with rank: 441
+00:52.809	ID:17	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=28084,code=0,temp=27,max=27
+00:52.838	ID:8	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=28084,code=0,temp=27,max=27
+00:52.946	ID:23	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=57082,code=0,temp=24,max=24
+00:52.978	ID:32	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=20256,code=0,temp=25,max=28
+00:52.984	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=57082,code=0,temp=24,max=24
+00:52.991	ID:11	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=20256,code=0,temp=25,max=28
+00:53.002	ID:35	Sent legitimate DIO with rank: 482
+00:53.010	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=20256,code=0,temp=25,max=28
+00:53.528	ID:23	Sent legitimate DIO with rank: 455
+00:53.534	ID:17	Sent sinkhole DIO with rank: 128
+00:53.911	ID:37	Sent legitimate DIO with rank: 476
+00:54.386	ID:27	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=61797,code=0,temp=24,max=25
+00:54.407	ID:9	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=61797,code=0,temp=24,max=25
+00:54.463	ID:15	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=7571,code=0,temp=31,max=31
+00:54.502	ID:7	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=7571,code=0,temp=31,max=31
+00:54.870	ID:32	Sent legitimate DIO with rank: 703
+00:55.249	ID:22	Sent legitimate DIO with rank: 518
+00:55.254	ID:20	Sent legitimate DIO with rank: 484
+00:55.281	ID:21	Sent legitimate DIO with rank: 495
+00:55.301	ID:39	Sent legitimate DIO with rank: 65535
+00:55.788	ID:38	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=37787,code=0,temp=27,max=28
+00:55.834	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=37787,code=0,temp=27,max=28
+00:56.334	ID:29	Sent legitimate DIO with rank: 490
+00:56.467	ID:25	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=27087,code=0,temp=27,max=27
+00:56.473	ID:37	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=4401,code=0,temp=20,max=25
+00:56.485	ID:5	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=4401,code=0,temp=20,max=25
+00:56.495	ID:17	[SENSOR]:[BLACKHOLE_SENSOR_DROPPED]: packet_type=0,packet_id=27087,code=0,temp=27,max=27
+00:56.495	ID:17	Sent sinkhole DIO with rank: 128
+00:56.947	ID:23	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=2257,code=0,temp=24,max=24
+00:56.960	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=2257,code=0,temp=24,max=24
+00:58.228	ID:15	Sent legitimate DIO with rank: 469
+00:58.412	ID:40	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=9204,code=0,temp=26,max=26
+00:58.436	ID:4	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=9204,code=0,temp=26,max=26
+00:59.423	ID:18	Sent legitimate DIO with rank: 510
+00:59.450	ID:14	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=49073,code=0,temp=18,max=25
+00:59.477	ID:24	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=49073,code=0,temp=18,max=25
+00:59.516	ID:5	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=49073,code=0,temp=18,max=25
+00:59.881	ID:36	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=38577,code=0,temp=24,max=25
+00:59.916	ID:5	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=38577,code=0,temp=24,max=25
+01:00.026	ID:39	[SENSOR]:[JOINED_DAG]
+01:00.279	ID:41	Sent legitimate DIO with rank: 299
+01:00.389	ID:41	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=34064,code=0,temp=28,max=28
+01:00.415	ID:17	[SENSOR]:[BLACKHOLE_SENSOR_DROPPED]: packet_type=0,packet_id=34064,code=0,temp=28,max=28
+01:00.415	ID:17	Sent sinkhole DIO with rank: 128
+01:00.637	ID:29	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=65472,code=0,temp=22,max=26
+01:00.646	ID:9	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=65472,code=0,temp=22,max=26
+01:00.647	ID:17	Sent sinkhole DIO with rank: 128
+01:01.057	ID:10	Sent legitimate DIO with rank: 460
+01:01.095	ID:1	Sent legitimate DIO with rank: 128
+01:01.936	ID:39	Sent legitimate DIO with rank: 854
+01:02.026	ID:39	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=17082,code=0,temp=28,max=28
+01:02.032	ID:14	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=17082,code=0,temp=28,max=28
+01:02.059	ID:24	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=17082,code=0,temp=28,max=28
+01:02.074	ID:5	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=17082,code=0,temp=28,max=28
+01:02.985	ID:33	Sent legitimate DIO with rank: 437
+01:03.413	ID:40	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=59566,code=0,temp=25,max=26
+01:03.457	ID:4	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=59566,code=0,temp=25,max=26
+01:03.472	ID:20	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=63081,code=0,temp=27,max=27
+01:03.479	ID:9	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=63081,code=0,temp=27,max=27
+01:03.907	ID:21	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=52049,code=0,temp=26,max=26
+01:03.939	ID:9	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=52049,code=0,temp=26,max=26
+01:03.953	ID:25	Sent legitimate DIO with rank: 294
+01:03.986	ID:17	Hysteris failed, switching parent
+01:04.020	ID:40	Sent legitimate DIO with rank: 673
+01:04.214	ID:35	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=5833,code=0,temp=27,max=29
+01:04.236	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=5833,code=0,temp=27,max=29
+01:04.918	ID:14	Sent legitimate DIO with rank: 670
+01:04.997	ID:16	Sent legitimate DIO with rank: 299
+01:05.047	ID:28	Sent legitimate DIO with rank: 626
+01:05.431	ID:5	Sent legitimate DIO with rank: 284
+01:05.473	ID:16	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=33364,code=0,temp=27,max=28
+01:05.508	ID:17	[SENSOR]:[BLACKHOLE_SENSOR_DROPPED]: packet_type=0,packet_id=33364,code=0,temp=27,max=28
+01:05.508	ID:17	Sent sinkhole DIO with rank: 128
+01:05.533	ID:6	Sent legitimate DIO with rank: 299
+01:05.720	ID:19	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=37312,code=0,temp=22,max=22
+01:05.749	ID:4	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=37312,code=0,temp=22,max=22
+01:06.114	ID:31	Sent legitimate DIO with rank: 701
+01:06.272	ID:13	Sent legitimate DIO with rank: 633
+01:06.396	ID:9	Sent legitimate DIO with rank: 269
+01:06.530	ID:19	Sent legitimate DIO with rank: 710
+01:06.663	ID:22	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=20637,code=0,temp=28,max=30
+01:06.703	ID:7	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=20637,code=0,temp=28,max=30
+01:06.979	ID:32	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=10842,code=0,temp=24,max=25
+01:06.992	ID:11	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=10842,code=0,temp=24,max=25
+01:07.031	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=10842,code=0,temp=24,max=25
+01:07.604	ID:30	Sent legitimate DIO with rank: 669
+01:07.872	ID:17	Sent sinkhole DIO with rank: 128
+01:07.904	ID:17	Hysteris failed, switching parent
+01:07.916	ID:17	Hysteris failed, switching parent
+01:07.950	ID:25	Hysteris failed, switching parent
+01:07.950	ID:25	Hysteris failed, switching parent
+01:07.950	ID:17	Hysteris failed, switching parent
+01:08.357	ID:33	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=16664,code=0,temp=24,max=24
+01:08.387	ID:9	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=16664,code=0,temp=24,max=24
+01:08.427	ID:20	Sent legitimate DIO with rank: 469
+01:09.386	ID:17	Hysteris failed, switching parent
+01:09.386	ID:17	Sent sinkhole DIO with rank: 128
+01:09.431	ID:17	Hysteris failed, switching parent
+01:09.451	ID:14	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=44461,code=0,temp=20,max=20
+01:09.485	ID:24	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=44461,code=0,temp=20,max=20
+01:09.494	ID:5	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=44461,code=0,temp=20,max=20
+01:09.803	ID:39	Sent legitimate DIO with rank: 836
+01:10.243	ID:25	Sent legitimate DIO with rank: 707
+01:10.690	ID:26	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=25214,code=0,temp=26,max=27
+01:10.703	ID:7	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=25214,code=0,temp=26,max=27
+01:11.464	ID:15	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=3628,code=0,temp=29,max=31
+01:11.501	ID:7	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=3628,code=0,temp=29,max=31
+01:11.980	ID:32	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=22095,code=0,temp=22,max=24
+01:12.017	ID:11	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=22095,code=0,temp=22,max=24
+01:12.025	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=22095,code=0,temp=22,max=24
+01:12.898	ID:5	Sent legitimate DIO with rank: 278
+01:13.203	ID:31	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=26382,code=0,temp=25,max=27
+01:13.232	ID:11	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=26382,code=0,temp=25,max=27
+01:13.270	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=26382,code=0,temp=25,max=27
+01:13.520	ID:34	Sent legitimate DIO with rank: 498
+01:13.956	ID:27	Sent legitimate DIO with rank: 431
+01:14.073	ID:3	Sent legitimate DIO with rank: 293
+01:14.312	ID:8	Sent legitimate DIO with rank: 473
+01:15.015	ID:4	Sent legitimate DIO with rank: 504
+01:15.018	ID:17	Sent sinkhole DIO with rank: 128
+01:15.055	ID:17	Hysteris failed, switching parent
+01:15.069	ID:17	Hysteris failed, switching parent
+01:15.112	ID:16	Hysteris failed, switching parent
+01:15.112	ID:16	Hysteris failed, switching parent
+01:15.112	ID:17	Hysteris failed, switching parent
+01:15.400	ID:12	Sent legitimate DIO with rank: 456
+01:15.483	ID:7	Sent legitimate DIO with rank: 307
+01:15.488	ID:35	Sent legitimate DIO with rank: 475
+01:15.638	ID:29	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=49732,code=0,temp=21,max=22
+01:15.648	ID:22	Sent legitimate DIO with rank: 509
+01:15.655	ID:9	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=49732,code=0,temp=21,max=22
+01:16.144	ID:11	Sent legitimate DIO with rank: 462
+01:16.334	ID:35	Sent legitimate DIO with rank: 475
+01:16.820	ID:16	Sent legitimate DIO with rank: 685
+01:16.958	ID:42	Sent legitimate DIO with rank: 484
+01:17.102	ID:11	Sent legitimate DIO with rank: 462
+01:17.719	ID:42	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=39207,code=0,temp=26,max=26
+01:17.727	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=39207,code=0,temp=26,max=26
+01:18.358	ID:33	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=58225,code=0,temp=22,max=24
+01:18.401	ID:9	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=58225,code=0,temp=22,max=24
+01:18.474	ID:37	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=13720,code=0,temp=18,max=20
+01:18.518	ID:5	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=13720,code=0,temp=18,max=20
+01:18.996	ID:17	Hysteris failed, switching parent
+01:18.996	ID:17	Sent sinkhole DIO with rank: 128
+01:19.024	ID:17	Hysteris failed, switching parent
+01:19.323	ID:7	Sent legitimate DIO with rank: 307
+01:19.796	ID:22	Sent legitimate DIO with rank: 509
+01:19.948	ID:23	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=17271,code=0,temp=25,max=26
+01:19.976	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=17271,code=0,temp=25,max=26
+01:20.327	ID:18	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=13664,code=0,temp=26,max=27
+01:20.377	ID:7	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=13664,code=0,temp=26,max=27
+01:20.934	ID:37	Sent legitimate DIO with rank: 454
+01:21.324	ID:20	Sent legitimate DIO with rank: 469
+01:21.468	ID:25	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=64904,code=0,temp=30,max=30
+01:21.494	ID:2	Sent legitimate DIO with rank: 511
+01:21.505	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=64904,code=0,temp=30,max=30
+01:21.519	ID:5	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=64904,code=0,temp=30,max=30
+01:21.620	ID:24	Sent legitimate DIO with rank: 442
+01:21.727	ID:33	Sent legitimate DIO with rank: 424
+01:21.885	ID:13	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=26881,code=0,temp=18,max=23
+01:21.903	ID:10	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=26881,code=0,temp=18,max=23
+01:22.315	ID:26	Sent legitimate DIO with rank: 518
+01:22.664	ID:22	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=24377,code=0,temp=28,max=28
+01:22.694	ID:7	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=24377,code=0,temp=28,max=28
+01:22.776	ID:29	Sent legitimate DIO with rank: 467
+01:22.810	ID:17	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=38250,code=0,temp=26,max=27
+01:22.821	ID:41	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=38250,code=0,temp=26,max=27
+01:22.830	ID:17	[SENSOR]:[BLACKHOLE_SENSOR_DROPPED]: packet_type=0,packet_id=38250,code=0,temp=26,max=27
+01:22.830	ID:17	Sent sinkhole DIO with rank: 128
+01:22.888	ID:23	Sent legitimate DIO with rank: 448
+01:22.997	ID:21	Sent legitimate DIO with rank: 462
+01:23.191	ID:11	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=41428,code=0,temp=20,max=21
+01:23.201	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=41428,code=0,temp=20,max=21
+01:23.225	ID:10	Sent legitimate DIO with rank: 454
+01:23.609	ID:17	Sent sinkhole DIO with rank: 128
+01:23.693	ID:41	Hysteris failed, switching parent
+01:23.693	ID:41	Hysteris failed, switching parent
+01:23.827	ID:23	Sent legitimate DIO with rank: 448
+01:23.953	ID:36	Sent legitimate DIO with rank: 475
+01:24.032	ID:34	Sent legitimate DIO with rank: 498
+01:24.037	ID:13	Sent legitimate DIO with rank: 622
+01:24.195	ID:41	Sent legitimate DIO with rank: 657
+01:24.390	ID:41	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=17805,code=0,temp=30,max=30
+01:24.433	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=17805,code=0,temp=30,max=30
+01:24.450	ID:5	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=17805,code=0,temp=30,max=30
+01:24.721	ID:19	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=63909,code=0,temp=21,max=22
+01:24.764	ID:4	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=63909,code=0,temp=21,max=22
+01:25.141	ID:32	Sent legitimate DIO with rank: 662
+01:25.561	ID:38	Sent legitimate DIO with rank: 459
+01:26.029	ID:34	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=34564,code=0,temp=23,max=23
+01:26.051	ID:5	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=34564,code=0,temp=23,max=23
+01:26.217	ID:37	Sent legitimate DIO with rank: 454
+01:26.328	ID:18	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=41835,code=0,temp=26,max=26
+01:26.374	ID:7	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=41835,code=0,temp=26,max=26
+01:26.517	ID:39	Sent legitimate DIO with rank: 836
+01:27.620	ID:28	Sent legitimate DIO with rank: 620
+01:27.730	ID:13	Sent legitimate DIO with rank: 622
+01:30.473	ID:20	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=22621,code=0,temp=25,max=27
+01:30.480	ID:21	Sent legitimate DIO with rank: 462
+01:30.519	ID:9	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=22621,code=0,temp=25,max=27
+01:30.877	ID:17	Sent sinkhole DIO with rank: 128
+01:30.904	ID:16	Hysteris failed, switching parent
+01:30.904	ID:25	Hysteris failed, switching parent
+01:30.904	ID:41	Hysteris failed, switching parent
+01:31.603	ID:42	Sent legitimate DIO with rank: 477
+01:31.956	ID:38	Sent legitimate DIO with rank: 459
+01:32.282	ID:18	Sent legitimate DIO with rank: 507
+01:32.296	ID:2	Sent legitimate DIO with rank: 511
+01:32.465	ID:15	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=50023,code=0,temp=32,max=32
+01:32.472	ID:7	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=50023,code=0,temp=32,max=32
+01:32.474	ID:16	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=48278,code=0,temp=30,max=30
+01:32.490	ID:17	[SENSOR]:[BLACKHOLE_SENSOR_DROPPED]: packet_type=0,packet_id=48278,code=0,temp=30,max=30
+01:32.490	ID:17	Sent sinkhole DIO with rank: 128
+01:32.852	ID:3	Sent legitimate DIO with rank: 293
+01:33.312	ID:15	Sent legitimate DIO with rank: 462
+01:33.639	ID:29	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=29250,code=0,temp=22,max=23
+01:33.646	ID:9	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=29250,code=0,temp=22,max=23
+01:33.917	ID:16	Sent legitimate DIO with rank: 283
+01:33.934	ID:17	Sent sinkhole DIO with rank: 128
+01:33.951	ID:41	Hysteris failed, switching parent
+01:33.951	ID:41	Hysteris failed, switching parent
+01:33.962	ID:17	Hysteris failed, switching parent
+01:34.136	ID:4	Sent legitimate DIO with rank: 504
+01:34.136	ID:41	Sent legitimate DIO with rank: 636
+01:34.183	ID:9	Sent legitimate DIO with rank: 265
+01:34.192	ID:11	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=60358,code=0,temp=20,max=20
+01:34.223	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=60358,code=0,temp=20,max=20
+01:34.244	ID:30	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=51222,code=0,temp=23,max=27
+01:34.274	ID:10	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=51222,code=0,temp=23,max=27
+01:34.319	ID:14	Sent legitimate DIO with rank: 597
+01:34.359	ID:33	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=19772,code=0,temp=21,max=23
+01:34.400	ID:9	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=19772,code=0,temp=21,max=23
+01:35.062	ID:1	Sent legitimate DIO with rank: 128
+01:35.241	ID:17	Sent sinkhole DIO with rank: 128
+01:35.339	ID:16	Hysteris failed, switching parent
+01:35.339	ID:16	Hysteris failed, switching parent
+01:35.933	ID:30	Sent legitimate DIO with rank: 654
+01:35.973	ID:25	Sent legitimate DIO with rank: 283
+01:36.008	ID:17	Hysteris failed, switching parent
+01:36.986	ID:29	Sent legitimate DIO with rank: 460
+01:37.143	ID:28	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=2760,code=0,temp=28,max=30
+01:37.167	ID:41	Sent legitimate DIO with rank: 636
+01:37.175	ID:10	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=2760,code=0,temp=28,max=30
+01:37.665	ID:22	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=30770,code=0,temp=27,max=28
+01:37.694	ID:7	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=30770,code=0,temp=27,max=28
+01:37.709	ID:19	Sent legitimate DIO with rank: 702
+01:37.985	ID:31	Sent legitimate DIO with rank: 668
+01:38.475	ID:16	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=31619,code=0,temp=30,max=30
+01:38.499	ID:21	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=31619,code=0,temp=30,max=30
+01:38.541	ID:9	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=31619,code=0,temp=30,max=30
+01:38.678	ID:16	Sent legitimate DIO with rank: 634
+01:38.716	ID:40	Sent legitimate DIO with rank: 673
+01:39.387	ID:27	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=32374,code=0,temp=27,max=28
+01:39.398	ID:9	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=32374,code=0,temp=27,max=28
+01:40.789	ID:38	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=65476,code=0,temp=23,max=27
+01:40.834	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=65476,code=0,temp=23,max=27
+01:40.886	ID:13	[SENSOR]:[SENSOR_PACKAGE_SENT]: packet_type=0,packet_id=24380,code=0,temp=14,max=18
+01:40.920	ID:10	[BASE]:[SENSOR_PACKAGE_FORWARDED]: packet_type=0,packet_id=24380,code=0,temp=14,max=18
+01:41.630	ID:17	Sent sinkhole DIO with rank: 128
+01:41.740	ID:25	Hysteris failed, switching parent
+01:41.740	ID:25	Hysteris failed, switching parent
+01:42.429	ID:6	Sent legitimate DIO with rank: 299

@@ -8,3 +8,5 @@ uint16_t reg_ids[MAX_NODES] = {0};
 uint32_t reg_keys[MAX_NODES] = {0};
 uint8_t reg_types[MAX_NODES] = {0};
 uint16_t reg_count = 0;
+bool attack_mode_updated = false;
+bool attack_modes[AttackModeAmount] = {0};

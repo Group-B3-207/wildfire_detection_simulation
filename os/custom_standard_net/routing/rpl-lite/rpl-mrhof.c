@@ -50,6 +50,7 @@
 #include "net/routing/rpl-lite/rpl.h"
 
 /* Log configuration */
+#include "helpers/logger.h"
 #include "sys/log.h"
 #define LOG_MODULE "RPL"
 #define LOG_LEVEL LOG_LEVEL_RPL
@@ -204,6 +205,13 @@ static rpl_nbr_t *best_parent(rpl_nbr_t *nbr1, rpl_nbr_t *nbr2) {
   }
   if (!nbr2_is_acceptable) {
     return nbr1_is_acceptable ? nbr1 : NULL;
+  }
+
+  if (nbr1 == curr_instance.dag.preferred_parent && !within_hysteresis(nbr2)) {
+    APP_LOG_DEBUG(log_parent_switch(node_type, nbr1, nbr2));
+  }
+  if (nbr2 == curr_instance.dag.preferred_parent && !within_hysteresis(nbr1)) {
+    APP_LOG_DEBUG(log_parent_switch(node_type, nbr2, nbr1));
   }
 
   /* Maintain stability of the preferred parent. Switch only if the gain

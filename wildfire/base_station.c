@@ -16,8 +16,6 @@
 
 PROCESS(wildfire_base_station, "Base station process");
 AUTOSTART_PROCESSES(&wildfire_base_station);
-bool attack_mode_updated = false;
-bool attack_modes[AttackModeAmount] = {0};
 static struct simple_udp_connection udp_conn;
 
 static uint16_t my_short_id = 0;
@@ -57,7 +55,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
     }
 
     if (attack_mode_updated) {
-      LOG_DEBUG(log_updated_modes(node_type, attack_modes))
+      APP_LOG_DEBUG(log_updated_modes(node_type, attack_modes))
       set_package_forwarding_callback(base_station_package_forward_callback);
       set_sinkhole(false);
       set_version_attack(false);
@@ -83,16 +81,16 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
           NETSTACK_ROUTING.get_root_ipaddr(&root_addr))) {
       if (joined_dag) {
         joined_dag = false;
-        LOG_INFO(log_left_dag(node_type))
+        APP_LOG_INFO(log_left_dag(node_type))
       }
       continue;
 
     } else if (!joined_dag) {
       joined_dag = true;
-      LOG_INFO(log_joined_dag(node_type))
+      APP_LOG_INFO(log_joined_dag(node_type))
     }
     if (callback_ctxt.data_ready) {
-      LOG_INFO(log_base_package_sent(node_type, &callback_ctxt.out_packet));
+      APP_LOG_INFO(log_base_package_sent(node_type, &callback_ctxt.out_packet));
       simple_udp_sendto(&udp_conn, &callback_ctxt.out_packet,
                         sizeof(callback_ctxt.out_packet), &root_addr);
       callback_ctxt.data_ready = false;

@@ -45,6 +45,7 @@
  */
 
 #include "lib/random.h"
+#include "logger.h"
 #include "net/ipv6/uip-icmp6.h"
 #include "net/packetbuf.h"
 #include "net/routing/rpl-lite/rpl.h"
@@ -214,7 +215,8 @@ static void dio_input(void) {
 
   dio.instance_id = buffer[i++];
   dio.version = buffer[i++];
-  dio.rank = get16(buffer, i);
+  uint16_t rank = get16(buffer, i);
+  dio.rank = rank;
   i += 2;
 
   dio.grounded = buffer[i] & RPL_DIO_GROUNDED;
@@ -363,6 +365,7 @@ static void dio_input(void) {
       goto discard;
     }
   }
+  APP_LOG_DEBUG(log_dio_received(node_type, rank, &from));
 
   LOG_INFO("received a %s-DIO from ", uip_is_addr_mcast(&UIP_IP_BUF->destipaddr)
                                           ? "multicast"
@@ -402,14 +405,14 @@ void rpl_icmp6_dio_output(uip_ipaddr_t *uc_addr) {
   buffer = UIP_ICMP_PAYLOAD;
   buffer[pos++] = curr_instance.instance_id;
   buffer[pos++] = curr_instance.dag.version;
+  uint16_t chosen_rank;
   if (sinkhole_active) {
-    set16(buffer, pos, node_rank);
-    printf("Sent sinkhole DIO with rank: %u\n", node_rank);
+    chosen_rank = node_rank;
   } else {
-    set16(buffer, pos,
-          rpl_get_leaf_only() ? RPL_INFINITE_RANK : curr_instance.dag.rank);
-    printf("Sent legitimate DIO with rank: %u\n", curr_instance.dag.rank);
+    chosen_rank =
+        rpl_get_leaf_only() ? RPL_INFINITE_RANK : curr_instance.dag.rank;
   }
+  set16(buffer, pos, chosen_rank);
 
   pos += 2;
 
@@ -496,6 +499,7 @@ void rpl_icmp6_dio_output(uip_ipaddr_t *uc_addr) {
            (unsigned)curr_instance.dag.rank);
   LOG_INFO_6ADDR(addr);
   LOG_INFO_("\n");
+  APP_LOG_DEBUG(log_dio_sent(node_type, chosen_rank, uc_addr));
 
   uip_icmp6_send(addr, ICMP6_RPL, RPL_CODE_DIO, pos);
 }
