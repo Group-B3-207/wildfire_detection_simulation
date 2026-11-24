@@ -30,6 +30,7 @@ function setField(obj, name, val) {
 var ContikiMoteType = Java.type("org.contikios.cooja.contikimote.ContikiMoteType");
 var MoteAttributes = Java.type("org.contikios.cooja.interfaces.MoteAttributes");
 var File = Java.type("java.io.File");
+var FileWriter = Java.type("java.io.FileWriter");
 var MessageContainer = Java.type("org.contikios.cooja.dialogs.MessageContainer");
 
 
