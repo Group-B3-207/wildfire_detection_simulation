@@ -40,7 +40,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
 
   switch (header.packet_type) {
   case PACKET_TYPE_SENSOR:
-    assert(false);
+    printf("central server should not received sensor directly\n");
     break;
   case PACKET_TYPE_PROCESSED:
     struct packet_processed_data packet;
@@ -59,13 +59,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     }
     memcpy(&rep, data, sizeof(rep));
     ids_store_update(&rep);
-    printf("IDS: node %u rank %u parent %u nbrs %u", rep.header.node_id,
-           rep.own_rank, rep.parent_id, rep.nbr_count);
-    uint8_t cnt = rep.nbr_count > IDS_MAX_NBRS ? IDS_MAX_NBRS : rep.nbr_count;
-    for (uint8_t i = 0; i < cnt; i++) {
-      printf(" [%u:%u]", rep.nbrs[i].id, rep.nbrs[i].rank);
-    }
-    printf("\n");
+    APP_LOG_INFO(log_ids_report(node_type, &rep));
     break;
   }
   default:

@@ -9,7 +9,7 @@
 #include <stdio.h>
 #define LOG_DEBUG_ENABLED 1
 
-#define MAX_LOG_SIZE 128
+#define MAX_LOG_SIZE 256
 
 extern char log_data[MAX_LOG_SIZE];
 
@@ -68,6 +68,8 @@ enum LOGType {
 #define LOG_MSG_PREFIX_DAO_RECEIVED "DAO_RECEIVED"
 #define LOG_MSG_PREFIX_DIS_RECEIVED "DIS_RECEIVED"
 
+#define LOG_MSG_PREFIX_IDS_REPORT "IDS_REPORT"
+
 enum LOGMsgType {
   LOG_MSG_TYPE_SENSOR_PACKAGE_SENT,
   LOG_MSG_TYPE_SENSOR_PACKAGE_RECEIVED,
@@ -96,6 +98,8 @@ enum LOGMsgType {
   LOG_MSG_TYPE_DIO_RECEIVED,
   LOG_MSG_TYPE_DAO_RECEIVED,
   LOG_MSG_TYPE_DIS_RECEIVED,
+
+  LOG_MSG_TYPE_IDS_REPORT,
 };
 enum LOGType infer_log_type(enum LOGMsgType msg_type);
 
@@ -160,6 +164,9 @@ const char *log_dio_received(enum MOTE_TYPE mote_type, uint16_t rank,
                              uip_ipaddr_t *from);
 const char *log_dao_received(enum MOTE_TYPE mote_type, uip_ipaddr_t *from);
 const char *log_dis_received(enum MOTE_TYPE mote_type, uip_ipaddr_t *from);
+
+const char *log_ids_report(enum MOTE_TYPE mote_type,
+                           struct packet_ids_report *report);
 
 #define APP_LOG_INFO(out)                                                      \
   do {                                                                         \

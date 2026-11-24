@@ -108,6 +108,9 @@ static const char *parse_log_msg_type(enum LOGMsgType msg_type) {
     return LOG_MSG_PREFIX_DAO_RECEIVED;
   case LOG_MSG_TYPE_DIS_RECEIVED:
     return LOG_MSG_PREFIX_DIS_RECEIVED;
+
+  case LOG_MSG_TYPE_IDS_REPORT:
+    return LOG_MSG_PREFIX_IDS_REPORT;
   default:
     return "UNKNOWN";
   }
@@ -136,8 +139,7 @@ static int write_sensor_package(enum MOTE_TYPE mote_type,
                                 const struct packet_sensor_data *sensor_data) {
   int a = write_pre(mote_type, msg_type);
   return snprintf(log_data + a, MAX_LOG_SIZE - a - 1,
-                  "packet_type=%u,packet_id=%u,code=%u,temp=%u,max=%u\n",
-                  sensor_data->header.packet_type,
+                  "packet_id=%u,code=%u,temp=%u,max=%u\n",
                   sensor_data->header.package_id, sensor_data->emergency_code,
                   sensor_data->temperature_value,
                   sensor_data->max_temperature_value);
@@ -148,13 +150,12 @@ write_procssed_package(enum MOTE_TYPE mote_type, enum LOGMsgType msg_type,
                        const struct packet_processed_data *procssed_data) {
 
   int a = write_pre(mote_type, msg_type);
-  return snprintf(
-      log_data + a, MAX_LOG_SIZE - a - 1,
-      "packet_type=%u,packet_id=%u,code=%u,amount=%lu,temp=%u,max=%u\n",
-      procssed_data->header.packet_type, procssed_data->header.package_id,
-      procssed_data->emergency_code, procssed_data->data_amount,
-      procssed_data->avg_temperature_value,
-      procssed_data->max_temperature_value);
+  return snprintf(log_data + a, MAX_LOG_SIZE - a - 1,
+                  "packet_id=%u,code=%u,amount=%lu,temp=%u,max=%u\n",
+                  procssed_data->header.package_id,
+                  procssed_data->emergency_code, procssed_data->data_amount,
+                  procssed_data->avg_temperature_value,
+                  procssed_data->max_temperature_value);
 }
 
 const char *
@@ -350,5 +351,22 @@ const char *log_dis_received(enum MOTE_TYPE mote_type, uip_ipaddr_t *from) {
   }
   int a = write_pre(mote_type, LOG_MSG_TYPE_DIS_RECEIVED);
   snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "to=%u\n", to_id);
+  return log_data;
+}
+
+const char *log_ids_report(enum MOTE_TYPE mote_type,
+                           struct packet_ids_report *report) {
+
+  int a = write_pre(mote_type, LOG_MSG_TYPE_IDS_REPORT);
+
+  a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1,
+                "id=%u,rank=%u,parent=%u,nbr_count=%u,nbrs=[",
+                report->header.node_id, report->own_rank, report->parent_id,
+                report->nbr_count);
+  for (uint8_t i = 0; i < report->nbr_count; i++) {
+    a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "%u,%u|",
+                  report->nbrs[i].id, report->nbrs[i].rank);
+  }
+  snprintf(log_data + a - 1, MAX_LOG_SIZE - a - 1 + 1, "]\n");
   return log_data;
 }

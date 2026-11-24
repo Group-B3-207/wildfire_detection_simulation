@@ -45,11 +45,9 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
 
   simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT, NULL);
 
-  printf("IDENTITY: node %u key %lu\n", my_short_id, (unsigned long)node_key);
-
   etimer_set(&timer, CLOCK_SECOND * 10);
   etimer_set(&callback_ctxt.timer, CLOCK_SECOND * TIMEOUT_BASE_STATION_SEND_S);
-  etimer_set(&ids_timer, CLOCK_SECOND * IDS_REPORT_INTERVAL_S); 
+  etimer_set(&ids_timer, CLOCK_SECOND * IDS_REPORT_INTERVAL_S);
 
   while (1) {
     PROCESS_WAIT_EVENT();
@@ -101,7 +99,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
 
     if (etimer_expired(&ids_timer)) {
       etimer_reset(&ids_timer);
-      ids_send_report(&udp_conn); // Send IDS rank nbr report to root 
+      ids_send_report(&udp_conn); // Send IDS rank nbr report to root
     }
   }
 
