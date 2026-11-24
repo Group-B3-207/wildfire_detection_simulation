@@ -19,6 +19,7 @@ enum MOTE_TYPE {
 enum PACKET_TYPE {
   PACKET_TYPE_SENSOR = 0,
   PACKET_TYPE_PROCESSED = 1,
+  PACKET_TYPE_IDS_REPORT = 2,
 };
 
 enum SENSOR_EMERGENCY_CODE {
@@ -45,6 +46,21 @@ struct packet_processed_data {
   uint64_t data_amount;
   uint8_t avg_temperature_value;
   uint8_t max_temperature_value;
+};
+
+#define IDS_MAX_NBRS 10
+
+struct ids_nbr {
+  uint16_t id;
+  uint16_t rank;
+};
+
+struct packet_ids_report {
+  struct packet_header header;
+  uint16_t own_rank;
+  uint16_t parent_id;
+  uint8_t nbr_count;
+  struct ids_nbr nbrs[IDS_MAX_NBRS];
 };
 
 #define MAX_NODES 64

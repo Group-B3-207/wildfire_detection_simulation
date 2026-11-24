@@ -175,7 +175,24 @@ rpl_neighbor_count(void)
   }
   return count;
 }
-/*---------------------------------------------------------------------------*/
+
+// Get the list of neighbors and their ranks
+int rpl_neighbor_snapshot(uint16_t *ids, uint16_t *ranks, int max) {
+  int n = 0;
+  for(rpl_nbr_t *nbr = nbr_table_head(rpl_neighbors);
+      nbr != NULL && n < max;
+      nbr = nbr_table_next(rpl_neighbors, nbr)) {
+    uip_ipaddr_t *ipaddr = rpl_neighbor_get_ipaddr(nbr);
+    if(ipaddr == NULL) {
+      continue;
+    }
+    ids[n] = ((uint16_t)ipaddr->u8[14] << 8) | ipaddr->u8[15];
+    ranks[n] = nbr->rank;
+    n++;
+  }
+  return n;
+}
+
 #if UIP_ND6_SEND_NS
 static uip_ds6_nbr_t *
 rpl_get_ds6_nbr(rpl_nbr_t *nbr)

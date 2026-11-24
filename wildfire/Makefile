@@ -10,6 +10,7 @@ PROJECTDIRS += os_wrappers/rpl_dag
 PROJECTDIRS += os_wrappers/registry
 PROJECTDIRS += os_wrappers/ids/common
 PROJECTDIRS += os_wrappers/ids/blackhole
+PROJECTDIRS += os_wrappers/ids
 PROJECTDIRS += helpers
 
 PROJECT_SOURCEFILES += package_forward_callbacks.c
@@ -23,6 +24,8 @@ PROJECT_SOURCEFILES += ids_consensus.c
 PROJECT_SOURCEFILES += blackhole_watchdog.c
 PROJECT_SOURCEFILES += logger.c 
 PROJECT_SOURCEFILES += common.c 
+PROJECT_SOURCEFILES += ids_report.c
+PROJECT_SOURCEFILES += ids_store.c
 
 CONTIKI = ../
 
