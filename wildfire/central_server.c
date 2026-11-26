@@ -49,24 +49,19 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     LOG_INFO(log_base_package_received(node_type, &packet));
 
     printf("3 received package source: %lu, data_amount: %lu, emergency_code: %lu, "
-            "avg_humidity: %lu, avg_temperature: %lu, min_humidity: %lu, max_temperature: %lu, "
-            "jump_counter: %lu\n",
+            "avg_temperature: %lu, max_temperature: %lu\n",
           (unsigned long)packet.header.node_id, (unsigned long)packet.data_amount, (unsigned long)packet.emergency_code,
-          (unsigned long)packet.avg_humidity_value, (unsigned long)packet.avg_temperature_value, (unsigned long)packet.min_humidity_value,
-          (unsigned long)packet.max_temperature_value, (unsigned long)packet.jump_counter);
+          (unsigned long)packet.avg_temperature_value,
+          (unsigned long)packet.max_temperature_value);
 
     //send acknowledgement of packet received
-    struct packet_ack ack
+    struct packet_acknowledgement ack;
     memset(&ack, 0, sizeof(ack));
-    ack.header.packet_type = PACKET_TYPE_ACK;
-    ack.acked_seq = packet.header.seq;
-    simple_udp_sendto(&udp_conn, &ack, strlen(ack), sender_addr);
+    ack.header.packet_type = PACKET_TYPE_ACKNOWLEDGEMENT;
+    ack.acked_seq = packet.header.package_id;
+    simple_udp_sendto(&udp_conn, &ack, sizeof(ack), sender_addr);
     break;
   }
-  case PACKET_TYPE_DATA_REQUEST:
-    printf("3 received data request\n");
-    // dont know what to do here, cemtral server even receives these?
-    break;
   default:
     printf("packet unkown\n");
   }

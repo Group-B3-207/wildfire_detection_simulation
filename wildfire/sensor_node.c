@@ -51,7 +51,7 @@ static bool waiting_for_ack = false;
 static bool ack_received = false;
 static uint8_t attempts = 0;
 static struct etimer ack_timer;
-static uint16_t next_seq = 0;
+//static uint16_t next_seq = 0;
 
 __attribute__((unused)) static uint32_t synced_time(void) {
   return (uint32_t)((int32_t)clock_seconds() + time_offset);
@@ -110,16 +110,19 @@ static void send_sensor_package(const uip_ipaddr_t *dest_ipaddr) {
   out_data.temperature_value = temperature;
   out_data.max_temperature_value = max_temperature;
 
-  LOG_INFO(log_sensor_package_sent(node_type, &out_data))
+  const bool needs_ack = (emergency_code != SENSOR_EMERGENCY_CODE_NONE);
 
+  LOG_INFO(log_sensor_package_sent(node_type, &out_data))
   simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
 
-  /* Start waiting for ACK; keep a copy for retransmission */
-  pending_packet = out_data;
-  attempts = 0;
-  waiting_for_ack = true;
-  ack_received = false;
-  etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
+  if(needs_ack){
+    /* Start waiting for ACK; keep a copy for retransmission */
+    pending_packet = out_data;
+    attempts = 0;
+    waiting_for_ack = true;
+    ack_received = false;
+    etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
+  }
 
   reset_cycle();
 }
@@ -129,8 +132,8 @@ static void udp_rx_callback(struct simple_udp_connection *c,
                             uint16_t sender_port,
                             const uip_ipaddr_t *receiver_addr,
                             uint16_t receiver_port, const uint8_t *data,
-                            uint16_t datalen) {}
-printf("Received packet, len:%u\n", datalen);
+                            uint16_t datalen) {
+  printf("Received packet, len:%u\n", datalen);
 
   if (datalen < sizeof(struct packet_header)) {
     printf("Invalid packet\n");
@@ -140,8 +143,8 @@ printf("Received packet, len:%u\n", datalen);
   const struct packet_header *hdr = (const struct packet_header *)data;
 
   /* ---- ACK ---- */
-  if (hdr->packet_type == PACKET_TYPE_ACK) {
-    struct packet_ack ack;
+  if (hdr->packet_type == PACKET_TYPE_ACKNOWLEDGEMENT) {
+    struct packet_acknowledgement ack;
 
     if (datalen != sizeof(ack)) {
       printf("Invalid ACK length: %u\n", datalen);
@@ -150,13 +153,15 @@ printf("Received packet, len:%u\n", datalen);
 
     memcpy(&ack, data, sizeof(ack));
 
-    if (waiting_for_ack && ack.acked_seq == pending_packet.header.seq) {
+    if (waiting_for_ack && ack.acked_seq == pending_packet.header.package_id) {
       printf("2 acknowledgement received\n");
       ack_received = true;
       process_poll(&wildfire_sensor_node);
     }
     return;
   }
+}
+
 static clock_time_t random_send_interval(void) {
   return CLOCK_SECOND * (1 + random_rand() % TIMEOUT_SENSOR_SEND_S);
 }
@@ -227,7 +232,7 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
       emergency = check_sensor();
 
       /* Don't overwrite a packet that is still waiting for its ACK */
-      if (emergency && joined_dag && !waiting_for_ack) {y
+      if (emergency && joined_dag && !waiting_for_ack) {
 
         send_sensor_package(&dest_ipaddr);
 

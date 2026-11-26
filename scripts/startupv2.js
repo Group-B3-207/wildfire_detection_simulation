@@ -1,7 +1,8 @@
-load("scripts/utility/modify_mote.js");
-load("scripts/utility/add_mote.js");
-load("scripts/utility/globals.js");
-load("scripts/utility/random.js");
+var PROJECT_DIR = "/home/susu/wildfire_detection_simulation/";
+
+load(PROJECT_DIR + "scripts/utility/add_mote.js");
+load(PROJECT_DIR + "scripts/utility/globals.js");
+load(PROJECT_DIR + "scripts/utility/random.js");
 var BASE_STATION_AMOUNT = 2;
 var SENSOR_AMOUNT = 1;
 

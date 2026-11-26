@@ -1,5 +1,6 @@
 #ifndef PACKAGE_FORWARD_CALLBACKS_H
 #define PACKAGE_FORWARD_CALLBACKS_H
+#define ACK_QUEUE_LEN 4
 
 #include "../../helpers/common.h"
 #include "contiki.h"
@@ -50,6 +51,17 @@ struct base_station_callback_ctxt_t {
   float *y_cordinates;
   uint16_t *mote_id;
   struct process *name;
+
+  // acknowledgement
+  struct pending_ack ack_queue[ACK_QUEUE_LEN];
+  uint8_t ack_head;
+  uint8_t ack_count;
+};
+
+struct pending_ack {
+  uip_ipaddr_t addr;
+  uint16_t port;
+  uint16_t package_id;
 };
 
 #endif
