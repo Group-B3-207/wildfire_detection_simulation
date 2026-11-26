@@ -4,6 +4,7 @@
 #include "net/ipv6/simple-udp.h"
 #include "net/netstack.h"
 #include "net/routing/routing.h"
+#include "os_wrappers/ids/sinkhole_detect.h"
 #include "os_wrappers/ids/ids_store.h"
 #include "os_wrappers/registry/node_registry.h"
 #include "uip.h"
@@ -80,9 +81,10 @@ PROCESS_THREAD(wildfire_central_server, ev, data) {
   simple_udp_register(&udp_conn, UDP_SERVER_PORT, NULL, UDP_CLIENT_PORT,
                       udp_rx_callback);
 
-  etimer_set(&check_timer, CLOCK_SECOND * 10);
+  etimer_set(&check_timer, CLOCK_SECOND * 60);
   while (1) {
     PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&check_timer));
+    sinkhole_detect_run();
     etimer_reset(&check_timer);
   }
 

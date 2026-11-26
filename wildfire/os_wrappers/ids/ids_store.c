@@ -63,3 +63,10 @@ int ids_store_count(void) {
   }
   return count;
 }
+
+const struct svelte_record *ids_store_at(int index) {
+  if (index < 0 || index >= IDS_STORE_MAX) {
+    return NULL;
+  }
+  return &records[index];
+}

@@ -24,4 +24,6 @@ const struct svelte_record *ids_store_get(uint16_t node_id);
 
 int ids_store_count(void);
 
+const struct svelte_record *ids_store_at(int index);
+
 #endif /* IDS_STORE_H */
