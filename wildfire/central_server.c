@@ -23,6 +23,8 @@ AUTOSTART_PROCESSES(&wildfire_central_server);
 
 static struct simple_udp_connection udp_conn;
 
+static uint16_t node_id = 0;
+
 static void udp_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *sender_addr,
                             uint16_t sender_port,
@@ -69,6 +71,8 @@ static void udp_rx_callback(struct simple_udp_connection *c,
 
 PROCESS_THREAD(wildfire_central_server, ev, data) {
 
+  node_id = (linkaddr_node_addr.u8[LINKADDR_SIZE - 2] << 8) |
+            linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
   node_type = MOTE_TYPE_CENTRAL_SERVER;
   static struct etimer check_timer;
   PROCESS_BEGIN();

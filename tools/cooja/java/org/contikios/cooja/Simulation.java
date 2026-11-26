@@ -535,7 +535,6 @@ public final class Simulation {
                 var countSym = mem.getSymbolMap().get("reg_count");
 
                 // if all the symbols exist, write the data to memory
-                //
                 if (idSym != null && keySym != null && typeSym != null && countSym != null) {
 
                     ByteBuffer idBuf = ByteBuffer.allocate(n * 2).order(ByteOrder.LITTLE_ENDIAN);

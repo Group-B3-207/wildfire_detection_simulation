@@ -1,7 +1,6 @@
 #include "contiki.h"
 #include "dev/serial-line.h"
 #include "etimer.h"
-#include "helpers/common.h"
 #include "helpers/logger.h"
 #include "helpers/serial_parser.h"
 #include "net/routing/routing.h"
@@ -19,10 +18,10 @@ PROCESS(wildfire_base_station, "Base station process");
 AUTOSTART_PROCESSES(&wildfire_base_station);
 static struct simple_udp_connection udp_conn;
 
-static uint16_t my_short_id = 0;
 extern void (*forward_callback)(const struct packet_sensor_data *payload,
                                 uint16_t len);
 static uip_ipaddr_t root_addr;
+static uint16_t node_id = 0;
 
 static struct base_station_callback_ctxt_t callback_ctxt;
 
@@ -33,15 +32,15 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
   static struct etimer ids_timer;
   static bool joined_dag = false;
 
-  my_short_id = (linkaddr_node_addr.u8[LINKADDR_SIZE - 2] << 8) |
-                linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
+  node_id = (linkaddr_node_addr.u8[LINKADDR_SIZE - 2] << 8) |
+            linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
 
   PROCESS_BEGIN();
   set_package_forwarding_ctxt(&callback_ctxt);
   set_package_forwarding_callback(base_station_package_forward_callback);
 
   callback_ctxt.name = &wildfire_base_station;
-  callback_ctxt.mote_id = &my_short_id;
+  callback_ctxt.mote_id = &node_id;
 
   simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT, NULL);
 

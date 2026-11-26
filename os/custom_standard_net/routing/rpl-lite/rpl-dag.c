@@ -42,6 +42,7 @@
  * Contributors: George Oikonomou <oikonomou@users.sourceforge.net> (multicast)
  */
 
+#include "common.h"
 #include "helpers/logger.h"
 #include "net/ipv6/uip-sr.h"
 #include "net/link-stats.h"
@@ -314,6 +315,7 @@ void rpl_dag_update_state(void) {
       if (curr_instance.dag.preferred_parent != NULL) {
         /* We just got a parent (was NULL), reset trickle timer to advertise
          * this */
+        current_parent = get_neighbor_id(curr_instance.dag.preferred_parent);
         if (old_parent == NULL) {
           curr_instance.dag.state = DAG_JOINED;
           rpl_timers_dio_reset("Got parent");
@@ -324,6 +326,9 @@ void rpl_dag_update_state(void) {
           rpl_timers_unschedule_leaving();
           APP_LOG_DEBUG(log_parent_aquired(node_type,
                                            curr_instance.dag.preferred_parent));
+        } else {
+          APP_LOG_DEBUG(log_parent_switch(node_type, old_parent,
+                                          curr_instance.dag.preferred_parent));
         }
         /* Schedule a DAO */
         rpl_timers_schedule_dao();

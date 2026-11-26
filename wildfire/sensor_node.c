@@ -35,11 +35,10 @@ AUTOSTART_PROCESSES(&wildfire_sensor_node);
 
 static struct simple_udp_connection udp_conn;
 static struct simple_udp_connection ids_conn;
-
+static uint16_t node_id = 0;
 static uint8_t temperature = TEMPERATURE_INITIAL;
 static uint8_t max_temperature = TEMPERATURE_INITIAL;
 static enum SENSOR_EMERGENCY_CODE emergency_code = SENSOR_EMERGENCY_CODE_NONE;
-static uint16_t node_id;
 
 static int32_t time_offset = 0;
 

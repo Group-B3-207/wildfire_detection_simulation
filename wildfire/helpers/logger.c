@@ -116,7 +116,7 @@ static const char *parse_log_msg_type(enum LOGMsgType msg_type) {
   }
 }
 
-static int get_neighbor_id(rpl_nbr_t *parent) {
+int get_neighbor_id(rpl_nbr_t *parent) {
   int parent_id = 0;
   if (curr_instance.dag.preferred_parent) {
     const linkaddr_t *linkr = rpl_neighbor_get_lladdr(parent);

@@ -7,8 +7,8 @@
 
 extern bool attack_mode_updated;
 extern bool attack_modes[AttackModeAmount];
-
 extern enum MOTE_TYPE node_type;
+extern int current_parent;
 
 enum MOTE_TYPE {
   MOTE_TYPE_CENTRAL_SERVER = 0,
