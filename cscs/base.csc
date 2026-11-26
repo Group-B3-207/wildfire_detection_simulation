@@ -98,8 +98,8 @@ load("scripts/utility/random.js");
 //Timeout in simulation milliseconds, breaks if not constant number, so no * +, or variable
 TIMEOUT(3600000);
 var TIMEOUT_MS = 3600000;
-var BASE_STATION_AMOUNT = 9;
-var SENSOR_AMOUNT = 40;
+var BASE_STATION_AMOUNT = 4;
+var SENSOR_AMOUNT = 20;
 
 var DISTANCE_BETWEEN_BASE = TX_DISTANCE - 5
 var MIN_DISTANCE = 10;
