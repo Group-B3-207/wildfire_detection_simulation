@@ -5,6 +5,27 @@
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
+#include "net/ipv6/uip.h"
+
+#ifndef UIP_IP_BUF
+#define UIP_IP_BUF  ((struct uip_ip_hdr *)&uip_buf[UIP_LLH_LEN])
+#endif
+#ifndef UIP_UDP_BUF
+#define UIP_UDP_BUF ((struct uip_udp_hdr *)&uip_buf[UIP_LLIPH_LEN])
+#endif
+
+static void queue_ack(struct base_station_callback_ctxt_t *bs_ctxt,
+                      const struct packet_sensor_data *p) {
+  if (bs_ctxt->ack_count >= ACK_QUEUE_LEN) {
+    return;
+  }
+  struct pending_ack *a =
+      &bs_ctxt->ack_queue[(bs_ctxt->ack_head + bs_ctxt->ack_count) % ACK_QUEUE_LEN];
+  uip_ipaddr_copy(&a->addr, &UIP_IP_BUF->srcipaddr);
+  a->port = uip_ntohs(UIP_UDP_BUF->srcport);
+  a->package_id = p->header.package_id;
+  bs_ctxt->ack_count++;
+}
 
 static void reset_ctxt(struct base_station_callback_ctxt_t *bs_ctxt) {
   bs_ctxt->total_temperature_value = 0;
@@ -73,6 +94,12 @@ base_station_package_forward_callback(const struct packet_sensor_data *payload,
   struct base_station_callback_ctxt_t *bs_ctxt =
       (struct base_station_callback_ctxt_t *)ctxt;
   LOG_INFO(log_sensor_package_forwarded(node_type, payload))
+
+  //start ack queue if emergencu
+  if (payload->emergency_code != SENSOR_EMERGENCY_CODE_NONE) {
+    queue_ack(bs_ctxt, payload);
+    process_poll(bs_ctxt->name);
+  }
 
   extract_tempature_values(bs_ctxt, payload);
   bs_ctxt->stored_data_amount += 1;

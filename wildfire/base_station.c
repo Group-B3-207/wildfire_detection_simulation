@@ -132,6 +132,22 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
       attack_mode_updated = false;
     }
 
+    while (callback_ctxt.ack_count > 0) {
+      struct pending_ack *a = &callback_ctxt.ack_queue[callback_ctxt.ack_head];
+      struct packet_acknowledgement ack;
+
+      memset(&ack, 0, sizeof(ack));
+      ack.header.packet_type = PACKET_TYPE_ACKNOWLEDGEMENT;
+      ack.header.node_id = my_short_id;
+      ack.acked_seq = a->package_id;
+
+      printf("2 sent acknowledge\n");
+      simple_udp_sendto_port(&udp_conn, &ack, sizeof(ack), &a->addr, a->port);
+
+      callback_ctxt.ack_head = (callback_ctxt.ack_head + 1) % ACK_QUEUE_LEN;
+      callback_ctxt.ack_count--;
+    }
+
     if (!(NETSTACK_ROUTING.node_is_reachable() &&
           NETSTACK_ROUTING.get_root_ipaddr(&root_addr))) {
       if (joined_dag) {
