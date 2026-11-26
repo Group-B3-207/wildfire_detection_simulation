@@ -11,6 +11,8 @@ central_server_received = 0
 
 blackhole_dropped = 0
 
+selective_id_list = []
+
 sinkhole_id_list = []
 sinkhole_affected_nodes = {}
 
@@ -59,6 +61,8 @@ with open(base / "../logs/test.txt") as f:
                 if process == '[UPDATED_MODES]':
                     if data.find("sinkhole=1") > -1:
                         sinkhole_id_list.append(node_id.split(':')[1])
+                    if data.find("selective=1") > -1:
+                        selective_id_list.append(node_id.split(':')[1])
         if message.split(':')[0] == '[CENTRAL]':
                 node, process, data = message.split(':')
                 if process == '[BASE_PACKAGE_RECEIVED]':
@@ -86,6 +90,7 @@ for x in packet_timeline:
 print(' ')
 print(f"packages sent: {base_package_sent + sensor_node_sent}, packages forwarded: {base_package_forwarded + sensor_package_forwarded}, central server received: {central_server_received}, blackhole dropped: {blackhole_dropped}")
 print(f"sinkholes: {sinkhole_id_list}")
+print(f"selective forwarding nodes: {selective_id_list}")
 print(f"nodes affected by sinkhole, either indirectly or directly: {sinkhole_affected_nodes}")
 
 
