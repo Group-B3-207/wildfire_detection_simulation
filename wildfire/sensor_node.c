@@ -181,8 +181,7 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
   PROCESS_BEGIN();
 
-  simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT,
-                      udp_rx_callback);
+  simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, 0, udp_rx_callback);
 
   etimer_set(&sensor_timer, CLOCK_SECOND * SENSOR_CHECK_INTERVAL_S);
 

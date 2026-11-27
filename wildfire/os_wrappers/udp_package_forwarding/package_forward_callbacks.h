@@ -5,6 +5,8 @@
 #include "../../helpers/common.h"
 #include "contiki.h"
 #include <stdint.h>
+#include "contiki.h"
+#include "net/ipv6/uip.h"
 #define DROP_PACKET 1
 
 typedef uint8_t drop_packet_t;
@@ -36,6 +38,12 @@ drop_packet_t selective_forwarding_package_forward_callback_base(
 drop_packet_t black_hole_package_forward_callback(
     const struct packet_sensor_data *packet_data, uint16_t len, void *ctxt);
 
+struct pending_ack {
+    uip_ipaddr_t addr;
+    uint16_t port;
+    uint16_t package_id;
+};
+
 struct base_station_callback_ctxt_t {
   // Specific for callback
   struct packet_processed_data packet_copy;
@@ -56,12 +64,6 @@ struct base_station_callback_ctxt_t {
   struct pending_ack ack_queue[ACK_QUEUE_LEN];
   uint8_t ack_head;
   uint8_t ack_count;
-};
-
-struct pending_ack {
-  uip_ipaddr_t addr;
-  uint16_t port;
-  uint16_t package_id;
 };
 
 #endif

@@ -4,6 +4,7 @@
 #include "net/ipv6/simple-udp.h"
 #include "net/netstack.h"
 #include "net/routing/routing.h"
+#include "net/ipv6/uip.h"
 #include "uip.h"
 #include <assert.h>
 #include <stdint.h>
