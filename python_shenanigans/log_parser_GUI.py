@@ -1,11 +1,16 @@
 from pathlib import Path
 import tkinter as tk
+from tkinter import *
  
-root=tk.Tk()
+root=Tk()
 
 # setting the windows size
-root.geometry("1200x600")
+root.geometry("1000x600")
 
+leftframe = Frame(root)
+leftframe.pack(side=LEFT)
+rightframe = Frame(root)
+rightframe.pack(side=RIGHT)
 packet_input_var=tk.StringVar()
 
 
@@ -76,7 +81,7 @@ def Run():
 
             if message.split(':')[2].find("packet_id="+selected_packet+",") > -1:
                 packet_timeline.append(line)
-                
+            
 
             node_id_number = node_id.split(':')[1]
 
@@ -87,33 +92,34 @@ def Run():
                     except ValueError: sinkhole_affected_nodes[x].append(node_id_number)
             
             #idk how it works anymore it just does
+    
     temp = 0
     for x in packet_timeline:
-        print_label = tk.Label(root, text=x, font=('calibre',10,'bold'), wraplength=800)
-        print_label.grid(row=temp,column=3)
+        print_label = tk.Label(rightframe, text=x, font=('calibre',10), wraplength=800)
+        print_label.grid(row=temp,column=3, pady=2)
         temp+=1
 
 
-    sinkholes_label = tk.Label(root, text = f"nodes affected by sinkhole, either indirectly or directly: {sinkhole_affected_nodes}", font=('calibre',10, 'bold'), wraplength=300, justify='left')
-    selective_fw_label = tk.Label(root, text = f"selective forwarding nodes: {selective_id_list}", font=('calibre',10, 'bold'))
-    packages_label = tk.Label(root, text = f"packages sent: {base_package_sent + sensor_node_sent}, packages forwarded: {base_package_forwarded + sensor_package_forwarded}, central server received: {central_server_received}, blackhole dropped: {blackhole_dropped}", font=('calibre',10, 'bold'), wraplength=300, justify='left')
-    sinkholes_label.grid(row=5,column=1)
-    selective_fw_label.grid(row=6,column=1)
-    packages_label.grid(row=7,column=1)
+    sinkholes_label = tk.Label(leftframe, text = f"nodes affected by sinkhole, either indirectly or directly: {sinkhole_affected_nodes}", font=('calibre',10), wraplength=300, justify='left')
+    selective_fw_label = tk.Label(leftframe, text = f"selective forwarding nodes: {selective_id_list}", font=('calibre',10))
+    packages_label = tk.Label(leftframe, text = f"packages sent: {base_package_sent + sensor_node_sent}, packages forwarded: {base_package_forwarded + sensor_package_forwarded}, central server received: {central_server_received}, blackhole dropped: {blackhole_dropped}", font=('calibre',10), wraplength=300, justify='left')
+    sinkholes_label.grid(row=5,column=1,pady=2)
+    selective_fw_label.grid(row=6,column=1,pady=2)
+    packages_label.grid(row=7,column=1,pady=2)
 
 
-label_name = tk.Label(root, text = 'Find packets with ID:', font=('calibre',10, 'bold'))
-packet_id_entry = tk.Entry(root,textvariable = packet_input_var, font=('calibre',10,'normal'))
+packet_label = tk.Label(leftframe, text = 'Find packets with ID:', font=('calibre',10, 'bold'))
+packet_id_entry = tk.Entry(leftframe,textvariable = packet_input_var, font=('calibre',10,'normal'))
 
 
-run_btn=tk.Button(root,text = 'Find all packets with ID', command = Run)
+run_btn=tk.Button(leftframe,text = 'Run', command = Run)
 
-label_name.grid(row=0,column=0)
-packet_id_entry.grid(row=0,column=1)
-run_btn.grid(row=1,column=1)
+packet_label.grid(row=0,column=1)
+packet_id_entry.grid(row=1,column=1)
+run_btn.grid(row=2,column=1,pady=5)
 
 
-Run()
+#Run()
 
 root.mainloop()
 
