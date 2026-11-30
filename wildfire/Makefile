@@ -26,6 +26,7 @@ PROJECT_SOURCEFILES += logger.c
 PROJECT_SOURCEFILES += common.c 
 PROJECT_SOURCEFILES += ids_report.c
 PROJECT_SOURCEFILES += ids_store.c
+PROJECT_SOURCEFILES += sinkhole_detect.c
 
 CONTIKI = ../
 
