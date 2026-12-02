@@ -193,7 +193,6 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
         LOG_INFO(log_base_package_sent(node_type, &callback_ctxt.out_packet));
         simple_udp_sendto(&udp_conn, &callback_ctxt.out_packet,
                           sizeof(callback_ctxt.out_packet), &root_addr);
-        callback_ctxt.data_ready = false;
         etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
         waiting_for_ack = true;
       }
