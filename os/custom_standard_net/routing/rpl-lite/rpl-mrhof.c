@@ -50,6 +50,7 @@
 #include "net/routing/rpl-lite/rpl.h"
 
 /* Log configuration */
+#include "helpers/logger.h"
 #include "sys/log.h"
 #define LOG_MODULE "RPL"
 #define LOG_LEVEL LOG_LEVEL_RPL

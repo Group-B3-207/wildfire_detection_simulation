@@ -112,6 +112,7 @@ import org.contikios.cooja.plugins.skins.PositionVisualizerSkin;
 import org.contikios.cooja.plugins.skins.TrafficVisualizerSkin;
 import org.contikios.cooja.plugins.skins.UDGMVisualizerSkin;
 import org.contikios.cooja.plugins.skins.MaliciousVisualizerSkin;
+import org.contikios.cooja.plugins.skins.SinkholeVisualizerSkin;
 import org.contikios.cooja.util.Annotations;
 import org.contikios.cooja.util.EventTriggers;
 import org.contikios.cooja.MoteType;
@@ -313,6 +314,7 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
         registerVisualizerSkin(MoteTypeVisualizerSkin.class);
         registerVisualizerSkin(AttributeVisualizerSkin.class);
         registerVisualizerSkin(MaliciousVisualizerSkin.class);
+        registerVisualizerSkin(SinkholeVisualizerSkin.class);
     }
     private final ArrayList<VisualizerSkin> currentSkins = new ArrayList<>();
 
@@ -1209,7 +1211,8 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
             }
         }
 
-        for (Mote mote : allMotes) {
+        for (int u = 0; u < allMotes.length; u++) {
+            Mote mote = allMotes[u];
 
             /* Use the first skin's non-null mote colors */
             Color[] moteColors = null;
@@ -1232,6 +1235,7 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
             MoteType type = mote.getType();
             String mote_description = type.getDescription().strip();
             MoteTypeEnum type_enum;
+
             if (mote_description.equals("root")) {
                 type_enum = MoteTypeEnum.ROOT;
             } else if (mote_description.equals("base")) {
@@ -1242,9 +1246,49 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
                 type_enum = MoteTypeEnum.UNKNOWN;
             }
             getCustomMoteColor(type_enum, moteColors);
-
             if (isCustomMoteMalicious(mote)) {
                 moteColors[0] = new Color(255, 125, 125);
+            }
+
+            var attribute_interface = mote.getInterfaces().getInterfaceOfType(MoteAttributes.class);
+            Boolean sinkhole_active = Boolean.parseBoolean(attribute_interface.getAttribute("sinkhole"));
+            var child_id = u + 1;
+            var mem = mote.getMemory();
+            var curr_parent_sym = mem.getSymbolMap().get("current_parent");
+            var bytes = mem.getMemorySegment(curr_parent_sym.addr, curr_parent_sym.size);
+            var curr_parent = 0;
+            for (var i = bytes.length - 1; i >= 0; i--) {
+                curr_parent = curr_parent * 256 + (bytes[i] & 0xFF);
+            }
+            var l = 0;
+            Set<Integer> visited = new HashSet<>();
+            while (!sinkhole_active) {
+                if (l > allMotes.length) {
+                    break;
+                }
+                l += 1;
+                if (curr_parent == 0) {
+                    break;
+                }
+
+                Mote parent_mote = allMotes[curr_parent - 1];
+                if (selectedMotes.contains(parent_mote)) {
+                    moteColors[0] = new Color(90, 90, 90);
+                    break;
+                }
+                var parent_mem = parent_mote.getMemory();
+                var parent_parent_sym = parent_mem.getSymbolMap().get("current_parent");
+                var parent_bytes = parent_mem.getMemorySegment(parent_parent_sym.addr, parent_parent_sym.size);
+                var parent_parent = 0;
+                for (var i = parent_bytes.length - 1; i >= 0; i--) {
+                    parent_parent = parent_parent * 256 + (parent_bytes[i] & 0xFF);
+                }
+                if (visited.contains(parent_parent)) {
+                    break;
+                }
+                child_id = curr_parent;
+                visited.add(child_id);
+                curr_parent = parent_parent;
             }
 
             int[] x_points = new int[3];
@@ -1277,10 +1321,12 @@ public class Visualizer extends VisPlugin implements HasQuickHelp {
                  * If mote is selected, highlight with red circle
                  * and semitransparent gray overlay
                  */
+
                 Color selection_color = new Color(51, 102, 255);
                 drawMoteFill(type_enum, g, new Box2D(x, y, MOTE_RADIUS, MOTE_RADIUS), Color.WHITE);
                 drawMoteOutline(type_enum, g, new Box2D(x, y, MOTE_RADIUS, MOTE_RADIUS),
                         selection_color);
+
             } else {
                 drawMoteOutline(type_enum, g, new Box2D(x, y, MOTE_RADIUS, MOTE_RADIUS), Color.BLACK);
 

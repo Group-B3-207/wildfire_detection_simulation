@@ -3,6 +3,17 @@ var CENTRAL_TYPE = "central";
 var BASE_TYPE = "base";
 var SENSOR_TYPE = "sensor";
 var total_motes = 0;
+
+var registry_entries = [];
+var registry_central_mote = null;
+var registry_key_rng = null;
+
+function registry_next_key() {
+    if (registry_key_rng == null) {
+        registry_key_rng = construct_rng(RANDOM_SEED + 1);
+    }
+    return Math.floor(gen_range(registry_key_rng, 1, 2147483647)); //random 32bit int rounded
+}
 function setField(obj, name, val) {
     var c = obj.getClass();
     while (c != null) {
@@ -19,16 +30,19 @@ function setField(obj, name, val) {
 var ContikiMoteType = Java.type("org.contikios.cooja.contikimote.ContikiMoteType");
 var MoteAttributes = Java.type("org.contikios.cooja.interfaces.MoteAttributes");
 var File = Java.type("java.io.File");
+var FileWriter = Java.type("java.io.FileWriter");
 var MessageContainer = Java.type("org.contikios.cooja.dialogs.MessageContainer");
 
-var PROJECT_DIR = "/home/susu/wildfire_detection_simulation/wildfire/";
 /**
  * Base name is base name of file without .c, desc is the name the mote gets in cooja. Right now root, base and sensor are the only valid
 *@param {{base_name:string,desc:string}} source
 *@return {ContikiMoteType}
 */
 function add_mote_type(source) {
-    var src = new File(PROJECT_DIR + source.base_name + ".c");
+    /*
+    var src = new File("/home/susu/wildfire_detection_simulation/wildfire/" + source.base_name + ".c");
+    */
+    var src = new File("wildfire/" + source.base_name + ".c");
 
     var type = new ContikiMoteType(gui);
 
@@ -119,8 +133,55 @@ function add_mote_simulation(mote_type, cord, malicious_active = {}) {
     }
     writeBoolArray(mote, "attack_modes", attack_modes);
     writeBoolArray(mote, "attack_mode_updated", [true]);
+
+    // Set the mote id and key and add it to the registry
+    var node_id = total_motes + 1;
+    var key = registry_next_key();
+    attribute_interface.setAttributes("node_key=" + key);
+    writeUint32(mote, "node_key", key);
+
+    // determine the type of mote and add it to the registry
+    var desc = mote_type.getDescription();
+    var type_num = desc === "base" ? 1 : (desc === "sensor" ? 2 : 0);
+
+    registry_entries.push({ id: node_id, key: key, type: type_num });
+    if (type_num === 0) {
+        registry_central_mote = mote;
+    }
+
     total_motes += 1;
     sim.addMote(mote);
     return cord;
+}
+
+
+// Builds the central's identity table from every mote (id, key, type)
+//Must run AFTER all motes are placed ( central is added first).
+
+function finalize_registry() {
+    if (registry_central_mote == null) {
+        log.log("finalize_registry: no central mote\n");
+        return;
+    }
+
+    // Build the identity table
+    var ids = [], keys = [], types = [];
+    for (var i = 0; i < registry_entries.length; i++) {
+        ids.push(registry_entries[i].id);
+        keys.push(registry_entries[i].key);
+        types.push(registry_entries[i].type);
+    }
+
+    // Write the identity table to the central mote
+    var attrs = registry_central_mote.getInterfaces().getInterfaceOfType(MoteAttributes.class);
+    attrs.setAttributes("reg_ids=" + ids.join("/"));
+    attrs.setAttributes("reg_keys=" + keys.join("/"));
+    attrs.setAttributes("reg_types=" + types.join("/"));
+    attrs.setAttributes("reg_count=" + ids.length);
+
+    writeUint16Array(registry_central_mote, "reg_ids", ids);
+    writeUint32Array(registry_central_mote, "reg_keys", keys);
+    writeUint8Array(registry_central_mote, "reg_types", types);
+    writeUint16(registry_central_mote, "reg_count", ids.length);
 }
 

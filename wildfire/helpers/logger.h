@@ -2,11 +2,14 @@
 #define LOGGER_H
 
 #include "common.h"
+#include "custom_standard_net/routing/rpl-lite/rpl.h"
+//
+#include "custom_standard_net/routing/rpl-lite/rpl-types.h"
 #include <stdint.h>
 #include <stdio.h>
 #define LOG_DEBUG_ENABLED 1
 
-#define MAX_LOG_SIZE 128
+#define MAX_LOG_SIZE 256
 
 extern char log_data[MAX_LOG_SIZE];
 
@@ -35,6 +38,8 @@ enum LOGType {
   LOG_TYPE_WARNING,
 };
 
+int get_neighbor_id(rpl_nbr_t *parent);
+
 #define LOG_MSG_PREFIX_SENSOR_PACKAGE_SENT "SENSOR_PACKAGE_SENT"
 #define LOG_MSG_PREFIX_SENSOR_PACKAGE_RECEIVED "SENSOR_PACKAGE_RECEIVED"
 #define LOG_MSG_PREFIX_SENSOR_PACKAGE_FORWARDED "SENSOR_PACKAGE_FORWARDED"
@@ -54,6 +59,19 @@ enum LOGType {
 #define LOG_MSG_PREFIX_UPDATED_MODES "UPDATED_MODES"
 #define LOG_MSG_PREFIX_SENSOR_THRESHOLD "SENSOR_THRESHOLD"
 
+#define LOG_MSG_PREFIX_PARENT_SWAPPED "PARENT_SWITCHED"
+#define LOG_MSG_PREFIX_PARENT_AQUIRED "PARENT_AQUIRED"
+
+#define LOG_MSG_PREFIX_DIO_SENT "DIO_SENT"
+#define LOG_MSG_PREFIX_DAO_SENT "DAO_SENT"
+#define LOG_MSG_PREFIX_DIS_SENT "DIS_SENT"
+
+#define LOG_MSG_PREFIX_DIO_RECEIVED "DIO_RECEIVED"
+#define LOG_MSG_PREFIX_DAO_RECEIVED "DAO_RECEIVED"
+#define LOG_MSG_PREFIX_DIS_RECEIVED "DIS_RECEIVED"
+
+#define LOG_MSG_PREFIX_IDS_REPORT "IDS_REPORT"
+
 enum LOGMsgType {
   LOG_MSG_TYPE_SENSOR_PACKAGE_SENT,
   LOG_MSG_TYPE_SENSOR_PACKAGE_RECEIVED,
@@ -71,6 +89,19 @@ enum LOGMsgType {
   LOG_MSG_TYPE_LEFT_DAG,
   LOG_MSG_TYPE_UPDATED_MODES,
   LOG_MSG_TYPE_SENSOR_THRESHOLD,
+
+  LOG_MSG_TYPE_PARENT_SWAPPED,
+  LOG_MSG_TYPE_PARENT_AQUIRED,
+
+  LOG_MSG_TYPE_DIO_SENT,
+  LOG_MSG_TYPE_DAO_SENT,
+  LOG_MSG_TYPE_DIS_SENT,
+
+  LOG_MSG_TYPE_DIO_RECEIVED,
+  LOG_MSG_TYPE_DAO_RECEIVED,
+  LOG_MSG_TYPE_DIS_RECEIVED,
+
+  LOG_MSG_TYPE_IDS_REPORT,
 };
 enum LOGType infer_log_type(enum LOGMsgType msg_type);
 
@@ -122,26 +153,43 @@ const char *log_updated_modes(enum MOTE_TYPE mote_type, bool attack_modes[]);
 const char *log_sensor_threshold(enum MOTE_TYPE mote_type,
                                  uint8_t recorded_temp);
 
-#define LOG_INFO(out)                                                          \
+const char *log_parent_switch(enum MOTE_TYPE mote_type, rpl_nbr_t *old,
+                              rpl_nbr_t *new);
+const char *log_parent_aquired(enum MOTE_TYPE mote_type, rpl_nbr_t *parent);
+
+const char *log_dio_sent(enum MOTE_TYPE mote_type, uint16_t rank,
+                         uip_ipaddr_t *to);
+const char *log_dao_sent(enum MOTE_TYPE mote_type, uip_ipaddr_t *to);
+const char *log_dis_sent(enum MOTE_TYPE mote_type, uip_ipaddr_t *to);
+
+const char *log_dio_received(enum MOTE_TYPE mote_type, uint16_t rank,
+                             uip_ipaddr_t *from);
+const char *log_dao_received(enum MOTE_TYPE mote_type, uip_ipaddr_t *from);
+const char *log_dis_received(enum MOTE_TYPE mote_type, uip_ipaddr_t *from);
+
+const char *log_ids_report(enum MOTE_TYPE mote_type,
+                           struct packet_ids_report *report);
+
+#define APP_LOG_INFO(out)                                                      \
   do {                                                                         \
     memset(log_data, 0, MAX_LOG_SIZE);                                         \
     printf("%s", out);                                                         \
   } while (0);
 
-#define LOG_DEBUG(out)                                                         \
+#define APP_LOG_DEBUG(out)                                                     \
   do {                                                                         \
     if (LOG_DEBUG_ENABLED) {                                                   \
       memset(log_data, 0, MAX_LOG_SIZE);                                       \
       printf("%s", out);                                                       \
     }                                                                          \
   } while (0);
-#define LOG_ERROR(out)                                                         \
+#define APP_LOG_ERROR(out)                                                     \
   do {                                                                         \
     memset(log_data, 0, MAX_LOG_SIZE);                                         \
     printf("%s", out);                                                         \
   } while (0);
 
-#define LOG_WARNING(out)                                                       \
+#define APP_LOG_WARNING(out)                                                   \
   do {                                                                         \
     memset(log_data, 0, MAX_LOG_SIZE);                                         \
     printf("%s", out);                                                         \

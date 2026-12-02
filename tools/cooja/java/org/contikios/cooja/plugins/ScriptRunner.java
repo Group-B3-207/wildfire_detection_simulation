@@ -233,7 +233,7 @@ public class ScriptRunner implements Plugin, HasQuickHelp {
         }
 
         /* Set default script */
-        updateScript(loadScript("basic.js"), null);
+        updateScript(loadScript("startupv2.js"), null);
     }
 
     private void saveScript(boolean saveToLinkedFile) {

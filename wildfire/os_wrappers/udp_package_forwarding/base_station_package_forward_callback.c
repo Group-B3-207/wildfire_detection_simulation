@@ -1,4 +1,4 @@
-#include "../../helpers/common.h"
+#include "helpers/common.h"
 #include "helpers/logger.h"
 #include "package_forward_callbacks.h"
 #include <random.h>
@@ -11,7 +11,7 @@
 #define UIP_IP_BUF  ((struct uip_ip_hdr *)&uip_buf[UIP_LLH_LEN])
 #endif
 #ifndef UIP_UDP_BUF
-#define UIP_UDP_BUF ((struct uip_udp_hdr *)&uip_buf[UIP_LLIPH_LEN])
+#define UIP_UDP_BUF ((struct uip_udp_hdr *)&uip_buf[UIP_LLIPH_LEN + uip_ext_len])
 #endif
 
 static void queue_ack(struct base_station_callback_ctxt_t *bs_ctxt,
@@ -67,7 +67,8 @@ static uint8_t can_write(struct base_station_callback_ctxt_t *bs_ctxt,
       return false;
     }
     if (payload->emergency_code == SENSOR_EMRGENCY_CODE_THRESHOLD_TEMPERATURE) {
-      LOG_INFO(log_sensor_threshold(node_type, payload->max_temperature_value))
+      APP_LOG_INFO(
+          log_sensor_threshold(node_type, payload->max_temperature_value))
     }
   }
   if (bs_ctxt->data_ready) {
@@ -86,14 +87,14 @@ base_station_package_forward_callback(const struct packet_sensor_data *payload,
   struct packet_header *header = (struct packet_header *)payload;
   if (header->packet_type != PACKET_TYPE_SENSOR) {
     if (header->packet_type == PACKET_TYPE_PROCESSED) {
-      LOG_INFO(log_base_package_forward(
+      APP_LOG_INFO(log_base_package_forward(
           node_type, (struct packet_processed_data *)payload))
     }
     return !DROP_PACKET;
   }
   struct base_station_callback_ctxt_t *bs_ctxt =
       (struct base_station_callback_ctxt_t *)ctxt;
-  LOG_INFO(log_sensor_package_forwarded(node_type, payload))
+  APP_LOG_INFO(log_sensor_package_forwarded(node_type, payload))
 
   //start ack queue if emergencu
   if (payload->emergency_code != SENSOR_EMERGENCY_CODE_NONE) {
@@ -135,7 +136,7 @@ drop_packet_t selective_forwarding_package_forward_callback_base(
       struct packet_processed_data *processed =
           (struct packet_processed_data *)payload;
       if (processed->emergency_code != SENSOR_EMERGENCY_CODE_NONE) {
-        LOG_INFO(log_selective_processed_dropped(node_type, processed))
+        APP_LOG_INFO(log_selective_processed_dropped(node_type, processed))
         return DROP_PACKET;
       }
     }
@@ -144,13 +145,13 @@ drop_packet_t selective_forwarding_package_forward_callback_base(
   struct base_station_callback_ctxt_t *bs_ctxt =
       (struct base_station_callback_ctxt_t *)ctxt;
 
-  LOG_INFO(log_sensor_package_forwarded(node_type, payload))
+  APP_LOG_INFO(log_sensor_package_forwarded(node_type, payload))
   if (payload->emergency_code != SENSOR_EMERGENCY_CODE_NONE) {
-    LOG_INFO(log_selective_sensor_dropped(node_type, payload))
+    APP_LOG_INFO(log_selective_sensor_dropped(node_type, payload))
     return DROP_PACKET;
   }
 
-  LOG_INFO(log_sensor_package_forwarded(node_type, payload))
+  APP_LOG_INFO(log_sensor_package_forwarded(node_type, payload))
   extract_tempature_values(bs_ctxt, payload);
   bs_ctxt->stored_data_amount += 1;
 

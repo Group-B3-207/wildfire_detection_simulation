@@ -1,0 +1,1106 @@
+00:00.073	ID:7	[INFO: Main      ] Starting Contiki-NG-6faf524a-dirty
+00:00.073	ID:7	[INFO: Main      ] - Routing: RPL Lite
+00:00.073	ID:7	[INFO: Main      ] - Net: sicslowpan
+00:00.073	ID:7	[INFO: Main      ] - MAC: CSMA
+00:00.073	ID:7	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.073	ID:7	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.073	ID:7	[INFO: Main      ] Node ID: 7
+00:00.073	ID:7	[INFO: Main      ] Link-layer address: 0007.0007.0007.0007
+00:00.073	ID:7	[INFO: Main      ] Tentative link-local IPv6 address: fe80::207:7:7:7
+00:00.190	ID:10	[INFO: Main      ] Starting Contiki-NG-6faf524a-dirty
+00:00.190	ID:10	[INFO: Main      ] - Routing: RPL Lite
+00:00.190	ID:10	[INFO: Main      ] - Net: sicslowpan
+00:00.190	ID:10	[INFO: Main      ] - MAC: CSMA
+00:00.190	ID:10	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.190	ID:10	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.190	ID:10	[INFO: Main      ] Node ID: 10
+00:00.190	ID:10	[INFO: Main      ] Link-layer address: 000a.000a.000a.000a
+00:00.190	ID:10	[INFO: Main      ] Tentative link-local IPv6 address: fe80::20a:a:a:a
+00:00.236	ID:1	[INFO: Main      ] Starting Contiki-NG-6faf524a-dirty
+00:00.236	ID:1	[INFO: Main      ] - Routing: RPL Lite
+00:00.236	ID:1	[INFO: Main      ] - Net: sicslowpan
+00:00.236	ID:1	[INFO: Main      ] - MAC: CSMA
+00:00.236	ID:1	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.236	ID:1	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.236	ID:1	[INFO: Main      ] Node ID: 1
+00:00.236	ID:1	[INFO: Main      ] Link-layer address: 0001.0001.0001.0001
+00:00.236	ID:1	[INFO: Main      ] Tentative link-local IPv6 address: fe80::201:1:1:1
+00:00.250	ID:5	[INFO: Main      ] Starting Contiki-NG-6faf524a-dirty
+00:00.250	ID:5	[INFO: Main      ] - Routing: RPL Lite
+00:00.250	ID:5	[INFO: Main      ] - Net: sicslowpan
+00:00.250	ID:5	[INFO: Main      ] - MAC: CSMA
+00:00.250	ID:5	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.250	ID:5	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.250	ID:5	[INFO: Main      ] Node ID: 5
+00:00.250	ID:5	[INFO: Main      ] Link-layer address: 0005.0005.0005.0005
+00:00.250	ID:5	[INFO: Main      ] Tentative link-local IPv6 address: fe80::205:5:5:5
+00:00.348	ID:3	[INFO: Main      ] Starting Contiki-NG-6faf524a-dirty
+00:00.348	ID:3	[INFO: Main      ] - Routing: RPL Lite
+00:00.348	ID:3	[INFO: Main      ] - Net: sicslowpan
+00:00.348	ID:3	[INFO: Main      ] - MAC: CSMA
+00:00.348	ID:3	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.348	ID:3	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.348	ID:3	[INFO: Main      ] Node ID: 3
+00:00.348	ID:3	[INFO: Main      ] Link-layer address: 0003.0003.0003.0003
+00:00.348	ID:3	[INFO: Main      ] Tentative link-local IPv6 address: fe80::203:3:3:3
+00:00.402	ID:6	[INFO: Main      ] Starting Contiki-NG-6faf524a-dirty
+00:00.402	ID:6	[INFO: Main      ] - Routing: RPL Lite
+00:00.402	ID:6	[INFO: Main      ] - Net: sicslowpan
+00:00.402	ID:6	[INFO: Main      ] - MAC: CSMA
+00:00.402	ID:6	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.402	ID:6	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.402	ID:6	[INFO: Main      ] Node ID: 6
+00:00.402	ID:6	[INFO: Main      ] Link-layer address: 0006.0006.0006.0006
+00:00.402	ID:6	[INFO: Main      ] Tentative link-local IPv6 address: fe80::206:6:6:6
+00:00.556	ID:9	[INFO: Main      ] Starting Contiki-NG-6faf524a-dirty
+00:00.556	ID:9	[INFO: Main      ] - Routing: RPL Lite
+00:00.556	ID:9	[INFO: Main      ] - Net: sicslowpan
+00:00.556	ID:9	[INFO: Main      ] - MAC: CSMA
+00:00.556	ID:9	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.556	ID:9	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.556	ID:9	[INFO: Main      ] Node ID: 9
+00:00.556	ID:9	[INFO: Main      ] Link-layer address: 0009.0009.0009.0009
+00:00.556	ID:9	[INFO: Main      ] Tentative link-local IPv6 address: fe80::209:9:9:9
+00:00.594	ID:11	[INFO: Main      ] Starting Contiki-NG-6faf524a-dirty
+00:00.594	ID:11	[INFO: Main      ] - Routing: RPL Lite
+00:00.594	ID:11	[INFO: Main      ] - Net: sicslowpan
+00:00.594	ID:11	[INFO: Main      ] - MAC: CSMA
+00:00.594	ID:11	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.594	ID:11	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.594	ID:11	[INFO: Main      ] Node ID: 11
+00:00.594	ID:11	[INFO: Main      ] Link-layer address: 000b.000b.000b.000b
+00:00.594	ID:11	[INFO: Main      ] Tentative link-local IPv6 address: fe80::20b:b:b:b
+00:00.708	ID:8	[INFO: Main      ] Starting Contiki-NG-6faf524a-dirty
+00:00.708	ID:8	[INFO: Main      ] - Routing: RPL Lite
+00:00.708	ID:8	[INFO: Main      ] - Net: sicslowpan
+00:00.708	ID:8	[INFO: Main      ] - MAC: CSMA
+00:00.708	ID:8	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.708	ID:8	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.708	ID:8	[INFO: Main      ] Node ID: 8
+00:00.708	ID:8	[INFO: Main      ] Link-layer address: 0008.0008.0008.0008
+00:00.708	ID:8	[INFO: Main      ] Tentative link-local IPv6 address: fe80::208:8:8:8
+00:00.715	ID:4	[INFO: Main      ] Starting Contiki-NG-6faf524a-dirty
+00:00.715	ID:4	[INFO: Main      ] - Routing: RPL Lite
+00:00.715	ID:4	[INFO: Main      ] - Net: sicslowpan
+00:00.715	ID:4	[INFO: Main      ] - MAC: CSMA
+00:00.715	ID:4	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.715	ID:4	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.715	ID:4	[INFO: Main      ] Node ID: 4
+00:00.715	ID:4	[INFO: Main      ] Link-layer address: 0004.0004.0004.0004
+00:00.715	ID:4	[INFO: Main      ] Tentative link-local IPv6 address: fe80::204:4:4:4
+00:00.884	ID:12	[INFO: Main      ] Starting Contiki-NG-6faf524a-dirty
+00:00.884	ID:12	[INFO: Main      ] - Routing: RPL Lite
+00:00.884	ID:12	[INFO: Main      ] - Net: sicslowpan
+00:00.884	ID:12	[INFO: Main      ] - MAC: CSMA
+00:00.884	ID:12	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.884	ID:12	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.884	ID:12	[INFO: Main      ] Node ID: 12
+00:00.884	ID:12	[INFO: Main      ] Link-layer address: 000c.000c.000c.000c
+00:00.884	ID:12	[INFO: Main      ] Tentative link-local IPv6 address: fe80::20c:c:c:c
+00:00.899	ID:2	[INFO: Main      ] Starting Contiki-NG-6faf524a-dirty
+00:00.899	ID:2	[INFO: Main      ] - Routing: RPL Lite
+00:00.899	ID:2	[INFO: Main      ] - Net: sicslowpan
+00:00.899	ID:2	[INFO: Main      ] - MAC: CSMA
+00:00.899	ID:2	[INFO: Main      ] - 802.15.4 PANID: 0xabcd
+00:00.899	ID:2	[INFO: Main      ] - 802.15.4 Default channel: 26
+00:00.899	ID:2	[INFO: Main      ] Node ID: 2
+00:00.899	ID:2	[INFO: Main      ] Link-layer address: 0002.0002.0002.0002
+00:00.899	ID:2	[INFO: Main      ] Tentative link-local IPv6 address: fe80::202:2:2:2
+00:03.341	ID:1	[CENTRAL]:[DIO_SENT]: parent=0,rank=128,sinkhole=0,to=0
+00:03.353	ID:2	[BASE]:[DIO_RECEIVED]: parent=0,rank=128,from=1
+00:03.353	ID:3	[BASE]:[DIO_RECEIVED]: parent=0,rank=128,from=1
+00:04.064	ID:3	[BASE]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=1
+00:04.079	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=65535,from=3
+00:04.402	ID:6	[SENSOR]:[UPDATED_MODES]: parent=0,sinkhole=0,selective=0,blackhole=0
+00:06.798	ID:2	[BASE]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=1
+00:06.805	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=65535,from=2
+00:06.989	ID:3	[BASE]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=1
+00:07.013	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=65535,from=3
+00:07.192	ID:3	[BASE]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=1
+00:07.231	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=65535,from=3
+00:08.683	ID:1	[CENTRAL]:[DIO_SENT]: parent=0,rank=128,sinkhole=0,to=0
+00:08.710	ID:2	[BASE]:[DIO_RECEIVED]: parent=0,rank=128,from=1
+00:08.710	ID:3	[BASE]:[DIO_RECEIVED]: parent=0,rank=128,from=1
+00:08.886	ID:3	[BASE]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=1
+00:08.921	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=65535,from=3
+00:08.921	ID:3	[BASE]:[PARENT_AQUIRED]: parent=1,new=1
+00:10.020	ID:2	[BASE]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=1
+00:10.035	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=65535,from=2
+00:10.073	ID:7	[SENSOR]:[UPDATED_MODES]: parent=0,sinkhole=0,selective=0,blackhole=0
+00:10.190	ID:10	[SENSOR]:[UPDATED_MODES]: parent=0,sinkhole=0,selective=0,blackhole=0
+00:10.250	ID:5	[SENSOR]:[UPDATED_MODES]: parent=0,sinkhole=0,selective=0,blackhole=0
+00:10.348	ID:3	[BASE]:[UPDATED_MODES]: parent=1,sinkhole=0,selective=0,blackhole=0
+00:10.556	ID:9	[SENSOR]:[UPDATED_MODES]: parent=0,sinkhole=1,selective=0,blackhole=0
+00:10.594	ID:11	[SENSOR]:[UPDATED_MODES]: parent=0,sinkhole=0,selective=0,blackhole=0
+00:10.708	ID:8	[SENSOR]:[UPDATED_MODES]: parent=0,sinkhole=0,selective=0,blackhole=0
+00:10.715	ID:4	[SENSOR]:[UPDATED_MODES]: parent=0,sinkhole=0,selective=0,blackhole=0
+00:10.878	ID:2	[BASE]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=1
+00:10.884	ID:12	[SENSOR]:[UPDATED_MODES]: parent=0,sinkhole=0,selective=0,blackhole=0
+00:10.899	ID:2	[BASE]:[UPDATED_MODES]: parent=0,sinkhole=0,selective=0,blackhole=0
+00:10.915	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=65535,from=2
+00:11.834	ID:2	[BASE]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=1
+00:11.872	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=65535,from=2
+00:11.872	ID:2	[BASE]:[PARENT_AQUIRED]: parent=1,new=1
+00:13.713	ID:3	[BASE]:[DIO_SENT]: parent=1,rank=299,sinkhole=0,to=0
+00:13.738	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=299,from=3
+00:13.738	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=299,from=3
+00:13.738	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=299,from=3
+00:13.738	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=299,from=3
+00:14.548	ID:4	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=3
+00:14.593	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=65535,from=4
+00:16.656	ID:12	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=3
+00:16.677	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=65535,from=12
+00:17.018	ID:12	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=3
+00:17.045	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=65535,from=12
+00:17.169	ID:4	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=3
+00:17.183	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=65535,from=4
+00:18.061	ID:4	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=3
+00:18.077	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=65535,from=4
+00:18.392	ID:12	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=3
+00:18.411	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=65535,from=12
+00:19.295	ID:12	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=3
+00:19.312	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=65535,from=12
+00:19.312	ID:12	[SENSOR]:[PARENT_AQUIRED]: parent=3,new=3
+00:20.348	ID:3	[BASE]:[JOINED_DAG]: parent=1,
+00:20.578	ID:3	[BASE]:[DIO_SENT]: parent=1,rank=299,sinkhole=0,to=0
+00:20.605	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=299,from=3
+00:20.605	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=299,from=3
+00:20.605	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=299,from=3
+00:20.605	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=299,from=3
+00:20.631	ID:2	[BASE]:[DIO_SENT]: parent=1,rank=299,sinkhole=0,to=0
+00:20.669	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=299,from=2
+00:20.669	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=299,from=2
+00:20.669	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=299,from=2
+00:20.669	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=299,from=2
+00:20.899	ID:2	[BASE]:[JOINED_DAG]: parent=1,
+00:21.679	ID:4	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=3
+00:21.724	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=65535,from=4
+00:21.724	ID:4	[SENSOR]:[PARENT_AQUIRED]: parent=3,new=3
+00:26.689	ID:12	[SENSOR]:[DIO_SENT]: parent=3,rank=511,sinkhole=0,to=0
+00:26.696	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=511,from=12
+00:26.696	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=511,from=12
+00:26.696	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=511,from=12
+00:26.696	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=511,from=12
+00:26.696	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=511,from=12
+00:28.101	ID:4	[SENSOR]:[DIO_SENT]: parent=3,rank=492,sinkhole=0,to=0
+00:28.103	ID:2	[BASE]:[DIO_SENT]: parent=1,rank=299,sinkhole=0,to=0
+00:28.129	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=492,from=4
+00:28.129	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=492,from=4
+00:28.129	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=492,from=4
+00:28.129	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=492,from=4
+00:28.129	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=492,from=4
+00:28.138	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=299,from=2
+00:28.138	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=299,from=2
+00:28.138	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=299,from=2
+00:28.138	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=299,from=2
+00:28.341	ID:1	[CENTRAL]:[DIO_SENT]: parent=0,rank=128,sinkhole=0,to=0
+00:28.349	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=128,from=1
+00:28.349	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=128,from=1
+00:28.577	ID:3	[BASE]:[DIO_SENT]: parent=1,rank=290,sinkhole=0,to=0
+00:28.606	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=290,from=3
+00:28.606	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=290,from=3
+00:28.606	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=290,from=3
+00:28.606	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=290,from=3
+00:28.701	ID:8	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=12
+00:28.743	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=65535,from=8
+00:29.486	ID:10	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=12
+00:29.497	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=65535,from=10
+00:29.564	ID:10	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=4
+00:29.611	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=65535,from=10
+00:29.884	ID:12	[SENSOR]:[JOINED_DAG]: parent=3,
+00:29.884	ID:12	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=21715,code=0,temp=29,max=29
+00:29.911	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=21715,code=0,temp=29,max=29
+00:30.715	ID:4	[SENSOR]:[JOINED_DAG]: parent=3,
+00:31.992	ID:8	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=12
+00:32.030	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=65535,from=8
+00:32.565	ID:10	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=4
+00:32.602	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=65535,from=10
+00:33.785	ID:8	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=12
+00:33.802	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=65535,from=8
+00:34.336	ID:8	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=12
+00:34.381	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=65535,from=8
+00:34.381	ID:8	[SENSOR]:[PARENT_AQUIRED]: parent=12,new=12
+00:34.555	ID:10	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=4
+00:34.573	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=65535,from=10
+00:35.493	ID:4	[SENSOR]:[DIO_SENT]: parent=3,rank=483,sinkhole=0,to=0
+00:35.499	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=483,from=4
+00:35.499	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=483,from=4
+00:35.499	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=483,from=4
+00:35.499	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=483,from=4
+00:35.499	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=483,from=4
+00:36.632	ID:12	[SENSOR]:[DIO_SENT]: parent=3,rank=493,sinkhole=0,to=0
+00:36.666	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=493,from=12
+00:36.666	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=493,from=12
+00:36.666	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=493,from=12
+00:36.666	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=493,from=12
+00:36.666	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=493,from=12
+00:38.050	ID:10	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=4
+00:38.057	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=65535,from=10
+00:38.058	ID:10	[SENSOR]:[PARENT_AQUIRED]: parent=4,new=4
+00:38.447	ID:3	[BASE]:[DIO_SENT]: parent=1,rank=286,sinkhole=0,to=0
+00:38.462	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=286,from=3
+00:38.462	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=286,from=3
+00:38.462	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=286,from=3
+00:38.462	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=286,from=3
+00:40.519	ID:2	[BASE]:[DIO_SENT]: parent=1,rank=299,sinkhole=0,to=0
+00:40.563	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=299,from=2
+00:40.563	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=299,from=2
+00:40.563	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=299,from=2
+00:40.563	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=299,from=2
+00:40.658	ID:8	[SENSOR]:[DIO_SENT]: parent=12,rank=708,sinkhole=0,to=0
+00:40.693	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=708,from=8
+00:40.693	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=708,from=8
+00:40.693	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=708,from=8
+00:40.693	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=708,from=8
+00:40.693	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=708,from=8
+00:40.693	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=708,from=8
+00:40.708	ID:8	[SENSOR]:[JOINED_DAG]: parent=12,
+00:41.503	ID:11	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=8
+00:41.522	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=65535,from=11
+00:43.447	ID:11	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=8
+00:43.450	ID:7	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=8
+00:43.454	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=65535,from=11
+00:43.479	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=65535,from=7
+00:43.662	ID:11	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=8
+00:43.698	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=65535,from=11
+00:43.708	ID:8	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=12,packet_type=0,packet_id=28722,code=0,temp=26,max=27
+00:43.754	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=28722,code=0,temp=26,max=27
+00:43.772	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=28722,code=0,temp=26,max=27
+00:43.885	ID:12	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=38592,code=0,temp=31,max=31
+00:43.893	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=38592,code=0,temp=31,max=31
+00:44.639	ID:10	[SENSOR]:[DIO_SENT]: parent=4,rank=668,sinkhole=0,to=0
+00:44.654	ID:6	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=8
+00:44.672	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=668,from=10
+00:44.672	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=668,from=10
+00:44.672	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=668,from=10
+00:44.672	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=668,from=10
+00:44.757	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=65535,from=6
+00:45.053	ID:8	[SENSOR]:[DIO_SENT]: parent=12,rank=699,sinkhole=0,to=0
+00:45.083	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=699,from=8
+00:45.083	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=699,from=8
+00:45.083	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=699,from=8
+00:45.083	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=699,from=8
+00:45.083	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=699,from=8
+00:45.083	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=699,from=8
+00:45.137	ID:6	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=8
+00:45.155	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=65535,from=6
+00:46.056	ID:7	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=8
+00:46.084	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=65535,from=7
+00:46.107	ID:12	[SENSOR]:[DIO_SENT]: parent=3,rank=468,sinkhole=0,to=0
+00:46.130	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=468,from=12
+00:46.130	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=468,from=12
+00:46.130	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=468,from=12
+00:46.130	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=468,from=12
+00:46.130	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=468,from=12
+00:46.713	ID:11	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=8
+00:46.744	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=65535,from=11
+00:46.744	ID:11	[SENSOR]:[PARENT_AQUIRED]: parent=8,new=8
+00:48.399	ID:6	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=8
+00:48.425	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=65535,from=6
+00:48.715	ID:4	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=1280,code=0,temp=26,max=26
+00:48.755	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=1280,code=0,temp=26,max=26
+00:49.617	ID:7	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=8
+00:49.634	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=65535,from=7
+00:50.072	ID:4	[SENSOR]:[DIO_SENT]: parent=3,rank=466,sinkhole=0,to=0
+00:50.086	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=466,from=4
+00:50.086	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=466,from=4
+00:50.086	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=466,from=4
+00:50.086	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=466,from=4
+00:50.086	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=466,from=4
+00:50.190	ID:10	[SENSOR]:[JOINED_DAG]: parent=4,
+00:50.269	ID:6	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=8
+00:50.282	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=65535,from=6
+00:50.282	ID:6	[SENSOR]:[PARENT_AQUIRED]: parent=8,new=8
+00:52.455	ID:7	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=8
+00:52.469	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=65535,from=7
+00:52.469	ID:7	[SENSOR]:[PARENT_AQUIRED]: parent=8,new=8
+00:53.240	ID:10	[SENSOR]:[DIO_SENT]: parent=4,rank=651,sinkhole=0,to=0
+00:53.250	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=651,from=10
+00:53.250	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=651,from=10
+00:53.250	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=651,from=10
+00:53.250	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=651,from=10
+00:53.290	ID:11	[SENSOR]:[DIO_SENT]: parent=8,rank=900,sinkhole=0,to=0
+00:53.315	ID:5	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=900,from=11
+00:53.315	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=900,from=11
+00:53.315	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=900,from=11
+00:54.640	ID:1	[CENTRAL]:[DIO_SENT]: parent=0,rank=128,sinkhole=0,to=0
+00:54.657	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=128,from=1
+00:54.657	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=128,from=1
+00:54.716	ID:4	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=47129,code=0,temp=24,max=26
+00:54.760	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=47129,code=0,temp=24,max=26
+00:54.990	ID:5	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=11
+00:55.037	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=65535,from=5
+00:56.323	ID:5	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=11
+00:56.358	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=65535,from=5
+00:56.717	ID:4	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=50478,code=0,temp=24,max=24
+00:56.725	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=50478,code=0,temp=24,max=24
+00:57.190	ID:10	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=4,packet_type=0,packet_id=14578,code=0,temp=24,max=26
+00:57.217	ID:4	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=14578,code=0,temp=24,max=26
+00:57.259	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=14578,code=0,temp=24,max=26
+00:58.158	ID:5	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=11
+00:58.187	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=65535,from=5
+00:59.339	ID:6	[SENSOR]:[DIO_SENT]: parent=8,rank=887,sinkhole=0,to=0
+00:59.374	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=887,from=6
+00:59.374	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=887,from=6
+00:59.374	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=887,from=6
+00:59.374	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=887,from=6
+01:00.073	ID:7	[SENSOR]:[JOINED_DAG]: parent=8,
+01:00.073	ID:7	IDS watchdog sampling OFF
+01:00.190	ID:10	IDS watchdog sampling OFF
+01:00.250	ID:5	IDS watchdog sampling OFF
+01:00.402	ID:6	[SENSOR]:[JOINED_DAG]: parent=8,
+01:00.402	ID:6	IDS watchdog sampling OFF
+01:00.556	ID:9	IDS watchdog sampling OFF
+01:00.594	ID:11	[SENSOR]:[JOINED_DAG]: parent=8,
+01:00.594	ID:11	IDS watchdog sampling OFF
+01:00.708	ID:8	IDS watchdog sampling OFF
+01:00.715	ID:4	IDS watchdog sampling OFF
+01:00.884	ID:12	IDS watchdog sampling OFF
+01:00.951	ID:7	[SENSOR]:[DIO_SENT]: parent=8,rank=914,sinkhole=0,to=0
+01:00.987	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=914,from=7
+01:00.987	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=914,from=7
+01:00.987	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=914,from=7
+01:00.987	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=914,from=7
+01:01.083	ID:5	[SENSOR]:[DIO_SENT]: parent=0,rank=65535,sinkhole=0,to=11
+01:01.117	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=65535,from=5
+01:01.117	ID:5	[SENSOR]:[PARENT_AQUIRED]: parent=11,new=11
+01:02.096	ID:9	[SENSOR]:[DIO_SENT]: parent=0,rank=128,sinkhole=1,to=6
+01:02.117	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+01:02.117	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:02.658	ID:8	[SENSOR]:[DIO_SENT]: parent=12,rank=652,sinkhole=0,to=0
+01:02.693	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=652,from=8
+01:02.693	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=652,from=8
+01:02.693	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:02.693	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=652,from=8
+01:02.693	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=652,from=8
+01:02.693	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=652,from=8
+01:02.693	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=652,from=8
+01:02.853	ID:11	[SENSOR]:[DIO_SENT]: parent=8,rank=853,sinkhole=0,to=0
+01:02.870	ID:5	[SENSOR]:[DIO_RECEIVED]: parent=11,rank=853,from=11
+01:02.870	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=853,from=11
+01:02.870	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=853,from=11
+01:03.402	ID:6	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=8,packet_type=0,packet_id=39013,code=0,temp=24,max=26
+01:03.448	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=39013,code=0,temp=24,max=26
+01:03.448	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:03.479	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=39013,code=0,temp=24,max=26
+01:03.498	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=39013,code=0,temp=24,max=26
+01:03.992	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:03.992	ID:6	[SENSOR]:[DIO_SENT]: parent=8,rank=834,sinkhole=0,to=9
+01:04.018	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=834,from=6
+01:04.018	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:04.340	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:04.340	ID:6	[SENSOR]:[DIO_SENT]: parent=8,rank=834,sinkhole=0,to=9
+01:04.351	ID:9	[SENSOR]:[DIO_SENT]: parent=0,rank=128,sinkhole=1,to=6
+01:04.380	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+01:04.380	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:04.395	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=834,from=6
+01:04.395	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:04.648	ID:9	[SENSOR]:[DIO_SENT]: parent=0,rank=128,sinkhole=1,to=6
+01:04.681	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+01:04.681	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:06.885	ID:2	[BASE]:[DIO_SENT]: parent=1,rank=299,sinkhole=0,to=0
+01:06.914	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=299,from=2
+01:06.914	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=299,from=2
+01:06.914	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=299,from=2
+01:06.914	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=299,from=2
+01:07.066	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:07.066	ID:6	[SENSOR]:[DIO_SENT]: parent=8,rank=834,sinkhole=0,to=9
+01:07.077	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=834,from=6
+01:07.077	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:07.337	ID:7	[SENSOR]:[DIO_SENT]: parent=8,rank=867,sinkhole=0,to=0
+01:07.343	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=867,from=7
+01:07.343	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:07.343	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=867,from=7
+01:07.343	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=867,from=7
+01:07.343	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=867,from=7
+01:07.701	ID:5	[SENSOR]:[DIO_SENT]: parent=11,rank=1030,sinkhole=0,to=0
+01:07.716	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=1030,from=5
+01:08.113	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:08.113	ID:6	[SENSOR]:[DIO_SENT]: parent=8,rank=834,sinkhole=0,to=0
+01:08.136	ID:9	[SENSOR]:[DIO_SENT]: parent=0,rank=128,sinkhole=1,to=6
+01:08.139	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=834,from=6
+01:08.139	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=834,from=6
+01:08.139	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=0,rank=834,from=6
+01:08.139	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=834,from=6
+01:08.166	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+01:08.166	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:08.166	ID:9	[SENSOR]:[PARENT_AQUIRED]: parent=6,new=6
+01:09.207	ID:10	[SENSOR]:[DIO_SENT]: parent=4,rank=645,sinkhole=0,to=0
+01:09.247	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=645,from=10
+01:09.247	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=645,from=10
+01:09.247	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:09.247	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=645,from=10
+01:09.247	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=645,from=10
+01:09.608	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:09.608	ID:6	[SENSOR]:[DIO_SENT]: parent=8,rank=834,sinkhole=0,to=9
+01:09.632	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=834,from=6
+01:09.632	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:10.191	ID:10	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=4,packet_type=0,packet_id=54678,code=0,temp=22,max=24
+01:10.231	ID:4	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=54678,code=0,temp=22,max=24
+01:10.250	ID:5	[SENSOR]:[JOINED_DAG]: parent=11,
+01:10.259	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=54678,code=0,temp=22,max=24
+01:11.378	ID:3	[BASE]:[DIO_SENT]: parent=1,rank=272,sinkhole=0,to=0
+01:11.399	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=272,from=3
+01:11.399	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=272,from=3
+01:11.399	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=272,from=3
+01:11.399	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=272,from=3
+01:12.730	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=6
+01:12.766	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+01:12.776	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+01:12.776	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:13.042	ID:4	[SENSOR]:[DIO_SENT]: parent=3,rank=432,sinkhole=0,to=0
+01:13.075	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=432,from=4
+01:13.075	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=432,from=4
+01:13.075	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=432,from=4
+01:13.075	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=432,from=4
+01:13.075	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=432,from=4
+01:14.602	ID:5	[SENSOR]:[DIO_SENT]: parent=11,rank=1030,sinkhole=0,to=0
+01:14.611	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=1030,from=5
+01:15.059	ID:6	[SENSOR]:[DIO_SENT]: parent=9,rank=320,sinkhole=0,to=0
+01:15.089	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=320,from=6
+01:15.089	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=320,from=6
+01:15.089	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=320,from=6
+01:15.089	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=320,from=6
+01:16.322	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=0
+01:16.349	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+01:16.349	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+01:16.349	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:16.689	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=6
+01:16.730	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+01:16.755	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+01:18.119	ID:11	[SENSOR]:[DIO_SENT]: parent=8,rank=845,sinkhole=0,to=0
+01:18.132	ID:5	[SENSOR]:[DIO_RECEIVED]: parent=11,rank=845,from=11
+01:18.132	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=845,from=11
+01:18.132	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:18.132	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=845,from=11
+01:18.556	ID:9	[SENSOR]:[JOINED_DAG]: parent=6,
+01:18.556	ID:9	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=6,packet_type=0,packet_id=10129,code=0,temp=24,max=26
+01:18.602	ID:6	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=8,packet_type=0,packet_id=10129,code=0,temp=24,max=26
+01:18.634	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=10129,code=0,temp=24,max=26
+01:18.647	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=10129,code=0,temp=24,max=26
+01:18.686	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=10129,code=0,temp=24,max=26
+01:19.376	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:19.376	ID:7	[SENSOR]:[DIO_SENT]: parent=8,rank=867,sinkhole=0,to=9
+01:19.423	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=867,from=7
+01:19.423	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:21.788	ID:2	[BASE]:[DIO_SENT]: parent=1,rank=299,sinkhole=0,to=3
+01:21.822	ID:12	[SENSOR]:[DIO_SENT]: parent=3,rank=421,sinkhole=0,to=0
+01:21.831	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=299,from=2
+01:21.861	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=421,from=12
+01:21.861	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=421,from=12
+01:21.861	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=421,from=12
+01:21.861	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=421,from=12
+01:21.861	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=421,from=12
+01:22.850	ID:6	[SENSOR]:[DIO_SENT]: parent=8,rank=818,sinkhole=0,to=0
+01:22.890	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=818,from=6
+01:22.890	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:22.890	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=818,from=6
+01:22.890	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=818,from=6
+01:22.890	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=818,from=6
+01:22.958	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:22.958	ID:7	[SENSOR]:[DIO_SENT]: parent=8,rank=867,sinkhole=0,to=9
+01:22.965	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=867,from=7
+01:22.966	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:23.073	ID:7	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=8,packet_type=0,packet_id=55484,code=0,temp=26,max=29
+01:23.111	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=55484,code=0,temp=26,max=29
+01:23.111	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:23.144	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=55484,code=0,temp=26,max=29
+01:23.161	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=55484,code=0,temp=26,max=29
+01:23.350	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=0
+01:23.388	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+01:23.388	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:23.388	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+01:23.388	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:25.250	ID:5	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=11,packet_type=0,packet_id=63267,code=0,temp=26,max=29
+01:25.276	ID:11	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=8,packet_type=0,packet_id=63267,code=0,temp=26,max=29
+01:25.297	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=63267,code=0,temp=26,max=29
+01:25.342	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=63267,code=0,temp=26,max=29
+01:25.373	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=63267,code=0,temp=26,max=29
+01:25.919	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:25.919	ID:7	[SENSOR]:[DIO_SENT]: parent=8,rank=858,sinkhole=0,to=0
+01:25.939	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=858,from=7
+01:25.939	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=858,from=7
+01:25.939	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=858,from=7
+01:25.939	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=858,from=7
+01:26.201	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=6
+01:26.245	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+01:26.258	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+01:26.258	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:26.284	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:26.284	ID:7	[SENSOR]:[DIO_SENT]: parent=8,rank=858,sinkhole=0,to=9
+01:26.300	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=858,from=7
+01:26.300	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:26.709	ID:8	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=12,packet_type=0,packet_id=21623,code=0,temp=27,max=27
+01:26.739	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=21623,code=0,temp=27,max=27
+01:26.766	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=21623,code=0,temp=27,max=27
+01:27.121	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:27.121	ID:7	[SENSOR]:[DIO_SENT]: parent=8,rank=858,sinkhole=0,to=9
+01:27.134	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=858,from=7
+01:27.134	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:27.890	ID:8	[SENSOR]:[DIO_SENT]: parent=12,rank=568,sinkhole=0,to=0
+01:27.923	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=568,from=8
+01:27.923	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=568,from=8
+01:27.923	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=568,from=8
+01:27.923	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=568,from=8
+01:27.923	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=568,from=8
+01:27.923	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=568,from=8
+01:28.351	ID:6	[SENSOR]:[DIO_SENT]: parent=9,rank=301,sinkhole=0,to=0
+01:28.387	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=301,from=6
+01:28.387	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=301,from=6
+01:28.387	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=301,from=6
+01:28.387	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=301,from=6
+01:29.461	ID:7	[SENSOR]:[DIO_SENT]: parent=9,rank=342,sinkhole=0,to=0
+01:29.503	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=342,from=7
+01:29.503	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=342,from=7
+01:29.503	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=342,from=7
+01:29.503	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=342,from=7
+01:29.718	ID:4	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=8683,code=0,temp=24,max=24
+01:29.738	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=8683,code=0,temp=24,max=24
+01:30.623	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=7
+01:30.657	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+01:30.702	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+01:30.702	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+01:31.504	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=0
+01:31.543	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+01:31.543	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:31.543	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+01:31.778	ID:5	[SENSOR]:[DIO_SENT]: parent=11,rank=1017,sinkhole=0,to=0
+01:31.816	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=1017,from=5
+01:32.251	ID:5	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=11,packet_type=0,packet_id=64821,code=0,temp=27,max=27
+01:32.274	ID:11	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=8,packet_type=0,packet_id=64821,code=0,temp=27,max=27
+01:32.293	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=64821,code=0,temp=27,max=27
+01:32.314	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=64821,code=0,temp=27,max=27
+01:32.353	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=64821,code=0,temp=27,max=27
+01:32.657	ID:12	[SENSOR]:[DIO_SENT]: parent=3,rank=409,sinkhole=0,to=2
+01:32.704	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=409,from=12
+01:32.706	ID:3	[BASE]:[DIO_SENT]: parent=1,rank=265,sinkhole=0,to=2
+01:32.721	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=265,from=3
+01:32.984	ID:8	[SENSOR]:[DIO_SENT]: parent=12,rank=564,sinkhole=0,to=7
+01:33.004	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=564,from=8
+01:33.594	ID:11	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=8,packet_type=0,packet_id=51548,code=0,temp=21,max=25
+01:33.636	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=51548,code=0,temp=21,max=25
+01:33.655	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=51548,code=0,temp=21,max=25
+01:33.673	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=51548,code=0,temp=21,max=25
+01:34.051	ID:6	[SENSOR]:[DIO_SENT]: parent=9,rank=292,sinkhole=0,to=10
+01:34.061	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=292,from=6
+01:34.872	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=6
+01:34.887	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+01:34.887	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+01:34.905	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+01:34.905	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:36.886	ID:12	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=17662,code=0,temp=29,max=31
+01:36.917	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=17662,code=0,temp=29,max=31
+01:37.387	ID:6	[SENSOR]:[DIO_SENT]: parent=9,rank=288,sinkhole=0,to=0
+01:37.428	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=288,from=6
+01:37.428	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=288,from=6
+01:37.428	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=288,from=6
+01:37.428	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=288,from=6
+01:38.512	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=0
+01:38.546	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+01:38.546	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+01:38.801	ID:6	[SENSOR]:[DIO_SENT]: parent=9,rank=288,sinkhole=0,to=7
+01:38.815	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=288,from=6
+01:39.358	ID:7	[SENSOR]:[DIO_SENT]: parent=9,rank=333,sinkhole=0,to=0
+01:39.385	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=333,from=7
+01:39.385	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=333,from=7
+01:39.385	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=333,from=7
+01:39.385	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=333,from=7
+01:39.556	ID:10	[SENSOR]:[DIO_SENT]: parent=4,rank=605,sinkhole=0,to=6
+01:39.602	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=605,from=10
+01:42.663	ID:4	[SENSOR]:[DIO_SENT]: parent=3,rank=428,sinkhole=0,to=12
+01:42.685	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=428,from=4
+01:43.144	ID:10	[SENSOR]:[DIO_SENT]: parent=4,rank=605,sinkhole=0,to=0
+01:43.189	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=605,from=10
+01:43.189	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=605,from=10
+01:43.189	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=605,from=10
+01:43.189	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=605,from=10
+01:44.020	ID:11	[SENSOR]:[DIO_SENT]: parent=8,rank=742,sinkhole=0,to=0
+01:44.039	ID:5	[SENSOR]:[DIO_RECEIVED]: parent=11,rank=742,from=11
+01:44.039	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=742,from=11
+01:44.039	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=742,from=11
+01:46.192	ID:10	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=4,packet_type=0,packet_id=364,code=0,temp=22,max=24
+01:46.199	ID:4	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=364,code=0,temp=22,max=24
+01:46.228	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=364,code=0,temp=22,max=24
+01:47.887	ID:12	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=42300,code=0,temp=29,max=29
+01:47.899	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=42300,code=0,temp=29,max=29
+01:52.159	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=0
+01:52.196	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+01:52.196	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+01:52.321	ID:6	[SENSOR]:[DIO_SENT]: parent=9,rank=288,sinkhole=0,to=0
+01:52.349	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=288,from=6
+01:52.349	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=288,from=6
+01:52.349	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=288,from=6
+01:52.349	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=288,from=6
+01:54.314	ID:7	[SENSOR]:[DIO_SENT]: parent=9,rank=333,sinkhole=0,to=0
+01:54.331	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=333,from=7
+01:54.331	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=333,from=7
+01:54.331	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=333,from=7
+01:54.331	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=333,from=7
+01:55.557	ID:9	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=6,packet_type=0,packet_id=15581,code=0,temp=26,max=26
+01:55.575	ID:6	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=9,packet_type=0,packet_id=15581,code=0,temp=26,max=26
+01:55.621	ID:9	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=6,packet_type=0,packet_id=15581,code=0,temp=26,max=26
+01:55.627	ID:6	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=9,packet_type=0,packet_id=15581,code=0,temp=26,max=26
+01:55.627	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=6
+01:55.653	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+01:55.671	ID:9	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=6,packet_type=0,packet_id=15581,code=0,temp=26,max=26
+01:55.698	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=7
+01:55.698	ID:6	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=9,packet_type=0,packet_id=15581,code=0,temp=26,max=26
+01:55.714	ID:9	[SENSOR]:[PARENT_SWITCHED]: parent=6,old=6,new=7
+01:55.714	ID:9	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=6,packet_type=0,packet_id=15581,code=0,temp=26,max=26
+01:55.714	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=7
+01:55.733	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+01:55.733	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+01:55.733	ID:6	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=8,packet_type=0,packet_id=15581,code=0,temp=26,max=26
+01:55.733	ID:9	[SENSOR]:[PARENT_SWITCHED]: parent=6,old=6,new=7
+01:55.745	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=15581,code=0,temp=26,max=26
+01:55.764	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=15581,code=0,temp=26,max=26
+01:55.785	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=15581,code=0,temp=26,max=26
+01:56.710	ID:8	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=12,packet_type=0,packet_id=60432,code=0,temp=29,max=29
+01:56.719	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=60432,code=0,temp=29,max=29
+01:56.749	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=60432,code=0,temp=29,max=29
+01:57.370	ID:5	[SENSOR]:[DIO_SENT]: parent=11,rank=909,sinkhole=0,to=0
+01:57.381	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=909,from=5
+01:57.711	ID:8	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=12,packet_type=0,packet_id=23002,code=0,temp=29,max=29
+01:57.718	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=23002,code=0,temp=29,max=29
+01:57.752	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=23002,code=0,temp=29,max=29
+01:57.920	ID:9	[SENSOR]:[PARENT_SWITCHED]: parent=6,old=6,new=7
+01:57.920	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=7
+01:57.935	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+01:57.935	ID:9	[SENSOR]:[PARENT_SWITCHED]: parent=6,old=6,new=7
+01:58.028	ID:9	[SENSOR]:[PARENT_SWITCHED]: parent=6,old=6,new=7
+01:58.028	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=0
+01:58.036	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+01:58.036	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+01:58.036	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+01:58.389	ID:6	[SENSOR]:[DIO_SENT]: parent=9,rank=278,sinkhole=0,to=10
+01:58.397	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=278,from=6
+01:58.568	ID:1	[CENTRAL]:[DIO_SENT]: parent=0,rank=128,sinkhole=0,to=0
+01:58.614	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=128,from=1
+01:58.614	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=128,from=1
+01:58.936	ID:6	[SENSOR]:[DIO_SENT]: parent=9,rank=278,sinkhole=0,to=0
+01:58.959	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=278,from=6
+01:58.959	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=278,from=6
+01:58.959	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=278,from=6
+01:58.959	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=278,from=6
+01:58.963	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=7
+01:59.003	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+02:00.403	ID:6	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=9,packet_type=0,packet_id=30772,code=0,temp=27,max=27
+02:00.410	ID:9	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=6,packet_type=0,packet_id=30772,code=0,temp=27,max=27
+02:00.411	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=6
+02:00.454	ID:6	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=9,packet_type=0,packet_id=30772,code=0,temp=27,max=27
+02:00.492	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+02:00.516	ID:9	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=6,packet_type=0,packet_id=30772,code=0,temp=27,max=27
+02:00.535	ID:6	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=9,packet_type=0,packet_id=30772,code=0,temp=27,max=27
+02:00.556	ID:9	[SENSOR]:[UPDATED_MODES]: parent=6,sinkhole=1,selective=0,blackhole=1
+02:00.562	ID:9	[SENSOR]:[PARENT_SWITCHED]: parent=6,old=6,new=7
+02:00.562	ID:9	[SENSOR]:[BLACKHOLE_SENSOR_DROPPED]: parent=7,packet_type=0,packet_id=30772,code=0,temp=27,max=27
+02:01.480	ID:9	[SENSOR]:[DIO_SENT]: parent=7,rank=128,sinkhole=1,to=7
+02:01.520	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+02:01.564	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+02:01.564	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+02:01.719	ID:4	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=59295,code=0,temp=21,max=24
+02:01.744	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=59295,code=0,temp=21,max=24
+02:02.892	ID:7	[SENSOR]:[DIO_SENT]: parent=8,rank=762,sinkhole=0,to=6
+02:02.920	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=762,from=7
+02:03.455	ID:6	[SENSOR]:[DIO_SENT]: parent=9,rank=836,sinkhole=0,to=0
+02:03.470	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=836,from=6
+02:03.470	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=836,from=6
+02:03.470	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=7,rank=836,from=6
+02:03.470	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=836,from=6
+02:03.720	ID:4	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=23084,code=0,temp=21,max=21
+02:03.738	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=23084,code=0,temp=21,max=21
+02:03.754	ID:9	[SENSOR]:[DIO_SENT]: parent=7,rank=128,sinkhole=1,to=0
+02:03.779	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+02:03.779	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+02:03.779	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+02:05.172	ID:9	[SENSOR]:[DIO_SENT]: parent=7,rank=128,sinkhole=1,to=7
+02:05.208	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+02:05.215	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+02:05.215	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+02:05.742	ID:4	[SENSOR]:[DIO_SENT]: parent=3,rank=419,sinkhole=0,to=0
+02:05.753	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=419,from=4
+02:05.753	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=419,from=4
+02:05.753	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=419,from=4
+02:05.753	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=419,from=4
+02:05.753	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=419,from=4
+02:06.404	ID:6	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=9,packet_type=0,packet_id=11208,code=0,temp=27,max=27
+02:06.420	ID:9	[SENSOR]:[BLACKHOLE_SENSOR_DROPPED]: parent=7,packet_type=0,packet_id=11208,code=0,temp=27,max=27
+02:06.420	ID:9	[SENSOR]:[DIO_SENT]: parent=7,rank=128,sinkhole=1,to=6
+02:06.448	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+02:07.931	ID:9	[SENSOR]:[DIO_SENT]: parent=7,rank=128,sinkhole=1,to=7
+02:07.957	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+02:07.997	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+02:07.997	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+02:08.168	ID:2	[BASE]:[DIO_SENT]: parent=1,rank=299,sinkhole=0,to=0
+02:08.176	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=299,from=2
+02:08.176	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=299,from=2
+02:08.176	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=299,from=2
+02:08.176	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=299,from=2
+02:09.945	ID:9	[SENSOR]:[DIO_SENT]: parent=7,rank=128,sinkhole=1,to=0
+02:09.985	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+02:09.985	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+02:10.673	ID:6	[SENSOR]:[DIO_SENT]: parent=9,rank=264,sinkhole=0,to=0
+02:10.692	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=264,from=6
+02:10.692	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=264,from=6
+02:10.692	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=7,rank=264,from=6
+02:10.692	ID:9	[SENSOR]:[PARENT_SWITCHED]: parent=7,old=7,new=6
+02:10.692	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=264,from=6
+02:12.074	ID:7	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=9,packet_type=0,packet_id=33703,code=0,temp=25,max=29
+02:12.096	ID:9	[SENSOR]:[BLACKHOLE_SENSOR_DROPPED]: parent=6,packet_type=0,packet_id=33703,code=0,temp=25,max=29
+02:12.096	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=7
+02:12.133	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+02:12.883	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=6
+02:12.955	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+02:13.050	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+02:13.252	ID:5	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=11,packet_type=0,packet_id=21293,code=0,temp=27,max=27
+02:13.278	ID:11	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=8,packet_type=0,packet_id=21293,code=0,temp=27,max=27
+02:13.324	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=21293,code=0,temp=27,max=27
+02:13.337	ID:7	[SENSOR]:[DIO_SENT]: parent=9,rank=300,sinkhole=0,to=0
+02:13.357	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=21293,code=0,temp=27,max=27
+02:13.368	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=21293,code=0,temp=27,max=27
+02:13.370	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=300,from=7
+02:13.370	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=300,from=7
+02:13.370	ID:9	[SENSOR]:[PARENT_SWITCHED]: parent=6,old=6,new=7
+02:13.370	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=300,from=7
+02:16.191	ID:6	[SENSOR]:[DIO_SENT]: parent=8,rank=717,sinkhole=0,to=0
+02:16.233	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=717,from=6
+02:16.233	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=717,from=6
+02:16.233	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=7,rank=717,from=6
+02:16.233	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=717,from=6
+02:16.240	ID:12	[SENSOR]:[DIO_SENT]: parent=3,rank=412,sinkhole=0,to=0
+02:16.246	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=412,from=12
+02:16.246	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=412,from=12
+02:16.246	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=412,from=12
+02:16.246	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=412,from=12
+02:16.246	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=412,from=12
+02:17.712	ID:8	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=12,packet_type=0,packet_id=21512,code=0,temp=29,max=30
+02:17.732	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=21512,code=0,temp=29,max=30
+02:17.776	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=21512,code=0,temp=29,max=30
+02:18.218	ID:9	[SENSOR]:[DIO_SENT]: parent=7,rank=128,sinkhole=1,to=7
+02:18.288	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+02:18.343	ID:9	[SENSOR]:[PARENT_SWITCHED]: parent=7,old=7,new=6
+02:19.831	ID:3	[BASE]:[DIO_SENT]: parent=1,rank=258,sinkhole=0,to=0
+02:19.863	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=258,from=3
+02:19.863	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=258,from=3
+02:19.863	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=258,from=3
+02:19.863	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=258,from=3
+02:20.527	ID:7	[SENSOR]:[DIO_SENT]: parent=9,rank=919,sinkhole=0,to=0
+02:20.569	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=919,from=7
+02:20.569	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=919,from=7
+02:20.569	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=919,from=7
+02:20.569	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=919,from=7
+02:23.253	ID:5	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=11,packet_type=0,packet_id=15632,code=0,temp=25,max=27
+02:23.263	ID:11	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=8,packet_type=0,packet_id=15632,code=0,temp=25,max=27
+02:23.298	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=15632,code=0,temp=25,max=27
+02:23.305	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=15632,code=0,temp=25,max=27
+02:23.343	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=15632,code=0,temp=25,max=27
+02:23.595	ID:11	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=8,packet_type=0,packet_id=11318,code=0,temp=20,max=22
+02:23.617	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=11318,code=0,temp=20,max=22
+02:23.649	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=11318,code=0,temp=20,max=22
+02:23.663	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=11318,code=0,temp=20,max=22
+02:25.264	ID:6	[SENSOR]:[DIO_SENT]: parent=8,rank=712,sinkhole=0,to=0
+02:25.284	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=712,from=6
+02:25.284	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=712,from=6
+02:25.284	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=712,from=6
+02:25.284	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=712,from=6
+02:26.001	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=0
+02:26.016	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+02:26.016	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+02:26.016	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+02:26.405	ID:6	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=9,packet_type=0,packet_id=51482,code=0,temp=29,max=29
+02:26.418	ID:9	[SENSOR]:[BLACKHOLE_SENSOR_DROPPED]: parent=6,packet_type=0,packet_id=51482,code=0,temp=29,max=29
+02:26.418	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=6
+02:26.425	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+02:26.935	ID:8	[SENSOR]:[DIO_SENT]: parent=12,rank=540,sinkhole=0,to=0
+02:26.949	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=540,from=8
+02:26.949	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=540,from=8
+02:26.949	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=540,from=8
+02:26.949	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=540,from=8
+02:26.949	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=540,from=8
+02:26.949	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=540,from=8
+02:29.507	ID:7	[SENSOR]:[DIO_SENT]: parent=9,rank=287,sinkhole=0,to=0
+02:29.540	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=287,from=7
+02:29.540	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=287,from=7
+02:29.540	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=287,from=7
+02:29.540	ID:9	[SENSOR]:[PARENT_SWITCHED]: parent=6,old=6,new=7
+02:29.540	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=287,from=7
+02:29.662	ID:9	[SENSOR]:[DIO_SENT]: parent=7,rank=128,sinkhole=1,to=6
+02:29.670	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+02:29.760	ID:11	[SENSOR]:[DIO_SENT]: parent=8,rank=700,sinkhole=0,to=0
+02:29.770	ID:5	[SENSOR]:[DIO_RECEIVED]: parent=11,rank=700,from=11
+02:29.770	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=700,from=11
+02:29.770	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=700,from=11
+02:29.832	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+02:29.905	ID:10	[SENSOR]:[DIO_SENT]: parent=4,rank=587,sinkhole=0,to=12
+02:29.921	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=587,from=10
+02:31.131	ID:4	[SENSOR]:[DIO_SENT]: parent=3,rank=405,sinkhole=0,to=12
+02:31.178	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=405,from=4
+02:32.276	ID:2	[BASE]:[DIO_SENT]: parent=1,rank=299,sinkhole=0,to=3
+02:32.299	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=299,from=2
+02:34.866	ID:7	[SENSOR]:[DIO_SENT]: parent=8,rank=718,sinkhole=0,to=0
+02:34.912	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=718,from=7
+02:34.912	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=718,from=7
+02:34.912	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=7,rank=718,from=7
+02:34.912	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=718,from=7
+02:35.617	ID:8	[SENSOR]:[DIO_SENT]: parent=12,rank=540,sinkhole=0,to=4
+02:35.694	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=540,from=8
+02:36.602	ID:11	[SENSOR]:[DIO_SENT]: parent=8,rank=700,sinkhole=0,to=7
+02:36.638	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=700,from=11
+02:37.888	ID:12	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=52811,code=0,temp=34,max=34
+02:37.933	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=52811,code=0,temp=34,max=34
+02:41.459	ID:6	[SENSOR]:[DIO_SENT]: parent=9,rank=256,sinkhole=0,to=0
+02:41.468	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=256,from=6
+02:41.468	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=256,from=6
+02:41.468	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=7,rank=256,from=6
+02:41.468	ID:9	[SENSOR]:[PARENT_SWITCHED]: parent=7,old=7,new=6
+02:41.468	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=256,from=6
+02:42.193	ID:10	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=4,packet_type=0,packet_id=27909,code=0,temp=21,max=22
+02:42.211	ID:4	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=27909,code=0,temp=21,max=22
+02:42.246	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=27909,code=0,temp=21,max=22
+02:42.254	ID:5	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=11,packet_type=0,packet_id=13632,code=0,temp=26,max=27
+02:42.272	ID:11	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=8,packet_type=0,packet_id=13632,code=0,temp=26,max=27
+02:42.303	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=13632,code=0,temp=26,max=27
+02:42.319	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=13632,code=0,temp=26,max=27
+02:42.331	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=13632,code=0,temp=26,max=27
+02:44.406	ID:6	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=9,packet_type=0,packet_id=12287,code=0,temp=29,max=31
+02:44.435	ID:9	[SENSOR]:[BLACKHOLE_SENSOR_DROPPED]: parent=6,packet_type=0,packet_id=12287,code=0,temp=29,max=31
+02:44.435	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=6
+02:44.473	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+02:44.928	ID:6	[SENSOR]:[DIO_SENT]: parent=9,rank=256,sinkhole=0,to=7
+02:44.940	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=256,from=6
+02:45.408	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=6
+02:45.440	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+02:45.527	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+02:45.721	ID:4	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=9475,code=0,temp=20,max=23
+02:45.758	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=9475,code=0,temp=20,max=23
+02:46.881	ID:7	[SENSOR]:[DIO_SENT]: parent=8,rank=708,sinkhole=0,to=0
+02:46.892	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=708,from=7
+02:46.892	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=708,from=7
+02:46.892	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=708,from=7
+02:46.892	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=708,from=7
+02:47.075	ID:7	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=8,packet_type=0,packet_id=62775,code=0,temp=24,max=25
+02:47.101	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=62775,code=0,temp=24,max=25
+02:47.121	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=62775,code=0,temp=24,max=25
+02:47.142	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=62775,code=0,temp=24,max=25
+02:47.155	ID:12	[SENSOR]:[DIO_SENT]: parent=3,rank=386,sinkhole=0,to=2
+02:47.166	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=386,from=12
+02:47.713	ID:8	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=12,packet_type=0,packet_id=23814,code=0,temp=27,max=29
+02:47.729	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=23814,code=0,temp=27,max=29
+02:47.768	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=23814,code=0,temp=27,max=29
+02:48.070	ID:10	[SENSOR]:[DIO_SENT]: parent=4,rank=583,sinkhole=0,to=0
+02:48.115	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=583,from=10
+02:48.115	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=583,from=10
+02:48.115	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=583,from=10
+02:48.115	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=583,from=10
+02:49.280	ID:5	[SENSOR]:[DIO_SENT]: parent=11,rank=865,sinkhole=0,to=0
+02:49.307	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=865,from=5
+02:50.291	ID:3	[BASE]:[DIO_SENT]: parent=1,rank=256,sinkhole=0,to=2
+02:50.328	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=256,from=3
+02:52.596	ID:11	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=8,packet_type=0,packet_id=36662,code=0,temp=17,max=20
+02:52.638	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=36662,code=0,temp=17,max=20
+02:52.680	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=36662,code=0,temp=17,max=20
+02:52.726	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=36662,code=0,temp=17,max=20
+02:57.404	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=0
+02:57.446	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+02:57.446	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+02:57.446	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+02:57.446	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+02:58.194	ID:10	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=4,packet_type=0,packet_id=58133,code=0,temp=20,max=21
+02:58.215	ID:4	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=58133,code=0,temp=20,max=21
+02:58.255	ID:5	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=11,packet_type=0,packet_id=12000,code=0,temp=24,max=26
+02:58.261	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=58133,code=0,temp=20,max=21
+02:58.295	ID:11	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=8,packet_type=0,packet_id=12000,code=0,temp=24,max=26
+02:58.319	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=12000,code=0,temp=24,max=26
+02:58.361	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=12000,code=0,temp=24,max=26
+02:58.378	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=12000,code=0,temp=24,max=26
+03:00.075	ID:9	[SENSOR]:[DIO_SENT]: parent=6,rank=128,sinkhole=1,to=7
+03:00.082	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+03:00.111	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+03:00.581	ID:6	[SENSOR]:[DIO_SENT]: parent=8,rank=678,sinkhole=0,to=0
+03:00.614	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=678,from=6
+03:00.614	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=678,from=6
+03:00.614	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=678,from=6
+03:00.614	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=678,from=6
+03:07.889	ID:12	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=46951,code=0,temp=37,max=37
+03:07.900	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=46951,code=0,temp=37,max=37
+03:07.960	ID:7	[SENSOR]:[DIO_SENT]: parent=9,rank=277,sinkhole=0,to=11
+03:07.987	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=277,from=7
+03:08.407	ID:6	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=8,packet_type=0,packet_id=50236,code=0,temp=28,max=29
+03:08.449	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=50236,code=0,temp=28,max=29
+03:08.464	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=50236,code=0,temp=28,max=29
+03:08.492	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=50236,code=0,temp=28,max=29
+03:11.722	ID:4	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=28521,code=0,temp=17,max=20
+03:11.751	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=28521,code=0,temp=17,max=20
+03:13.597	ID:11	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=8,packet_type=0,packet_id=18641,code=0,temp=19,max=19
+03:13.621	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=18641,code=0,temp=19,max=19
+03:13.652	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=18641,code=0,temp=19,max=19
+03:13.674	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=18641,code=0,temp=19,max=19
+03:13.700	ID:7	[SENSOR]:[DIO_SENT]: parent=9,rank=277,sinkhole=0,to=0
+03:13.745	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=277,from=7
+03:13.745	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=277,from=7
+03:13.745	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=6,rank=277,from=7
+03:13.745	ID:9	[SENSOR]:[PARENT_SWITCHED]: parent=6,old=6,new=7
+03:13.745	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=277,from=7
+03:18.788	ID:9	[SENSOR]:[DIO_SENT]: parent=7,rank=128,sinkhole=1,to=7
+03:18.844	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+03:18.938	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+03:20.714	ID:8	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=12,packet_type=0,packet_id=28871,code=0,temp=25,max=27
+03:20.757	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=28871,code=0,temp=25,max=27
+03:20.791	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=28871,code=0,temp=25,max=27
+03:21.841	ID:7	[SENSOR]:[DIO_SENT]: parent=8,rank=696,sinkhole=0,to=0
+03:21.852	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=696,from=7
+03:21.852	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=696,from=7
+03:21.852	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=7,rank=696,from=7
+03:21.852	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=696,from=7
+03:28.256	ID:5	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=11,packet_type=0,packet_id=56621,code=0,temp=24,max=26
+03:28.276	ID:11	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=8,packet_type=0,packet_id=56621,code=0,temp=24,max=26
+03:28.313	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=56621,code=0,temp=24,max=26
+03:28.343	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=56621,code=0,temp=24,max=26
+03:28.375	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=56621,code=0,temp=24,max=26
+03:31.139	ID:7	[SENSOR]:[DIO_SENT]: parent=8,rank=696,sinkhole=0,to=0
+03:31.145	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=696,from=7
+03:31.145	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=696,from=7
+03:31.145	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=7,rank=696,from=7
+03:31.145	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=696,from=7
+03:32.964	ID:6	[SENSOR]:[DIO_SENT]: parent=8,rank=676,sinkhole=0,to=10
+03:32.978	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=676,from=6
+03:35.715	ID:8	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=12,packet_type=0,packet_id=24794,code=0,temp=25,max=25
+03:35.738	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=24794,code=0,temp=25,max=25
+03:35.784	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=24794,code=0,temp=25,max=25
+03:37.195	ID:10	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=4,packet_type=0,packet_id=56076,code=0,temp=21,max=21
+03:37.202	ID:4	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=56076,code=0,temp=21,max=21
+03:37.235	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=56076,code=0,temp=21,max=21
+03:41.681	ID:1	[CENTRAL]:[DIO_SENT]: parent=0,rank=128,sinkhole=0,to=0
+03:41.692	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=128,from=1
+03:41.692	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=128,from=1
+03:42.379	ID:3	[BASE]:[DIO_SENT]: parent=1,rank=256,sinkhole=0,to=2
+03:42.419	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=256,from=3
+03:43.196	ID:10	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=4,packet_type=0,packet_id=40568,code=0,temp=22,max=22
+03:43.237	ID:4	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=40568,code=0,temp=22,max=22
+03:43.244	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=40568,code=0,temp=22,max=22
+03:43.257	ID:5	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=11,packet_type=0,packet_id=32490,code=0,temp=24,max=25
+03:43.278	ID:11	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=8,packet_type=0,packet_id=32490,code=0,temp=24,max=25
+03:43.295	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=32490,code=0,temp=24,max=25
+03:43.309	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=32490,code=0,temp=24,max=25
+03:43.355	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=32490,code=0,temp=24,max=25
+03:45.076	ID:7	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=8,packet_type=0,packet_id=3390,code=0,temp=28,max=29
+03:45.097	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=3390,code=0,temp=28,max=29
+03:45.118	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=3390,code=0,temp=28,max=29
+03:45.136	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=3390,code=0,temp=28,max=29
+03:45.407	ID:7	[SENSOR]:[DIO_SENT]: parent=8,rank=693,sinkhole=0,to=0
+03:45.445	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=693,from=7
+03:45.445	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=693,from=7
+03:45.445	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=7,rank=693,from=7
+03:45.445	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=693,from=7
+03:45.723	ID:4	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=43980,code=0,temp=15,max=19
+03:45.745	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=43980,code=0,temp=15,max=19
+03:52.826	ID:8	[SENSOR]:[DIO_SENT]: parent=12,rank=540,sinkhole=0,to=0
+03:52.832	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=540,from=8
+03:52.832	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=540,from=8
+03:52.832	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=540,from=8
+03:52.832	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=540,from=8
+03:52.832	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=540,from=8
+03:52.832	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=540,from=8
+03:54.530	ID:4	[SENSOR]:[DIO_SENT]: parent=3,rank=393,sinkhole=0,to=8
+03:54.562	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=393,from=4
+03:56.077	ID:7	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=8,packet_type=0,packet_id=52857,code=0,temp=30,max=30
+03:56.115	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=52857,code=0,temp=30,max=30
+03:56.142	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=52857,code=0,temp=30,max=30
+03:56.152	ID:10	[SENSOR]:[DIO_SENT]: parent=4,rank=572,sinkhole=0,to=8
+03:56.179	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=52857,code=0,temp=30,max=30
+03:56.191	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=572,from=10
+03:56.714	ID:6	[SENSOR]:[DIO_SENT]: parent=8,rank=676,sinkhole=0,to=0
+03:56.721	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=676,from=6
+03:56.721	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=676,from=6
+03:56.721	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=7,rank=676,from=6
+03:56.721	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=676,from=6
+03:56.892	ID:9	[SENSOR]:[DIO_SENT]: parent=7,rank=128,sinkhole=1,to=0
+03:56.911	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+03:56.911	ID:6	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+03:56.911	ID:7	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=128,from=9
+03:56.911	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=8,old=8,new=9
+03:57.096	ID:11	[SENSOR]:[DIO_SENT]: parent=8,rank=683,sinkhole=0,to=5
+03:57.142	ID:5	[SENSOR]:[DIO_RECEIVED]: parent=11,rank=683,from=11
+03:58.550	ID:2	[BASE]:[DIO_SENT]: parent=1,rank=299,sinkhole=0,to=0
+03:58.558	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=299,from=2
+03:58.558	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=299,from=2
+03:58.558	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=299,from=2
+03:58.558	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=299,from=2
+03:59.796	ID:7	[SENSOR]:[PARENT_SWITCHED]: parent=9,old=9,new=8
+03:59.796	ID:9	[SENSOR]:[DIO_SENT]: parent=7,rank=128,sinkhole=1,to=6
+03:59.827	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+04:02.890	ID:12	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=29346,code=0,temp=37,max=39
+04:02.918	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=29346,code=0,temp=37,max=39
+04:03.197	ID:10	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=4,packet_type=0,packet_id=32909,code=0,temp=18,max=22
+04:03.230	ID:4	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=32909,code=0,temp=18,max=22
+04:03.275	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=32909,code=0,temp=18,max=22
+04:06.598	ID:11	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=8,packet_type=0,packet_id=61754,code=0,temp=20,max=20
+04:06.606	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=61754,code=0,temp=20,max=20
+04:06.630	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=61754,code=0,temp=20,max=20
+04:06.662	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=61754,code=0,temp=20,max=20
+04:07.408	ID:6	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=9,packet_type=0,packet_id=14042,code=0,temp=28,max=31
+04:07.449	ID:9	[SENSOR]:[BLACKHOLE_SENSOR_DROPPED]: parent=7,packet_type=0,packet_id=14042,code=0,temp=28,max=31
+04:07.449	ID:9	[SENSOR]:[DIO_SENT]: parent=7,rank=128,sinkhole=1,to=6
+04:07.495	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+04:11.891	ID:12	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=50753,code=0,temp=35,max=37
+04:11.935	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=50753,code=0,temp=35,max=37
+04:12.477	ID:7	[SENSOR]:[DIO_SENT]: parent=8,rank=685,sinkhole=0,to=0
+04:12.515	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=685,from=7
+04:12.515	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=685,from=7
+04:12.515	ID:9	[SENSOR]:[DIO_RECEIVED]: parent=7,rank=685,from=7
+04:12.515	ID:11	[SENSOR]:[DIO_RECEIVED]: parent=8,rank=685,from=7
+04:12.996	ID:3	[BASE]:[DIO_SENT]: parent=1,rank=256,sinkhole=0,to=0
+04:13.024	ID:1	[CENTRAL]:[DIO_RECEIVED]: parent=0,rank=256,from=3
+04:13.024	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=256,from=3
+04:13.024	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=256,from=3
+04:13.024	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=256,from=3
+04:13.995	ID:8	[SENSOR]:[DIO_SENT]: parent=12,rank=540,sinkhole=0,to=4
+04:14.035	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=540,from=8
+04:18.663	ID:4	[SENSOR]:[DIO_SENT]: parent=3,rank=390,sinkhole=0,to=0
+04:18.685	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=390,from=4
+04:18.685	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=390,from=4
+04:18.685	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=390,from=4
+04:18.685	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=390,from=4
+04:18.685	ID:12	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=390,from=4
+04:21.354	ID:12	[SENSOR]:[DIO_SENT]: parent=3,rank=384,sinkhole=0,to=0
+04:21.374	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=384,from=12
+04:21.374	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=384,from=12
+04:21.374	ID:4	[SENSOR]:[DIO_RECEIVED]: parent=3,rank=384,from=12
+04:21.374	ID:8	[SENSOR]:[DIO_RECEIVED]: parent=12,rank=384,from=12
+04:21.374	ID:10	[SENSOR]:[DIO_RECEIVED]: parent=4,rank=384,from=12
+04:21.716	ID:8	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=12,packet_type=0,packet_id=48621,code=0,temp=26,max=27
+04:21.752	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=48621,code=0,temp=26,max=27
+04:21.773	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=48621,code=0,temp=26,max=27
+04:22.175	ID:2	[BASE]:[DIO_SENT]: parent=1,rank=299,sinkhole=0,to=3
+04:22.189	ID:3	[BASE]:[DIO_RECEIVED]: parent=1,rank=299,from=2
+04:22.724	ID:4	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=57336,code=0,temp=17,max=18
+04:22.767	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=57336,code=0,temp=17,max=18
+04:23.409	ID:6	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=9,packet_type=0,packet_id=35765,code=0,temp=29,max=30
+04:23.427	ID:9	[SENSOR]:[BLACKHOLE_SENSOR_DROPPED]: parent=7,packet_type=0,packet_id=35765,code=0,temp=29,max=30
+04:23.427	ID:9	[SENSOR]:[DIO_SENT]: parent=7,rank=128,sinkhole=1,to=6
+04:23.434	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+04:29.892	ID:12	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=3,packet_type=0,packet_id=20885,code=0,temp=37,max=37
+04:29.926	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=20885,code=0,temp=37,max=37
+04:30.410	ID:6	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=9,packet_type=0,packet_id=29558,code=0,temp=30,max=30
+04:30.425	ID:9	[SENSOR]:[BLACKHOLE_SENSOR_DROPPED]: parent=7,packet_type=0,packet_id=29558,code=0,temp=30,max=30
+04:30.425	ID:9	[SENSOR]:[DIO_SENT]: parent=7,rank=128,sinkhole=1,to=6
+04:30.453	ID:6	[SENSOR]:[DIO_RECEIVED]: parent=9,rank=128,from=9
+04:34.986	ID:12	[SENSOR]:[DIO_SENT]: parent=3,rank=384,sinkhole=0,to=2
+04:35.015	ID:2	[BASE]:[DIO_RECEIVED]: parent=1,rank=384,from=12
+04:35.599	ID:11	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=8,packet_type=0,packet_id=20753,code=0,temp=20,max=21
+04:35.613	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=20753,code=0,temp=20,max=21
+04:35.644	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=20753,code=0,temp=20,max=21
+04:35.655	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=20753,code=0,temp=20,max=21
+04:36.078	ID:7	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=8,packet_type=0,packet_id=24063,code=0,temp=32,max=32
+04:36.118	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=24063,code=0,temp=32,max=32
+04:36.162	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=24063,code=0,temp=32,max=32
+04:36.197	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=24063,code=0,temp=32,max=32
+04:37.258	ID:5	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=11,packet_type=0,packet_id=342,code=0,temp=24,max=25
+04:37.288	ID:11	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=8,packet_type=0,packet_id=342,code=0,temp=24,max=25
+04:37.310	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=342,code=0,temp=24,max=25
+04:37.319	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=342,code=0,temp=24,max=25
+04:37.348	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=342,code=0,temp=24,max=25
+04:40.079	ID:7	[SENSOR]:[SENSOR_PACKAGE_SENT]: parent=8,packet_type=0,packet_id=32031,code=0,temp=31,max=32
+04:40.095	ID:8	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=12,packet_type=0,packet_id=32031,code=0,temp=31,max=32
+04:40.101	ID:12	[SENSOR]:[SENSOR_PACKAGE_FORWARDED]: parent=3,packet_type=0,packet_id=32031,code=0,temp=31,max=32
+04:40.140	ID:3	[BASE]:[SENSOR_PACKAGE_FORWARDED]: parent=1,packet_type=0,packet_id=32031,code=0,temp=31,max=32

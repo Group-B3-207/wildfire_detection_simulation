@@ -1,4 +1,11 @@
 #include "logger.h"
+#include "common.h"
+#include "custom_standard_net/linkaddr.h"
+
+#include "custom_standard_net/routing/rpl-lite/rpl.h"
+//
+#include "custom_standard_net/routing/rpl-lite/rpl-types.h"
+#include "rpl-neighbor.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -83,16 +90,48 @@ static const char *parse_log_msg_type(enum LOGMsgType msg_type) {
     return LOG_MSG_PREFIX_UPDATED_MODES;
   case LOG_MSG_TYPE_SENSOR_THRESHOLD:
     return LOG_MSG_PREFIX_SENSOR_THRESHOLD;
+  case LOG_MSG_TYPE_PARENT_SWAPPED:
+    return LOG_MSG_PREFIX_PARENT_SWAPPED;
+  case LOG_MSG_TYPE_PARENT_AQUIRED:
+    return LOG_MSG_PREFIX_PARENT_AQUIRED;
 
+  case LOG_MSG_TYPE_DIO_SENT:
+    return LOG_MSG_PREFIX_DIO_SENT;
+  case LOG_MSG_TYPE_DAO_SENT:
+    return LOG_MSG_PREFIX_DAO_SENT;
+  case LOG_MSG_TYPE_DIS_SENT:
+    return LOG_MSG_PREFIX_DIS_SENT;
+
+  case LOG_MSG_TYPE_DIO_RECEIVED:
+    return LOG_MSG_PREFIX_DIO_RECEIVED;
+  case LOG_MSG_TYPE_DAO_RECEIVED:
+    return LOG_MSG_PREFIX_DAO_RECEIVED;
+  case LOG_MSG_TYPE_DIS_RECEIVED:
+    return LOG_MSG_PREFIX_DIS_RECEIVED;
+
+  case LOG_MSG_TYPE_IDS_REPORT:
+    return LOG_MSG_PREFIX_IDS_REPORT;
   default:
     return "UNKNOWN";
   }
 }
 
+int get_neighbor_id(rpl_nbr_t *parent) {
+  int parent_id = 0;
+  if (curr_instance.dag.preferred_parent) {
+    const linkaddr_t *linkr = rpl_neighbor_get_lladdr(parent);
+    if (linkr) {
+      parent_id = linkr->u8[LINKADDR_SIZE - 1];
+    }
+  }
+  return parent_id;
+}
+
 static int write_pre(enum MOTE_TYPE mote_type, enum LOGMsgType msg_type) {
 
-  return snprintf(log_data, MAX_LOG_SIZE, "[%s]:[%s]",
-                  parse_mote_type(mote_type), parse_log_msg_type(msg_type));
+  return snprintf(log_data, MAX_LOG_SIZE, "[%s]:[%s]: parent=%u,",
+                  parse_mote_type(mote_type), parse_log_msg_type(msg_type),
+                  get_neighbor_id(curr_instance.dag.preferred_parent));
 }
 
 static int write_sensor_package(enum MOTE_TYPE mote_type,
@@ -100,8 +139,7 @@ static int write_sensor_package(enum MOTE_TYPE mote_type,
                                 const struct packet_sensor_data *sensor_data) {
   int a = write_pre(mote_type, msg_type);
   return snprintf(log_data + a, MAX_LOG_SIZE - a - 1,
-                  ": packet_type=%u,packet_id=%u,code=%u,temp=%u,max=%u\n",
-                  sensor_data->header.packet_type,
+                  "packet_id=%u,code=%u,temp=%u,max=%u\n",
                   sensor_data->header.package_id, sensor_data->emergency_code,
                   sensor_data->temperature_value,
                   sensor_data->max_temperature_value);
@@ -112,14 +150,12 @@ write_procssed_package(enum MOTE_TYPE mote_type, enum LOGMsgType msg_type,
                        const struct packet_processed_data *procssed_data) {
 
   int a = write_pre(mote_type, msg_type);
-  return snprintf(
-      log_data + a, MAX_LOG_SIZE - a - 1,
-      ": "
-      "packet_type=%u,packet_id=%u,code=%u,amount=%lu,temp=%u,max=%u\n",
-      procssed_data->header.packet_type, procssed_data->header.package_id,
-      procssed_data->emergency_code, procssed_data->data_amount,
-      procssed_data->avg_temperature_value,
-      procssed_data->max_temperature_value);
+  return snprintf(log_data + a, MAX_LOG_SIZE - a - 1,
+                  "packet_id=%u,code=%u,amount=%lu,temp=%u,max=%u\n",
+                  procssed_data->header.package_id,
+                  procssed_data->emergency_code, procssed_data->data_amount,
+                  procssed_data->avg_temperature_value,
+                  procssed_data->max_temperature_value);
 }
 
 const char *
@@ -225,7 +261,7 @@ const char *log_updated_modes(enum MOTE_TYPE mote_type, bool attack_modes[]) {
 
   int a = write_pre(mote_type, LOG_MSG_TYPE_UPDATED_MODES);
   snprintf(log_data + a, MAX_LOG_SIZE - a - 1,
-           ": sinkhole=%d,selective=%d,blackhole=%d\n",
+           "sinkhole=%d,selective=%d,blackhole=%d\n",
            attack_modes[AttackModeSinkhole],
            attack_modes[AttackModeSelectiveForwarding],
            attack_modes[AttackModeBlackhole]);
@@ -235,6 +271,102 @@ const char *log_sensor_threshold(enum MOTE_TYPE mote_type,
                                  uint8_t recorded_temp) {
 
   int a = write_pre(mote_type, LOG_MSG_TYPE_SENSOR_THRESHOLD);
-  snprintf(log_data + a, MAX_LOG_SIZE - a - 1, ": temp=%u\n", recorded_temp);
+  snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "temp=%u\n", recorded_temp);
+  return log_data;
+}
+
+const char *log_parent_switch(enum MOTE_TYPE mote_type, rpl_nbr_t *old,
+                              rpl_nbr_t *new) {
+  int a = write_pre(mote_type, LOG_MSG_TYPE_PARENT_SWAPPED);
+  snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "old=%u,new=%u\n",
+           get_neighbor_id(old), get_neighbor_id(new));
+  return log_data;
+}
+const char *log_parent_aquired(enum MOTE_TYPE mote_type, rpl_nbr_t *parent) {
+  int a = write_pre(mote_type, LOG_MSG_TYPE_PARENT_AQUIRED);
+  snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "new=%u\n",
+           get_neighbor_id(parent));
+  return log_data;
+}
+
+const char *log_dio_sent(enum MOTE_TYPE mote_type, uint16_t rank,
+                         uip_ipaddr_t *to) {
+  int to_id = 0;
+  if (to) {
+    to_id = to->u8[15];
+  }
+
+  int a = write_pre(mote_type, LOG_MSG_TYPE_DIO_SENT);
+  snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "rank=%u,sinkhole=%u,to=%u\n",
+           rank, attack_modes[AttackModeSinkhole], to_id);
+  return log_data;
+}
+
+const char *log_dao_sent(enum MOTE_TYPE mote_type, uip_ipaddr_t *to) {
+  int to_id = 0;
+  if (to) {
+    to_id = to->u8[15];
+  }
+
+  int a = write_pre(mote_type, LOG_MSG_TYPE_DAO_SENT);
+  snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "to=%u\n", to_id);
+  return log_data;
+}
+const char *log_dis_sent(enum MOTE_TYPE mote_type, uip_ipaddr_t *to) {
+  int to_id = 0;
+  if (to) {
+    to_id = to->u8[15];
+  }
+  int a = write_pre(mote_type, LOG_MSG_TYPE_DIS_SENT);
+  snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "to=%u\n", to_id);
+  return log_data;
+}
+
+const char *log_dio_received(enum MOTE_TYPE mote_type, uint16_t rank,
+                             uip_ipaddr_t *from) {
+  int to_id = 0;
+  if (from) {
+    to_id = from->u8[15];
+  }
+  int a = write_pre(mote_type, LOG_MSG_TYPE_DIO_RECEIVED);
+  snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "rank=%u,from=%u\n", rank,
+           to_id);
+  return log_data;
+}
+const char *log_dao_received(enum MOTE_TYPE mote_type, uip_ipaddr_t *from) {
+  int to_id = 0;
+
+  if (from) {
+    to_id = from->u8[15];
+  }
+  int a = write_pre(mote_type, LOG_MSG_TYPE_DAO_RECEIVED);
+  snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "to=%u\n", to_id);
+  return log_data;
+}
+const char *log_dis_received(enum MOTE_TYPE mote_type, uip_ipaddr_t *from) {
+  int to_id = 0;
+
+  if (from) {
+    to_id = from->u8[15];
+  }
+  int a = write_pre(mote_type, LOG_MSG_TYPE_DIS_RECEIVED);
+  snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "to=%u\n", to_id);
+  return log_data;
+}
+
+const char *log_ids_report(enum MOTE_TYPE mote_type,
+                           struct packet_ids_report *report) {
+
+  int a = write_pre(mote_type, LOG_MSG_TYPE_IDS_REPORT);
+
+  a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1,
+                "id=%u,rank=%u,parent=%u,nbr_count=%u,nbrs=[",
+                report->header.node_id, report->own_rank, report->parent_id,
+                report->nbr_count);
+  for (uint8_t i = 0; i < report->nbr_count; i++) {
+    a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "%u,%u|",
+                  report->nbrs[i].id, report->nbrs[i].rank);
+  }
+  snprintf(log_data + a - 1, MAX_LOG_SIZE - a - 1 + 1, "]\n");
   return log_data;
 }

@@ -5,6 +5,8 @@
 #include "net/netstack.h"
 #include "net/routing/routing.h"
 #include "net/ipv6/uip.h"
+#include "os_wrappers/ids/ids_store.h"
+#include "os_wrappers/registry/node_registry.h"
 #include "uip.h"
 #include <assert.h>
 #include <stdint.h>
@@ -21,6 +23,8 @@ AUTOSTART_PROCESSES(&wildfire_central_server);
 /*---------------------------------------------------------------------------*/
 
 static struct simple_udp_connection udp_conn;
+
+static uint16_t node_id = 0;
 
 static void udp_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *sender_addr,
@@ -39,7 +43,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
 
   switch (header.packet_type) {
   case PACKET_TYPE_SENSOR:
-    assert(false);
+    printf("central server should not received sensor directly\n");
     break;
   case PACKET_TYPE_PROCESSED:{
     struct packet_processed_data packet;
@@ -47,7 +51,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     memcpy(&packet, data, sizeof(packet));
 
     // copy base station address
-    LOG_INFO(log_base_package_received(node_type, &packet));
+    APP_LOG_INFO(log_base_package_received(node_type, &packet));
 
     printf("3 received package source: %lu, data_amount: %lu, emergency_code: %lu, "
             "avg_temperature: %lu, max_temperature: %lu\n",
@@ -63,6 +67,17 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     simple_udp_sendto(&udp_conn, &ack, sizeof(ack), sender_addr);
     break;
   }
+  case PACKET_TYPE_IDS_REPORT: {
+    struct packet_ids_report rep;
+    if (datalen < sizeof(rep)) {
+      printf("invalid ids report\n");
+      break;
+    }
+    memcpy(&rep, data, sizeof(rep));
+    ids_store_update(&rep);
+    APP_LOG_INFO(log_ids_report(node_type, &rep));
+    break;
+  }
   default:
     printf("packet unkown\n");
   }
@@ -70,9 +85,14 @@ static void udp_rx_callback(struct simple_udp_connection *c,
 
 PROCESS_THREAD(wildfire_central_server, ev, data) {
 
+  node_id = (linkaddr_node_addr.u8[LINKADDR_SIZE - 2] << 8) |
+            linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
   node_type = MOTE_TYPE_CENTRAL_SERVER;
   static struct etimer check_timer;
   PROCESS_BEGIN();
+
+  registry_init();
+  registry_print();
 
   NETSTACK_ROUTING.root_start();
   simple_udp_register(&udp_conn, UDP_SERVER_PORT, NULL, UDP_CLIENT_PORT,
