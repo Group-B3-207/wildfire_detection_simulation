@@ -13,6 +13,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
+#include "helpers/ack_logger.h"
 
 #define ACK_TIMEOUT_S  3
 #define MAX_ATTEMPTS   3
@@ -57,7 +58,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     if(datalen == sizeof(ack)){
       memcpy(&ack, data, sizeof(ack));
       if(waiting_for_ack && ack.acked_seq == pending_packet.header.package_id){
-        printf("2 acknowledgement received\n");
+        APP_LOG_INFO(log_ack_received(node_type, ack.acked_seq));
         ack_received = true;
         process_poll(&wildfire_base_station);
       }
@@ -74,7 +75,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
       ack.header.node_id = node_id;
       ack.acked_seq = sensor.header.package_id;
 
-      printf("2 sent acknowledge\n");
+      APP_LOG_INFO(log_ack_sent(node_type, sensor.header.package_id, sender_addr));
       simple_udp_sendto_port(&udp_conn, &ack, sizeof(ack), sender_addr, sender_port);
     }
   }
@@ -141,7 +142,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
       ack.header.node_id = node_id;
       ack.acked_seq = a->package_id;
 
-      printf("2 sent acknowledge\n");
+      APP_LOG_INFO(log_ack_sent(node_type, a->package_id, &a->addr));
       simple_udp_sendto_port(&udp_conn, &ack, sizeof(ack), &a->addr, a->port);
 
       callback_ctxt.ack_head = (callback_ctxt.ack_head + 1) % ACK_QUEUE_LEN;
@@ -168,12 +169,12 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
       } else if(etimer_expired(&ack_timer)){
         if(attempts < MAX_ATTEMPTS){
           attempts++;
-          printf("2 package retry: %u\n", attempts);
+          APP_LOG_INFO(log_packet_retry(node_type, pending_packet.header.package_id, attempts));
           simple_udp_sendto(&udp_conn, &pending_packet,
                             sizeof(pending_packet), &root_addr);
           etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
         } else {
-          printf("2 package lost attempts: %u\n", attempts);
+          APP_LOG_INFO(log_packet_lost(node_type, pending_packet.header.package_id, attempts));
           waiting_for_ack = false;
         }
       } 
@@ -184,15 +185,11 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
       pending_packet.header.package_id = next_seq++;
       callback_ctxt.data_ready = false;
       ack_received = false;
-      attempts = 1;
 
-      printf("2 sent package avg temp: %u, max temp: %u\n",
-             callback_ctxt.out_packet.avg_temperature_value,
-             callback_ctxt.out_packet.max_temperature_value);
-      APP_LOG_INFO(log_base_package_sent(node_type, &callback_ctxt.out_packet));
+      APP_LOG_INFO(log_base_package_sent(node_type, &pending_packet));
       
-      simple_udp_sendto(&udp_conn, &callback_ctxt.out_packet,
-                        sizeof(callback_ctxt.out_packet), &root_addr);
+      simple_udp_sendto(&udp_conn, &pending_packet,
+                        sizeof(pending_packet), &root_addr);
       etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
       waiting_for_ack = true;
     }

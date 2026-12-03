@@ -15,6 +15,7 @@
 #include "sys/etimer.h"
 #include <stdbool.h>
 #include <string.h>
+#include "helpers/ack_logger.h"
 
 #include <stdio.h> /* For printf() */
 /*---------------------------------------------------------------------------*/
@@ -43,26 +44,21 @@ static void udp_rx_callback(struct simple_udp_connection *c,
 
   switch (header.packet_type) {
   case PACKET_TYPE_SENSOR:
-    printf("central server should not received sensor directly\n");
+    printf("central server should not receive sensor data directly\n");
     break;
   case PACKET_TYPE_PROCESSED:{
     struct packet_processed_data packet;
 
     memcpy(&packet, data, sizeof(packet));
 
-    // copy base station address
     APP_LOG_INFO(log_base_package_received(node_type, &packet));
-
-    printf("3 received package source: %lu, data_amount: %lu, emergency_code: %lu, "
-            "avg_temperature: %lu, max_temperature: %lu\n",
-          (unsigned long)packet.header.node_id, (unsigned long)packet.data_amount, (unsigned long)packet.emergency_code,
-          (unsigned long)packet.avg_temperature_value,
-          (unsigned long)packet.max_temperature_value);
-
+    
     //send acknowledgement of packet received
     struct packet_acknowledgement ack;
+    APP_LOG_INFO(log_ack_sent(node_type, packet.header.package_id, sender_addr));
     memset(&ack, 0, sizeof(ack));
     ack.header.packet_type = PACKET_TYPE_ACKNOWLEDGEMENT;
+    ack.header.node_id = node_id;
     ack.acked_seq = packet.header.package_id;
     simple_udp_sendto(&udp_conn, &ack, sizeof(ack), sender_addr);
     break;

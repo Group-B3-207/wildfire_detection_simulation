@@ -39,7 +39,7 @@ var MessageContainer = Java.type("org.contikios.cooja.dialogs.MessageContainer")
 *@return {ContikiMoteType}
 */
 function add_mote_type(source) {
-    /*
+    /* structure for windows users (everyone except martin) to run the script with wsl
     var src = new File("/home/susu/wildfire_detection_simulation/wildfire/" + source.base_name + ".c");
     */
     var src = new File("wildfire/" + source.base_name + ".c");

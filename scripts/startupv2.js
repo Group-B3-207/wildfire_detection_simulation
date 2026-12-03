@@ -3,7 +3,7 @@ load("scripts/utility/globals.js");
 load("scripts/utility/add_mote.js");
 load("scripts/utility/random.js");
 
-/*
+/*structure for windows users (everyone except martin) to run the script with wsl
 load("/home/susu/wildfire_detection_simulation/scripts/utility/modify_mote.js");
 load("/home/susu/wildfire_detection_simulation/scripts/utility/globals.js");
 load("/home/susu/wildfire_detection_simulation/scripts/utility/add_mote.js");
@@ -149,20 +149,21 @@ function main() {
 
     finalize_registry();
 
-    /*
+    /* structure for windows users (everyone except martin) to run the script with wsl
     var LOG_DIR = "/home/susu/wildfire_detection_simulation/headless_logs/";
     */
     log.log("Finalized registry\n");
-    let log_file = new File("headless_logs/cooja-" + RANDOM_SEED.toString() + ".log");
+    
     /*
     let log_file = new File(LOG_DIR + RANDOM_SEED.toString() + ".log");
     */
+    let log_file = new File("headless_logs/cooja-" + RANDOM_SEED.toString() + ".log");
     let log_writer = new FileWriter(log_file, false);
 
-    let info_log_file = new File(LOG_DIR + RANDOM_SEED.toString() + ".log");
     /*
-    let info_log_file = new File("headless_logs/cooja-info-" + RANDOM_SEED.toString() + ".log");
+    let info_log_file = new File(LOG_DIR + RANDOM_SEED.toString() + ".log");
     */
+    let info_log_file = new File("headless_logs/cooja-info-" + RANDOM_SEED.toString() + ".log");
     let info_log_writer = new FileWriter(info_log_file, false);
 
 

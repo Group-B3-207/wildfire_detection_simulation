@@ -19,6 +19,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include "helpers/ack_logger.h"
 
 #define ACK_TIMEOUT_S 3
 #define MAX_ATTEMPTS 3
@@ -97,7 +98,7 @@ static bool check_sensor(void) {
 
   if (temperature >= THRESHOLD_TEMPERATURE) {
 
-    log_sensor_threshold(node_type, temperature);
+    APP_LOG_INFO(log_sensor_threshold(node_type, temperature));
     emergency_code = SENSOR_EMRGENCY_CODE_THRESHOLD_TEMPERATURE;
   } else {
     return false;
@@ -121,7 +122,7 @@ static void send_sensor_package(const uip_ipaddr_t *dest_ipaddr) {
 
   const bool needs_ack = (emergency_code != SENSOR_EMERGENCY_CODE_NONE);
   
-  APP_LOG_INFO(log_sensor_package_sent(node_type, &out_data))
+  APP_LOG_INFO(log_sensor_package_sent(node_type, &out_data));
   simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
 
   if(needs_ack){
@@ -156,7 +157,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
 
   const struct packet_header *hdr = (const struct packet_header *)data;
 
-  /* ---- ACK ---- */
+  // ACK 
   if (hdr->packet_type == PACKET_TYPE_ACKNOWLEDGEMENT) {
     struct packet_acknowledgement ack;
 
@@ -168,7 +169,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     memcpy(&ack, data, sizeof(ack));
 
     if (waiting_for_ack && ack.acked_seq == pending_packet.header.package_id) {
-      printf("2 acknowledgement received\n");
+      APP_LOG_INFO(log_ack_received(node_type, ack.acked_seq));
       ack_received = true;
       process_poll(&wildfire_sensor_node);
     }
@@ -277,8 +278,6 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
     if (etimer_expired(&sensor_timer)) {
       etimer_reset(&sensor_timer);
 
-      printf("reach=%d joined=%d\n", NETSTACK_ROUTING.node_is_reachable(), joined_dag);
-
       {
         uint8_t sampling = ids_watchdog_sampling_active();
         if (sampling != ids_prev_sampling) {
@@ -316,12 +315,12 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
       } else if (etimer_expired(&ack_timer)) {
         if (attempts < MAX_ATTEMPTS && joined_dag) {
           attempts++;
-          printf("1 package retry: %u\n", attempts);
+          APP_LOG_INFO(log_packet_retry(node_type, pending_packet.header.package_id, attempts));
           simple_udp_sendto(&udp_conn, &pending_packet, sizeof(pending_packet),
                             &dest_ipaddr);
           etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
         } else {
-          printf("1 package lost attempts: %u\n", attempts);
+          APP_LOG_INFO(log_packet_lost(node_type, pending_packet.header.package_id, attempts));
           waiting_for_ack = false;
         }
       }
