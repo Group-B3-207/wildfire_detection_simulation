@@ -49,7 +49,7 @@ static uint16_t agg_count = 0;
 static int32_t time_offset = 0;
 
 /* ACK / retransmission state */
-static struct packet_sensor_data pending_packet;
+static struct packet_processed_data pending_packet;
 static bool waiting_for_ack = false;
 static bool ack_received = false;
 static uint8_t attempts = 0;
@@ -133,7 +133,7 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
 
   const bool needs_ack = (emergency_code != SENSOR_EMERGENCY_CODE_NONE);
   
-  APP_LOG_INFO(log_sensor_package_sent(node_type, &out_data));
+  APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
   simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
 
   if(needs_ack){
@@ -236,7 +236,8 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
   PROCESS_BEGIN();
 
-  simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, 0, udp_rx_callback);
+  simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT,
+                      udp_rx_callback);
 
   simple_udp_register(&ids_conn, IDS_PORT, NULL, IDS_PORT, ids_rx_callback);
 
@@ -311,7 +312,7 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
       /* Don't overwrite a packet that is still waiting for its ACK */
       if (emergency && joined_dag && !waiting_for_ack) {
 
-        send_sensor_package(&dest_ipaddr);
+        send_processed_package(&dest_ipaddr);
 
         etimer_set(&send_timer, random_send_interval());
       }
