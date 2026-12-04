@@ -2,6 +2,13 @@ load("scripts/utility/modify_mote.js");
 load("scripts/utility/globals.js");
 load("scripts/utility/add_mote.js");
 load("scripts/utility/random.js");
+
+/*structure for windows users (everyone except martin) to run the script with wsl
+load("/home/susu/wildfire_detection_simulation/scripts/utility/modify_mote.js");
+load("/home/susu/wildfire_detection_simulation/scripts/utility/globals.js");
+load("/home/susu/wildfire_detection_simulation/scripts/utility/add_mote.js");
+load("/home/susu/wildfire_detection_simulation/scripts/utility/random.js");
+*/
 //Timeout in simulation milliseconds, breaks if not constant number, so no * +, or variable
 TIMEOUT(3600000);
 var TIMEOUT_MS = 3600000;
@@ -21,7 +28,7 @@ var RANDOM_OFFSET_Y = TX_DISTANCE - 10;
 var MAX_ATTEMPTS = 100;
 
 //If malicious, then the chance that each occurs 
-var SINKHOLE_CHANCE = 0.07;
+var SINKHOLE_CHANCE = 0.00;
 
 //Cannot be both. Tested via generaing number between 0 and 1. 
 //If num < blackhole, then blackhole 
@@ -29,8 +36,8 @@ var SINKHOLE_CHANCE = 0.07;
 //If blackhole + selective < num, then none 
 //I.e. Selective is 0.3, blackhole is 0.2, num is 0.4, then selective as 0.2 < 0.4 < (0.2 + 0.3)
 //Blackhole is returned first, so lets say blackhole 1.0, selective 1.0, then always blackhole
-var SELECTIVE_FORWARDING_CHANCE = 0.08;
-var BLACKHOLE_CHANCE = 0.08;
+var SELECTIVE_FORWARDING_CHANCE = 0.00;
+var BLACKHOLE_CHANCE = 0.00;
 //
 
 function get_mote_distance(mote1, mote2) {
@@ -142,10 +149,20 @@ function main() {
 
     finalize_registry();
 
+    /* structure for windows users (everyone except martin) to run the script with wsl
+    var LOG_DIR = "/home/susu/wildfire_detection_simulation/headless_logs/";
+    */
     log.log("Finalized registry\n");
+    
+    /*
+    let log_file = new File(LOG_DIR + RANDOM_SEED.toString() + ".log");
+    */
     let log_file = new File("headless_logs/cooja-" + RANDOM_SEED.toString() + ".log");
     let log_writer = new FileWriter(log_file, false);
 
+    /*
+    let info_log_file = new File(LOG_DIR + RANDOM_SEED.toString() + ".log");
+    */
     let info_log_file = new File("headless_logs/cooja-info-" + RANDOM_SEED.toString() + ".log");
     let info_log_writer = new FileWriter(info_log_file, false);
 

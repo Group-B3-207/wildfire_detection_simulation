@@ -4,6 +4,7 @@
 #include "net/ipv6/simple-udp.h"
 #include "net/netstack.h"
 #include "net/routing/routing.h"
+#include "net/ipv6/uip.h"
 #include "os_wrappers/ids/ids_store.h"
 #include "os_wrappers/registry/node_registry.h"
 #include "uip.h"
@@ -14,6 +15,7 @@
 #include "sys/etimer.h"
 #include <stdbool.h>
 #include <string.h>
+#include "helpers/ack_logger.h"
 
 #include <stdio.h> /* For printf() */
 /*---------------------------------------------------------------------------*/
@@ -42,17 +44,25 @@ static void udp_rx_callback(struct simple_udp_connection *c,
 
   switch (header.packet_type) {
   case PACKET_TYPE_SENSOR:
-    printf("central server should not received sensor directly\n");
+    printf("central server should not receive sensor data directly\n");
     break;
-  case PACKET_TYPE_PROCESSED:
+  case PACKET_TYPE_PROCESSED:{
     struct packet_processed_data packet;
 
     memcpy(&packet, data, sizeof(packet));
 
-    // copy base station address
     APP_LOG_INFO(log_base_package_received(node_type, &packet));
-
+    
+    //send acknowledgement of packet received
+    struct packet_acknowledgement ack;
+    APP_LOG_INFO(log_ack_sent(node_type, packet.header.package_id, sender_addr));
+    memset(&ack, 0, sizeof(ack));
+    ack.header.packet_type = PACKET_TYPE_ACKNOWLEDGEMENT;
+    ack.header.node_id = node_id;
+    ack.acked_seq = packet.header.package_id;
+    simple_udp_sendto(&udp_conn, &ack, sizeof(ack), sender_addr);
     break;
+  }
   case PACKET_TYPE_IDS_REPORT: {
     struct packet_ids_report rep;
     if (datalen < sizeof(rep)) {

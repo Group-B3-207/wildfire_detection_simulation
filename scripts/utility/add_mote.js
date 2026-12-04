@@ -33,13 +33,15 @@ var File = Java.type("java.io.File");
 var FileWriter = Java.type("java.io.FileWriter");
 var MessageContainer = Java.type("org.contikios.cooja.dialogs.MessageContainer");
 
-
 /**
  * Base name is base name of file without .c, desc is the name the mote gets in cooja. Right now root, base and sensor are the only valid
- *@param {{base_name:string,desc:string}} source
- *@return {ContikiMoteType}
- */
+*@param {{base_name:string,desc:string}} source
+*@return {ContikiMoteType}
+*/
 function add_mote_type(source) {
+    /* structure for windows users (everyone except martin) to run the script with wsl
+    var src = new File("/home/susu/wildfire_detection_simulation/wildfire/" + source.base_name + ".c");
+    */
     var src = new File("wildfire/" + source.base_name + ".c");
 
     var type = new ContikiMoteType(gui);

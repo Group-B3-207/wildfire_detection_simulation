@@ -19,6 +19,10 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include "helpers/ack_logger.h"
+
+#define ACK_TIMEOUT_S 3
+#define MAX_ATTEMPTS 3
 
 PROCESS(wildfire_sensor_node, "Sensor node process");
 AUTOSTART_PROCESSES(&wildfire_sensor_node);
@@ -43,6 +47,14 @@ static uint32_t agg_sum = 0;
 static uint16_t agg_count = 0;
 
 static int32_t time_offset = 0;
+
+/* ACK / retransmission state */
+static struct packet_sensor_data pending_packet;
+static bool waiting_for_ack = false;
+static bool ack_received = false;
+static uint8_t attempts = 0;
+static struct etimer ack_timer;
+//static uint16_t next_seq = 0;
 
 __attribute__((unused)) static uint32_t synced_time(void) {
   return (uint32_t)((int32_t)clock_seconds() + time_offset);
@@ -93,7 +105,7 @@ static bool check_sensor(void) {
 
   if (temperature >= THRESHOLD_TEMPERATURE) {
 
-    log_sensor_threshold(node_type, temperature);
+    APP_LOG_INFO(log_sensor_threshold(node_type, temperature));
     emergency_code = SENSOR_EMRGENCY_CODE_THRESHOLD_TEMPERATURE;
   } else {
     return false;
@@ -119,10 +131,19 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   out_data.avg_temperature_value = (uint8_t)(agg_sum / agg_count);
   out_data.max_temperature_value = max_temperature;
 
-  APP_LOG_INFO(log_base_package_sent(node_type, &out_data))
-
+  const bool needs_ack = (emergency_code != SENSOR_EMERGENCY_CODE_NONE);
+  
+  APP_LOG_INFO(log_sensor_package_sent(node_type, &out_data));
   simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
 
+  if(needs_ack){
+    /* Start waiting for ACK; keep a copy for retransmission */
+    pending_packet = out_data;
+    attempts = 0;
+    waiting_for_ack = true;
+    ack_received = false;
+    etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
+  }
   const uip_ipaddr_t *parent = uip_ds6_defrt_choose();
   if (parent != NULL) {
     uint16_t parent_id = (parent->u8[14] << 8) | parent->u8[15];
@@ -137,7 +158,35 @@ static void udp_rx_callback(struct simple_udp_connection *c,
                             uint16_t sender_port,
                             const uip_ipaddr_t *receiver_addr,
                             uint16_t receiver_port, const uint8_t *data,
-                            uint16_t datalen) {}
+                            uint16_t datalen) {
+  printf("Received packet, len:%u\n", datalen);
+
+  if (datalen < sizeof(struct packet_header)) {
+    printf("Invalid packet\n");
+    return;
+  }
+
+  const struct packet_header *hdr = (const struct packet_header *)data;
+
+  // ACK 
+  if (hdr->packet_type == PACKET_TYPE_ACKNOWLEDGEMENT) {
+    struct packet_acknowledgement ack;
+
+    if (datalen != sizeof(ack)) {
+      printf("Invalid ACK length: %u\n", datalen);
+      return;
+    }
+
+    memcpy(&ack, data, sizeof(ack));
+
+    if (waiting_for_ack && ack.acked_seq == pending_packet.header.package_id) {
+      APP_LOG_INFO(log_ack_received(node_type, ack.acked_seq));
+      ack_received = true;
+      process_poll(&wildfire_sensor_node);
+    }
+    return;
+  }
+}
 
 static void ids_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *sender_addr,
@@ -187,8 +236,7 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
   PROCESS_BEGIN();
 
-  simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT,
-                      udp_rx_callback);
+  simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, 0, udp_rx_callback);
 
   simple_udp_register(&ids_conn, IDS_PORT, NULL, IDS_PORT, ids_rx_callback);
 
@@ -202,6 +250,7 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
   while (1) {
     PROCESS_WAIT_EVENT();
+
     if (attack_mode_updated) {
       APP_LOG_INFO(log_updated_modes(node_type, attack_modes))
       set_package_forwarding_callback(default_package_forward_callback);
@@ -259,14 +308,36 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
       emergency = check_sensor();
 
-      if (emergency && joined_dag) {
-        send_processed_package(&dest_ipaddr);
+      /* Don't overwrite a packet that is still waiting for its ACK */
+      if (emergency && joined_dag && !waiting_for_ack) {
+
+        send_sensor_package(&dest_ipaddr);
 
         etimer_set(&send_timer, random_send_interval());
       }
     }
 
-    if (etimer_expired(&send_timer)) {
+    /* ---- ACK handling / retransmission ---- */
+    if (waiting_for_ack) {
+      if (ack_received) {
+        waiting_for_ack = false;
+        ack_received = false;
+        etimer_stop(&ack_timer);
+      } else if (etimer_expired(&ack_timer)) {
+        if (attempts < MAX_ATTEMPTS && joined_dag) {
+          attempts++;
+          APP_LOG_INFO(log_packet_retry(node_type, pending_packet.header.package_id, attempts));
+          simple_udp_sendto(&udp_conn, &pending_packet, sizeof(pending_packet),
+                            &dest_ipaddr);
+          etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
+        } else {
+          APP_LOG_INFO(log_packet_lost(node_type, pending_packet.header.package_id, attempts));
+          waiting_for_ack = false;
+        }
+      }
+    }
+
+    if (etimer_expired(&send_timer) && !waiting_for_ack) {
       if (joined_dag) {
         send_processed_package(&dest_ipaddr);
       }
