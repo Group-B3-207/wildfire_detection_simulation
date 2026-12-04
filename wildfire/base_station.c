@@ -92,16 +92,11 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
             linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
 
   PROCESS_BEGIN();
-  set_package_forwarding_ctxt(&callback_ctxt);
-  set_package_forwarding_callback(base_station_package_forward_callback);
-
-  callback_ctxt.name = &wildfire_base_station;
-  callback_ctxt.mote_id = &node_id;
+  set_package_forwarding_callback(default_package_forward_callback);
 
   simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT, udp_rx_callback);
 
   etimer_set(&timer, CLOCK_SECOND * 10);
-  etimer_set(&callback_ctxt.timer, CLOCK_SECOND * TIMEOUT_BASE_STATION_SEND_S);
   etimer_set(&ids_timer, CLOCK_SECOND * IDS_REPORT_INTERVAL_S);
 
   while (1){
@@ -112,17 +107,15 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
 
     if (attack_mode_updated) {
       APP_LOG_DEBUG(log_updated_modes(node_type, attack_modes))
-      set_package_forwarding_callback(base_station_package_forward_callback);
+      set_package_forwarding_callback(default_package_forward_callback);
       set_sinkhole(false);
       set_version_attack(false);
       if (attack_modes[AttackModeBlackhole]) {
-        callback_ctxt.data_ready = false;
         set_package_forwarding_callback(black_hole_package_forward_callback);
       }
       if (attack_modes[AttackModeSelectiveForwarding]) {
-        callback_ctxt.data_ready = false;
         set_package_forwarding_callback(
-            selective_forwarding_package_forward_callback_base);
+            selective_forwarding_package_forward_callback_sensor);
       }
       if (attack_modes[AttackModeSinkhole]) {
         set_sinkhole(true);

@@ -43,6 +43,8 @@ static uint16_t node_id = 0;
 static uint8_t temperature = TEMPERATURE_INITIAL;
 static uint8_t max_temperature = TEMPERATURE_INITIAL;
 static enum SENSOR_EMERGENCY_CODE emergency_code = SENSOR_EMERGENCY_CODE_NONE;
+static uint32_t agg_sum = 0;
+static uint16_t agg_count = 0;
 
 static int32_t time_offset = 0;
 
@@ -87,6 +89,8 @@ static uint8_t random_walk(uint8_t value, uint8_t max) {
 static void reset_cycle(void) {
   max_temperature = temperature;
   emergency_code = SENSOR_EMERGENCY_CODE_NONE;
+  agg_sum = 0;
+  agg_count = 0;
 }
 
 static bool check_sensor(void) {
@@ -95,6 +99,9 @@ static bool check_sensor(void) {
   if (temperature > max_temperature) {
     max_temperature = temperature;
   }
+
+  agg_sum += temperature;
+  agg_count += 1;
 
   if (temperature >= THRESHOLD_TEMPERATURE) {
 
@@ -107,17 +114,21 @@ static bool check_sensor(void) {
   return true;
 }
 
-static void send_sensor_package(const uip_ipaddr_t *dest_ipaddr) {
+static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   if (attack_modes[AttackModeBlackhole]) {
     return;
   }
-  struct packet_sensor_data out_data;
+  if (agg_count == 0) {
+    return;
+  }
+  struct packet_processed_data out_data;
 
-  out_data.header.packet_type = PACKET_TYPE_SENSOR;
+  out_data.header.packet_type = PACKET_TYPE_PROCESSED;
   out_data.header.node_id = node_id;
   out_data.header.package_id = random_rand() % UINT16_MAX;
   out_data.emergency_code = emergency_code;
-  out_data.temperature_value = temperature;
+  out_data.data_amount = agg_count;
+  out_data.avg_temperature_value = (uint8_t)(agg_sum / agg_count);
   out_data.max_temperature_value = max_temperature;
 
   const bool needs_ack = (emergency_code != SENSOR_EMERGENCY_CODE_NONE);
@@ -328,7 +339,7 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
     if (etimer_expired(&send_timer) && !waiting_for_ack) {
       if (joined_dag) {
-        send_sensor_package(&dest_ipaddr);
+        send_processed_package(&dest_ipaddr);
       }
 
       etimer_set(&send_timer, random_send_interval());
