@@ -20,6 +20,7 @@ enum PACKET_TYPE {
   PACKET_TYPE_SENSOR = 0,
   PACKET_TYPE_PROCESSED = 1,
   PACKET_TYPE_IDS_REPORT = 2,
+  PACKET_TYPE_ACKNOWLEDGEMENT = 3,
 };
 
 enum SENSOR_EMERGENCY_CODE {
@@ -46,6 +47,11 @@ struct packet_processed_data {
   uint64_t data_amount;
   uint8_t avg_temperature_value;
   uint8_t max_temperature_value;
+};
+
+struct packet_acknowledgement {
+  struct packet_header header;
+  uint16_t acked_seq;
 };
 
 #define IDS_MAX_NBRS 10
