@@ -1,5 +1,6 @@
 #include "contiki.h"
 #include "helpers/common.h"
+#include "helpers/crypto.h"
 #include "helpers/logger.h"
 #include "net/ipv6/simple-udp.h"
 #include "net/netstack.h"
@@ -51,15 +52,34 @@ static void udp_rx_callback(struct simple_udp_connection *c,
 
     memcpy(&packet, data, sizeof(packet));
 
+    node_info_t info = registry_lookup(packet.header.node_id);
+    uint8_t *buf = (uint8_t *)&packet;
+    uint16_t hoff = sizeof(struct packet_header);
+    uint16_t aoff = offsetof(struct packet_processed_data, auth);
+    if (!info.present || crypto_tag(info.node_key, buf, aoff) != packet.auth) {
+      printf("AUTH FAIL: dropped processed packet claiming node %u\n",
+             packet.header.node_id);
+      break;
+    }
+    crypto_xor(info.node_key, packet.header.package_id, buf + hoff, aoff - hoff);
+
     APP_LOG_INFO(log_base_package_received(node_type, &packet));
-    
-    //send acknowledgement of packet received
+
     struct packet_acknowledgement ack;
     APP_LOG_INFO(log_ack_sent(node_type, packet.header.package_id, sender_addr));
     memset(&ack, 0, sizeof(ack));
     ack.header.packet_type = PACKET_TYPE_ACKNOWLEDGEMENT;
     ack.header.node_id = node_id;
+    ack.header.package_id = packet.header.package_id;
     ack.acked_seq = packet.header.package_id;
+    {
+      uint8_t *abuf = (uint8_t *)&ack;
+      uint16_t ahoff = sizeof(struct packet_header);
+      uint16_t aaoff = offsetof(struct packet_acknowledgement, auth);
+      crypto_xor(info.node_key, ack.header.package_id, abuf + ahoff,
+                 aaoff - ahoff);
+      ack.auth = crypto_tag(info.node_key, abuf, aaoff);
+    }
     simple_udp_sendto(&udp_conn, &ack, sizeof(ack), sender_addr);
     break;
   }

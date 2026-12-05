@@ -47,11 +47,13 @@ struct packet_processed_data {
   uint64_t data_amount;
   uint8_t avg_temperature_value;
   uint8_t max_temperature_value;
+  uint32_t auth;
 };
 
 struct packet_acknowledgement {
   struct packet_header header;
   uint16_t acked_seq;
+  uint32_t auth;
 };
 
 #define IDS_MAX_NBRS 10
