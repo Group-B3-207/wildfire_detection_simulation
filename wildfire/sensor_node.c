@@ -4,6 +4,7 @@
 #include "custom_standard_net/netstack.h"
 #include "custom_standard_net/routing/routing.h"
 #include "helpers/common.h"
+#include "helpers/crypto.h"
 #include "helpers/logger.h"
 #include "helpers/serial_parser.h"
 #include "net/ipv6/simple-udp.h"
@@ -132,18 +133,25 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   out_data.max_temperature_value = max_temperature;
 
   const bool needs_ack = (emergency_code != SENSOR_EMERGENCY_CODE_NONE);
-  
-  APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
-  simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
 
-  if(needs_ack){
-    /* Start waiting for ACK; keep a copy for retransmission */
+  APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
+
+  {
+    uint8_t *buf = (uint8_t *)&out_data;
+    uint16_t hoff = sizeof(struct packet_header);
+    uint16_t aoff = offsetof(struct packet_processed_data, auth);
+    crypto_xor(node_key, out_data.header.package_id, buf + hoff, aoff - hoff);
+    out_data.auth = crypto_tag(node_key, buf, aoff);
+  }
+
+  if (needs_ack) {
     pending_packet = out_data;
     attempts = 0;
     waiting_for_ack = true;
     ack_received = false;
     etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
   }
+  simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
   const uip_ipaddr_t *parent = uip_ds6_defrt_choose();
   if (parent != NULL) {
     uint16_t parent_id = (parent->u8[14] << 8) | parent->u8[15];
@@ -178,6 +186,17 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     }
 
     memcpy(&ack, data, sizeof(ack));
+
+    {
+      uint8_t *buf = (uint8_t *)&ack;
+      uint16_t hoff = sizeof(struct packet_header);
+      uint16_t aoff = offsetof(struct packet_acknowledgement, auth);
+      if (crypto_tag(node_key, buf, aoff) != ack.auth) {
+        printf("fake ACK dropped (bad auth)\n");
+        return;
+      }
+      crypto_xor(node_key, ack.header.package_id, buf + hoff, aoff - hoff);
+    }
 
     if (waiting_for_ack && ack.acked_seq == pending_packet.header.package_id) {
       APP_LOG_INFO(log_ack_received(node_type, ack.acked_seq));
