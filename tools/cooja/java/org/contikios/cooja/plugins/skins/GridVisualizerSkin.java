@@ -46,80 +46,76 @@ import org.contikios.cooja.plugins.VisualizerSkin;
  */
 @ClassDescription("10m background grid")
 public class GridVisualizerSkin implements VisualizerSkin {
-  private Visualizer visualizer;
+    private Visualizer visualizer;
 
-  @Override
-  public void setActive(Simulation simulation, Visualizer vis) {
-    this.visualizer = vis;
-  }
-
-  @Override
-  public void setInactive() {
-  }
-
-  @Override
-  public Color[] getColorOf(Mote mote) {
-    return null;
-  }
-
-  @Override
-  public void paintBeforeMotes(Graphics g) {
-
-    /* Background grid every 10 meters */
-    Position upperLeft = 
-      visualizer.transformPixelToPosition(-10, -10);
-    upperLeft.setCoordinates(
-        ((int)(upperLeft.getXCoordinate()/10))*10,
-        ((int)(upperLeft.getYCoordinate()/10))*10,
-        0);
-    Position lowerRight = 
-      visualizer.transformPixelToPosition(visualizer.getWidth(), visualizer.getHeight());
-    lowerRight.setCoordinates(
-        ((int)(lowerRight.getXCoordinate()/10))*10,
-        ((int)(lowerRight.getYCoordinate()/10))*10,
-        0);
-
-    if ((lowerRight.getXCoordinate() - upperLeft.getXCoordinate())/10.0 < 200 &&
-        (lowerRight.getYCoordinate() - upperLeft.getYCoordinate())/10.0 < 200) {
-      /* X axis */
-      for (double x = upperLeft.getXCoordinate(); x <= lowerRight.getXCoordinate(); x += 10.0) {
-        int pixel = visualizer.transformPositionToPixel(x, 0, 0).x;
-        if (x % 100 == 0) {
-          g.setColor(Color.GRAY);
-        } else {
-          g.setColor(Color.LIGHT_GRAY);
-        }
-        g.drawLine(
-            pixel,
-            0,
-            pixel,
-            visualizer.getHeight()
-        );
-      }
-      /* Y axis */
-      for (double y = upperLeft.getYCoordinate(); y <= lowerRight.getYCoordinate(); y += 10.0) {
-        int pixel = visualizer.transformPositionToPixel(0, y, 0).y;
-        if (y % 100 == 0) {
-          g.setColor(Color.GRAY);
-        } else {
-          g.setColor(Color.LIGHT_GRAY);
-        }
-        g.drawLine(
-            0,
-            pixel,
-            visualizer.getWidth(),
-            pixel
-        );
-      }
+    @Override
+    public void setActive(Simulation simulation, Visualizer vis) {
+        this.visualizer = vis;
     }
-  }
 
-  @Override
-  public void paintAfterMotes(Graphics g) {
-  }
+    @Override
+    public void setInactive() {
+    }
 
-  @Override
-  public Visualizer getVisualizer() {
-    return visualizer;
-  }
+    @Override
+    public Color[] getColorOf(Mote mote) {
+        return null;
+    }
+
+    @Override
+    public void paintBeforeMotes(Graphics g) {
+
+        /* Background grid every 10 meters */
+        Position upperLeft = visualizer.transformPixelToPosition(-10, -10);
+        upperLeft.setCoordinates(
+                ((int) (upperLeft.getXCoordinate() / 10)) * 10,
+                ((int) (upperLeft.getYCoordinate() / 10)) * 10,
+                0);
+        Position lowerRight = visualizer.transformPixelToPosition(visualizer.getWidth(), visualizer.getHeight());
+        lowerRight.setCoordinates(
+                ((int) (lowerRight.getXCoordinate() / 10)) * 10,
+                ((int) (lowerRight.getYCoordinate() / 10)) * 10,
+                0);
+
+        if ((lowerRight.getXCoordinate() - upperLeft.getXCoordinate()) / 10.0 < 200 &&
+                (lowerRight.getYCoordinate() - upperLeft.getYCoordinate()) / 10.0 < 200) {
+            /* X axis */
+            for (double x = upperLeft.getXCoordinate(); x <= lowerRight.getXCoordinate(); x += 10.0) {
+                int pixel = visualizer.transformPositionToPixel(x, 0, 0).x;
+                if (x % 100 == 0) {
+                    g.setColor(Color.GRAY);
+                } else {
+                    g.setColor(Color.LIGHT_GRAY);
+                }
+                g.drawLine(
+                        pixel,
+                        0,
+                        pixel,
+                        visualizer.getHeight());
+            }
+            /* Y axis */
+            for (double y = upperLeft.getYCoordinate(); y <= lowerRight.getYCoordinate(); y += 10.0) {
+                int pixel = visualizer.transformPositionToPixel(0, y, 0).y;
+                if (y % 100 == 0) {
+                    g.setColor(Color.GRAY);
+                } else {
+                    g.setColor(Color.LIGHT_GRAY);
+                }
+                g.drawLine(
+                        0,
+                        pixel,
+                        visualizer.getWidth(),
+                        pixel);
+            }
+        }
+    }
+
+    @Override
+    public void paintAfterMotes(Graphics g) {
+    }
+
+    @Override
+    public Visualizer getVisualizer() {
+        return visualizer;
+    }
 }

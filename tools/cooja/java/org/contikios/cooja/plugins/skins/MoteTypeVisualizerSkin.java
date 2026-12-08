@@ -50,81 +50,83 @@ import org.contikios.cooja.plugins.VisualizerSkin;
  */
 @ClassDescription("Mote type")
 public class MoteTypeVisualizerSkin implements VisualizerSkin {
-  private Simulation simulation;
-  private Visualizer visualizer;
+    private Simulation simulation;
+    private Visualizer visualizer;
 
-  private static final Color[][] COLORS = {
-    new Color[] {Color.GREEN},
-    new Color[] {Color.ORANGE},
-    new Color[] {Color.MAGENTA},
-    new Color[] {Color.YELLOW},
-    new Color[] {Color.CYAN},
-    new Color[] {Color.BLUE},
-    new Color[] {Color.RED},
-  };
-  
-  @Override
-  public void setActive(Simulation simulation, Visualizer vis) {
-    this.simulation = simulation;
-    this.visualizer = vis;
+    private static final Color[][] COLORS = {
+            new Color[] { Color.GREEN },
+            new Color[] { Color.ORANGE },
+            new Color[] { Color.MAGENTA },
+            new Color[] { Color.YELLOW },
+            new Color[] { Color.CYAN },
+            new Color[] { Color.BLUE },
+            new Color[] { Color.RED },
+    };
 
-    /* Register menu actions */
-    visualizer.registerMoteMenuAction(DeleteAllAction.class);
-  }
-
-  @Override
-  public void setInactive() {
-    /* Unregister menu actions */
-    visualizer.unregisterMoteMenuAction(DeleteAllAction.class);
-  }
-
-  @Override
-  public Color[] getColorOf(Mote mote) {
-    MoteType[] types = simulation.getMoteTypes();
-    MoteType type = mote.getType();
-    for (int i=0; i < COLORS.length; i++) {
-      if (types[i] == type) {
-        return COLORS[i];
-      }
-    }
-    return null;
-  }
-
-  @Override
-  public void paintBeforeMotes(Graphics g) {
-  }
-
-  @Override
-  public void paintAfterMotes(Graphics g) {
-  }
-
-  public static class DeleteAllAction implements MoteMenuAction {
     @Override
-    public boolean isEnabled(Visualizer visualizer, Mote mote) {
-      return true;
+    public void setActive(Simulation simulation, Visualizer vis) {
+        this.simulation = simulation;
+        this.visualizer = vis;
+
+        /* Register menu actions */
+        visualizer.registerMoteMenuAction(DeleteAllAction.class);
     }
 
     @Override
-    public String getDescription(Visualizer visualizer, Mote mote) {
-      return "Delete all motes of type: " + mote.getType().getDescription();
+    public void setInactive() {
+        /* Unregister menu actions */
+        visualizer.unregisterMoteMenuAction(DeleteAllAction.class);
     }
 
     @Override
-    public void doAction(Visualizer visualizer, Mote mote) {
-      /* Remove all motes of this type */
-      /* TODO Confirm? */
-      Simulation simulation = mote.getSimulation();
-      Mote[] motes = simulation.getMotes();
-      for (Mote m: motes) {
-        if (m.getType() == mote.getType()) {
-          simulation.removeMote(m);
+    public Color[] getColorOf(Mote mote) {
+        MoteType[] types = simulation.getMoteTypes();
+        MoteType type = mote.getType();
+        System.out.println("Identifier: " + type.getIdentifier());
+        System.out.println("Description: " + type.getDescription());
+        for (int i = 0; i < COLORS.length; i++) {
+            if (types[i] == type) {
+                return COLORS[i];
+            }
         }
-      }
+        return null;
     }
-  }
 
-  @Override
-  public Visualizer getVisualizer() {
-    return visualizer;
-  }
+    @Override
+    public void paintBeforeMotes(Graphics g) {
+    }
+
+    @Override
+    public void paintAfterMotes(Graphics g) {
+    }
+
+    public static class DeleteAllAction implements MoteMenuAction {
+        @Override
+        public boolean isEnabled(Visualizer visualizer, Mote mote) {
+            return true;
+        }
+
+        @Override
+        public String getDescription(Visualizer visualizer, Mote mote) {
+            return "Delete all motes of type: " + mote.getType().getDescription();
+        }
+
+        @Override
+        public void doAction(Visualizer visualizer, Mote mote) {
+            /* Remove all motes of this type */
+            /* TODO Confirm? */
+            Simulation simulation = mote.getSimulation();
+            Mote[] motes = simulation.getMotes();
+            for (Mote m : motes) {
+                if (m.getType() == mote.getType()) {
+                    simulation.removeMote(m);
+                }
+            }
+        }
+    }
+
+    @Override
+    public Visualizer getVisualizer() {
+        return visualizer;
+    }
 }

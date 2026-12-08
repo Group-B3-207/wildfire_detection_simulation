@@ -1,0 +1,58 @@
+#ifndef COMMON_H
+#define COMMON_H
+#include "serial_parser.h"
+#include <float.h>
+#include <stdbool.h>
+#include <stdint.h>
+
+extern bool attack_mode_updated;
+extern bool attack_modes[AttackModeAmount];
+
+extern enum MOTE_TYPE node_type;
+
+enum MOTE_TYPE {
+  MOTE_TYPE_CENTRAL_SERVER = 0,
+  MOTE_TYPE_BASE_STATION = 1,
+  MOTE_TYPE_SENSOR_NODE = 2,
+};
+
+enum PACKET_TYPE {
+  PACKET_TYPE_SENSOR = 0,
+  PACKET_TYPE_PROCESSED = 1,
+};
+
+enum SENSOR_EMERGENCY_CODE {
+  SENSOR_EMERGENCY_CODE_NONE = 0,
+  SENSOR_EMRGENCY_CODE_THRESHOLD_TEMPERATURE = 1,
+};
+
+struct packet_header {
+  enum PACKET_TYPE packet_type;
+  uint16_t node_id;
+  uint16_t package_id;
+};
+
+struct packet_sensor_data {
+  struct packet_header header;
+  enum SENSOR_EMERGENCY_CODE emergency_code;
+  uint8_t temperature_value;
+  uint8_t max_temperature_value;
+};
+
+struct packet_processed_data {
+  struct packet_header header;
+  enum SENSOR_EMERGENCY_CODE emergency_code;
+  uint64_t data_amount;
+  uint8_t avg_temperature_value;
+  uint8_t max_temperature_value;
+};
+
+#define UDP_CLIENT_PORT 8765
+#define UDP_SERVER_PORT 5678
+
+#define TIMEOUT_SENSOR_SEND_S 60
+#define TIMEOUT_BASE_STATION_SEND_S 300
+#define TIMEOUT_BASE_STATION_WAIT_S 100
+#define TIMEOUT_CENTRAL_SERVER_WAIT_S 400
+
+#endif

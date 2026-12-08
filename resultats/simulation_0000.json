@@ -1,0 +1,23 @@
+{
+  "duration_seconds": 25070,
+  "base_station": 1,
+  "seed": 1983079528,
+  "sensors": 20,
+  "attackers": [
+    {
+      "node": 14,
+      "type": "selective_forwarding",
+      "attack_start": 7941
+    },
+    {
+      "node": 7,
+      "type": "blackhole",
+      "attack_start": 5230
+    },
+    {
+      "node": 11,
+      "type": "blackhole",
+      "attack_start": 13477
+    }
+  ]
+}

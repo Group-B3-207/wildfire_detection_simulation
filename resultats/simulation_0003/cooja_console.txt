@@ -1,0 +1,19 @@
+[32mINFO  [main] [Cooja.java:1184] - Loading /mnt/c/Users/janro/Simulator_pbl/github_merged/wildfire_detection_simulation-master/.workers/worker_3/simulacio.csc random seed: 892222468[0;39m
+> make -j8 central_server.cooja TARGET=cooja
+fatal: not a git repository: '..//.git'
+  LD        build/cooja/central_server.cooja
+Could not find syms
+[32mINFO  [main] [LogScriptEngine.java:234] - Script timeout in 400000000 ms[0;39m
+> make -j8 central_server.cooja TARGET=cooja
+fatal: not a git repository: '..//.git'
+  LD        build/cooja/central_server.cooja
+> make -j8 base_station.cooja TARGET=cooja
+fatal: not a git repository: '..//.git'
+  LD        build/cooja/base_station.cooja
+> make -j8 sensor_node.cooja TARGET=cooja
+fatal: not a git repository: '..//.git'
+  LD        build/cooja/sensor_node.cooja
+[32mINFO  [sim] [LogScriptEngine.java:329] -  5% completed, 1245.8 sec remaining[0;39m
+[32mINFO  [sim] [Simulation.java:532] - Runtime: 70608 ms. Simulated time: 24609424 ms. Speedup: 348.5359166100159[0;39m
+[32mINFO  [main] [Cooja.java:1211] - TEST OK
+[0;39m

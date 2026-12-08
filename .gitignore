@@ -44,3 +44,13 @@ COOJA.testlog
 summary
 tests/18-coap-lwm2m/Californium.properties
 tests/18-coap-lwm2m/leshan-server-demo*.jar
+
+# Local files that should not be pushed
+wildfire_detection_simulation-master.rar
+.workers/
+tools/cooja/bin/
+tools/cooja/.classpath
+tools/cooja/.factorypath
+tools/cooja/.project
+tools/cooja/.settings/
+.ipynb_checkpoints/
