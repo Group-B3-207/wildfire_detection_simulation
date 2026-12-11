@@ -16,6 +16,13 @@ enum MOTE_TYPE {
   MOTE_TYPE_SENSOR_NODE = 2,
 };
 
+#define ROUTE_MAX_LEN 8
+
+typedef struct {
+  uint8_t ids[ROUTE_MAX_LEN];
+  uint8_t len;
+} route_t;
+
 enum PACKET_TYPE {
   PACKET_TYPE_SENSOR = 0,
   PACKET_TYPE_PROCESSED = 1,

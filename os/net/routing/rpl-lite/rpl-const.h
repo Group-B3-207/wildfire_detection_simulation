@@ -112,6 +112,7 @@
 #define RPL_OPTION_SOLICITED_INFO        7
 #define RPL_OPTION_PREFIX_INFO           8
 #define RPL_OPTION_TARGET_DESC           9
+#define RPL_OPTION_ROUTE_VECTOR          0xC8
 
 /*
  * Smallest size, in bytes, of a target or transit information option,

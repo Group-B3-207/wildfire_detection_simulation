@@ -66,6 +66,9 @@
 #define RPL_DIO_MOP_MASK 0x38
 #define RPL_DIO_PREFERENCE_MASK 0x07
 
+void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len);
+const route_t *route_get_own(void);
+
 uint16_t node_rank = RPL_MIN_HOPRANKINC;
 bool sinkhole_active = false;
 
@@ -359,6 +362,13 @@ static void dio_input(void) {
       /* 32-bit reserved at i + 12 */
       memcpy(&dio.prefix_info.prefix, &buffer[i + 16], 16);
       break;
+    case RPL_OPTION_ROUTE_VECTOR: {
+      uint8_t sender_id = from.u8[15];
+      uint8_t route_len = buffer[i + 1];
+      const uint8_t *route_ids = &buffer[i + 2];
+      route_note_parent_dio(sender_id, route_ids, route_len);
+      break;
+    }
     default:
       LOG_WARN("dio_input: unsupported suboption type in DIO: %u, discard\n",
                (unsigned)subopt_type);
@@ -488,6 +498,15 @@ void rpl_icmp6_dio_output(uip_ipaddr_t *uc_addr) {
     pos += 4;
     memcpy(&buffer[pos], &curr_instance.dag.prefix_info.prefix, 16);
     pos += 16;
+  }
+
+  if (node_type != MOTE_TYPE_CENTRAL_SERVER) {
+    const route_t *r;
+    r = route_get_own();
+    buffer[pos++] = RPL_OPTION_ROUTE_VECTOR;
+    buffer[pos++] = r->len;
+    memcpy(buffer + pos, r->ids, r->len);
+    pos += r->len;
   }
 
   if (!rpl_get_leaf_only()) {
