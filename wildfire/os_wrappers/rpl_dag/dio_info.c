@@ -8,6 +8,56 @@ int get_neighbor_id(rpl_nbr_t *parent);
 
 static route_t own_route;
 
+#define NBR_ROUTE_TABLE_SIZE 16
+
+typedef struct {
+  uint8_t id;
+  route_t route;
+} nbr_route_entry_t;
+
+static nbr_route_entry_t nbr_route_table[NBR_ROUTE_TABLE_SIZE];
+
+// Lookup the route of a neighbor with the given id
+static nbr_route_entry_t *nbr_route_lookup(uint8_t id) {
+  uint8_t i;
+  for (i = 0; i < NBR_ROUTE_TABLE_SIZE; i++) {
+    if (nbr_route_table[i].id == id) {
+      return &nbr_route_table[i];
+    }
+  }
+  return NULL;
+}
+
+// save or update the route of a neighbor with the given id
+static void nbr_route_store(uint8_t id, const uint8_t *ids, uint8_t len) {
+  nbr_route_entry_t *e;
+  uint8_t i;
+
+  if (id == 0) {
+    return;
+  }
+  // check if the neighbor already has a route entry
+  e = nbr_route_lookup(id);
+  // if not found, find an empty slot to store the new route
+  if (e == NULL) {
+    for (i = 0; i < NBR_ROUTE_TABLE_SIZE; i++) {
+      if (nbr_route_table[i].id == 0) {
+        e = &nbr_route_table[i];
+        break;
+      }
+    }
+  }
+  if (e == NULL) {
+    return;
+  }
+  if (len > ROUTE_MAX_LEN) {
+    len = ROUTE_MAX_LEN;
+  }
+  e->id = id;
+  memcpy(e->route.ids, ids, len);
+  e->route.len = len;
+}
+
 static void route_print(void) {
   uint8_t k;
   printf("[ROUTE]: len=%u route=[", own_route.len);
@@ -25,7 +75,10 @@ void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len) {
   if (node_type != MOTE_TYPE_SENSOR_NODE) {
     return;
   }
-  // check if the sender is our parent 
+
+  nbr_route_store(sender_id, ids, len);
+
+  // check if the sender is our parent
   parent = curr_instance.dag.preferred_parent;
   if (parent == NULL || sender_id != (uint8_t)get_neighbor_id(parent)) {
     return;
@@ -51,6 +104,23 @@ void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len) {
 
 const route_t *route_get_own(void) {
   return &own_route;
+}
+
+const route_t *route_of_neighbor(uint8_t id) {
+  nbr_route_entry_t *e = nbr_route_lookup(id);
+  return e != NULL ? &e->route : NULL;
+}
+
+uint8_t neighbor_parent_count(uint8_t id) {
+  uint8_t i;
+  uint8_t count = 0;
+  for (i = 0; i < NBR_ROUTE_TABLE_SIZE; i++) {
+    if (nbr_route_table[i].id != 0 && nbr_route_table[i].route.len > 0 &&
+        nbr_route_table[i].route.ids[nbr_route_table[i].route.len - 1] == id) {
+      count++;
+    }
+  }
+  return count;
 }
 
 #define SINKHOLE_INSIST_INTERVAL (5 * 60 * CLOCK_SECOND)   /* 5 min */
