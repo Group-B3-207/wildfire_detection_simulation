@@ -44,6 +44,7 @@
  *               George Oikonomou <oikonomou@users.sourceforge.net> (multicast)
  */
 
+#include "common.h"
 #include "lib/random.h"
 #include "net/ipv6/uip-icmp6.h"
 #include "net/packetbuf.h"
@@ -65,6 +66,8 @@
 #define RPL_DIO_PREFERENCE_MASK 0x07
 uint8_t sinkhole_active = 0;
 uint16_t custom_dag_rank = 300;
+void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len);
+const route_t *route_get_own(void);
 /*---------------------------------------------------------------------------*/
 static void dis_input(void);
 static void dio_input(void);
@@ -354,6 +357,14 @@ static void dio_input(void) {
       /* 32-bit reserved at i + 12 */
       memcpy(&dio.prefix_info.prefix, &buffer[i + 16], 16);
       break;
+      
+    case RPL_OPTION_ROUTE_VECTOR: {
+      uint8_t sender_id = from.u8[15]; // senders id
+      uint8_t route_len = buffer[i + 1]; // length of the route vector
+      const uint8_t *route_ids = &buffer[i + 2]; // start of the route vector
+      route_note_parent_dio(sender_id, route_ids, route_len); // process the route vector
+      break;
+    }
     default:
       LOG_WARN("dio_input: unsupported suboption type in DIO: %u, discard\n",
                (unsigned)subopt_type);
@@ -480,6 +491,16 @@ void rpl_icmp6_dio_output(uip_ipaddr_t *uc_addr) {
     pos += 4;
     memcpy(&buffer[pos], &curr_instance.dag.prefix_info.prefix, 16);
     pos += 16;
+  }
+
+  // Add the route vector option if the node is not a central server
+  if (node_type != MOTE_TYPE_CENTRAL_SERVER) {
+    const route_t *r;
+    r = route_get_own(); // Get the route to the node itself
+    buffer[pos++] = RPL_OPTION_ROUTE_VECTOR;
+    buffer[pos++] = r->len;
+    memcpy(buffer + pos, r->ids, r->len); // Copy the route IDs into the buffer
+    pos += r->len;
   }
 
   if (!rpl_get_leaf_only()) {
