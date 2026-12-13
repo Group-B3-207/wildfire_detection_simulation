@@ -135,6 +135,18 @@ static void route_update_backup(void) {
   }
 }
 
+static uint8_t route_has_dup(const route_t *r) {
+  uint8_t i, j;
+  for (i = 0; i < r->len; i++) {
+    for (j = i + 1; j < r->len; j++) {
+      if (r->ids[i] == r->ids[j]) {
+        return 1;
+      }
+    }
+  }
+  return 0;
+}
+
 // 
 void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len) {
   rpl_nbr_t *parent;
@@ -162,6 +174,10 @@ void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len) {
   memcpy(nr.ids, ids, n); 
   nr.ids[n] = sender_id;
   nr.len = n + 1;
+
+  if (route_has_dup(&nr)) {
+    return;
+  }
 
   // check if the new route is different from our current route
   if (nr.len != own_route.len ||
