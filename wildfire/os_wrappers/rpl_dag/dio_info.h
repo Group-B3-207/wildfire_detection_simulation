@@ -18,4 +18,10 @@ void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len);
 
 const route_t *route_get_own(void);
 
+const route_t *route_of_neighbor(uint8_t id);
+
+uint8_t neighbor_parent_count(uint8_t id);
+
+uint8_t route_get_backup_id(void);
+
 #endif

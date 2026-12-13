@@ -193,6 +193,18 @@ static int within_hysteresis(rpl_nbr_t *nbr) {
   return within_rank_hysteresis && within_time_hysteresis;
 }
 /*---------------------------------------------------------------------------*/
+#define DIVERSITY_PENALTY 100
+
+int get_neighbor_id(rpl_nbr_t *parent);
+uint8_t neighbor_parent_count(uint8_t id);
+
+static uint16_t diverse_path_cost(rpl_nbr_t *nbr) {
+  uint32_t cost = nbr_path_cost(nbr);
+  cost += (uint32_t)DIVERSITY_PENALTY *
+          neighbor_parent_count((uint8_t)get_neighbor_id(nbr));
+  return (uint16_t)MIN(cost, 0xffff);
+}
+
 static rpl_nbr_t *best_parent(rpl_nbr_t *nbr1, rpl_nbr_t *nbr2) {
   int nbr1_is_acceptable;
   int nbr2_is_acceptable;
@@ -217,7 +229,7 @@ static rpl_nbr_t *best_parent(rpl_nbr_t *nbr1, rpl_nbr_t *nbr2) {
     return nbr2;
   }
 
-  return nbr_path_cost(nbr1) < nbr_path_cost(nbr2) ? nbr1 : nbr2;
+  return diverse_path_cost(nbr1) < diverse_path_cost(nbr2) ? nbr1 : nbr2;
 }
 /*---------------------------------------------------------------------------*/
 #if !RPL_WITH_MC
