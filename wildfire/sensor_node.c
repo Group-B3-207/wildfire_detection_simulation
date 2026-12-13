@@ -30,6 +30,8 @@ AUTOSTART_PROCESSES(&wildfire_sensor_node);
 
 #define SENSOR_CHECK_INTERVAL_S 10
 
+#define SENSOR_SEND_MAX_S (10 * 60)
+
 #define TEMPERATURE_INITIAL 25
 #define TEMPERATURE_MAX 100
 #define HUMIDITY_INITIAL 50
@@ -235,7 +237,7 @@ static void ids_broadcast_accusation(uint16_t suspect_id) {
 }
 
 static clock_time_t random_send_interval(void) {
-  return CLOCK_SECOND * (1 + random_rand() % TIMEOUT_SENSOR_SEND_S);
+  return CLOCK_SECOND * (random_rand() % (SENSOR_SEND_MAX_S + 1));
 }
 
 PROCESS_THREAD(wildfire_sensor_node, ev, data) {
