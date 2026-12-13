@@ -209,6 +209,22 @@ uint8_t route_get_backup_id(void) {
   return backup_parent_id;
 }
 
+// get the IP address of the backup parent, if it exists
+const uip_ipaddr_t *route_get_backup_ipaddr(void) {
+  rpl_nbr_t *nbr;
+  if (backup_parent_id == 0) {
+    return NULL;
+  }
+  for (nbr = nbr_table_head(rpl_neighbors); nbr != NULL;
+       nbr = nbr_table_next(rpl_neighbors, nbr)) {
+    const linkaddr_t *ll = rpl_neighbor_get_lladdr(nbr);
+    if (ll != NULL && (uint8_t)ll->u8[LINKADDR_SIZE - 1] == backup_parent_id) {
+      return rpl_neighbor_get_ipaddr(nbr);
+    }
+  }
+  return NULL;
+}
+
 const route_t *route_of_neighbor(uint8_t id) {
   nbr_route_entry_t *e = nbr_route_lookup(id);
   return e != NULL ? &e->route : NULL;
