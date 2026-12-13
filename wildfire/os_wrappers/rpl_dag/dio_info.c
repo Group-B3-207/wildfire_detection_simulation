@@ -5,6 +5,7 @@
 
 void rpl_timers_dio_reset(const char *str);
 int get_neighbor_id(rpl_nbr_t *parent);
+static uint8_t route_has_dup(const route_t *r);
 
 static route_t own_route;
 
@@ -100,6 +101,9 @@ static void route_update_backup(void) {
   uint8_t best_id = 0;
   uint8_t pref_id;
   uint16_t best_ov = 0xffff;
+  route_t best_route;
+
+  best_route.len = 0;
 
   if (own_route.len > 0) {
     pref_id = own_route.ids[own_route.len - 1]; //my parent = last of my route
@@ -121,17 +125,26 @@ static void route_update_backup(void) {
       cand = nbr_route_table[i].route;
       cand.ids[cand.len] = id;
       cand.len++;
+      if (route_has_dup(&cand)) {
+        continue;
+      }
       ov = route_overlap(&cand, &own_route); // how much it shares with MY route
       if (ov < best_ov) { //  // least similar so far?
         best_ov = ov;
         best_id = id;
+        best_route = cand;
       }
     }
   }
 
   if (best_id != backup_parent_id) {
+    uint8_t k;
     backup_parent_id = best_id;
-    printf("[BACKUP]: parent=%u\n", backup_parent_id);
+    printf("[BACKUP]: parent=%u route=[", backup_parent_id);
+    for (k = 0; k < best_route.len; k++) {
+      printf("%u%s", best_route.ids[k], (k + 1 < best_route.len) ? "," : "");
+    }
+    printf("]\n");
   }
 }
 
