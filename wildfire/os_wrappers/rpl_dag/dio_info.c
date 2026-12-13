@@ -67,6 +67,75 @@ static void route_print(void) {
   printf("]\n");
 }
 
+#define BASE_PENALTY 10
+
+static uint8_t backup_parent_id;
+
+//check if the id is in the route
+static uint8_t id_in_route(const route_t *r, uint8_t id) {
+  uint8_t i;
+  for (i = 0; i < r->len; i++) {
+    if (r->ids[i] == id) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+// check how much nodes are in both routes
+static uint16_t route_overlap(const route_t *a, const route_t *b) {
+  uint16_t score = 0;
+  uint8_t i;
+  for (i = 0; i < a->len; i++) {
+    if (id_in_route(b, a->ids[i])) {
+      score += (i == 0) ? BASE_PENALTY : 1;
+    }
+  }
+  return score;
+}
+
+
+static void route_update_backup(void) {
+  uint8_t i;
+  uint8_t best_id = 0;
+  uint8_t pref_id;
+  uint16_t best_ov = 0xffff;
+
+  if (own_route.len > 0) {
+    pref_id = own_route.ids[own_route.len - 1]; //my parent = last of my route
+
+    // loop with 3 filters
+    for (i = 0; i < NBR_ROUTE_TABLE_SIZE; i++) {
+      route_t cand;
+      uint16_t ov;
+      uint8_t id = nbr_route_table[i].id;
+      if (id == 0 || id == pref_id) { // 1 empty slot or my parent
+        continue;
+      }
+      if (nbr_route_table[i].route.len + 1 > own_route.len) { // 2 deeper than me
+        continue;
+      }
+      if (nbr_route_table[i].route.len >= ROUTE_MAX_LEN) {  // 3 no room for its id
+        continue;
+      }
+      cand = nbr_route_table[i].route;
+      cand.ids[cand.len] = id;
+      cand.len++;
+      ov = route_overlap(&cand, &own_route); // how much it shares with MY route
+      if (ov < best_ov) { //  // least similar so far?
+        best_ov = ov;
+        best_id = id;
+      }
+    }
+  }
+
+  if (best_id != backup_parent_id) {
+    backup_parent_id = best_id;
+    printf("[BACKUP]: parent=%u\n", backup_parent_id);
+  }
+}
+
+// 
 void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len) {
   rpl_nbr_t *parent;
   route_t nr;
@@ -77,6 +146,7 @@ void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len) {
   }
 
   nbr_route_store(sender_id, ids, len);
+  route_update_backup();
 
   // check if the sender is our parent
   parent = curr_instance.dag.preferred_parent;
@@ -88,8 +158,8 @@ void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len) {
   if (n > ROUTE_MAX_LEN - 1) {
     n = ROUTE_MAX_LEN - 1;
   }
-  // add our own id to the end of the route
-  memcpy(nr.ids, ids, n);
+  
+  memcpy(nr.ids, ids, n); 
   nr.ids[n] = sender_id;
   nr.len = n + 1;
 
@@ -104,6 +174,10 @@ void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len) {
 
 const route_t *route_get_own(void) {
   return &own_route;
+}
+
+uint8_t route_get_backup_id(void) {
+  return backup_parent_id;
 }
 
 const route_t *route_of_neighbor(uint8_t id) {

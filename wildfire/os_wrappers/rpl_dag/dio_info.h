@@ -22,4 +22,6 @@ const route_t *route_of_neighbor(uint8_t id);
 
 uint8_t neighbor_parent_count(uint8_t id);
 
+uint8_t route_get_backup_id(void);
+
 #endif
