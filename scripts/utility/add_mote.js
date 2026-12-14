@@ -96,7 +96,7 @@ var AttackModeAmount = 5;
 /**
  *
  *@param {ContikiMoteType} mote_type - The type of mote to add, gotten from add mote type
- *@param {{x:number,y:number}} cord - Cordinate to add mote to simulation
+ *@param {{x:number,y:number,type:number,mote:null|Mote}} cord - Cordinate to add mote to simulation
  *@param {{sinkhole:bool,forwarding:number}} malicious_active- Structure of which malicious modes to activate 
  */
 
@@ -149,6 +149,7 @@ function add_mote_simulation(mote_type, cord, malicious_active = {}) {
 
     total_motes += 1;
     sim.addMote(mote);
+    cord.mote = mote;
     return cord;
 }
 
