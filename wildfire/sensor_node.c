@@ -21,6 +21,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include "helpers/ack_logger.h"
+#include <string.h>
 
 #define ACK_TIMEOUT_S 3
 #define MAX_ATTEMPTS 3
@@ -144,6 +145,7 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
     return;
   }
   struct packet_processed_data out_data;
+  memset(&out_data, 0, sizeof(out_data));
 
   out_data.header.packet_type = PACKET_TYPE_PROCESSED;
   out_data.header.node_id = node_id;
@@ -152,9 +154,9 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   out_data.data_amount = agg_count;
   out_data.avg_temperature_value = (uint8_t)(agg_sum / agg_count);
   out_data.max_temperature_value = max_temperature;
+  out_data.route = *route_get_own();
 
   const bool is_emergency = (emergency_code != SENSOR_EMERGENCY_CODE_NONE);
-  const bool needs_ack = is_emergency;
 
   APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
 
@@ -164,15 +166,16 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
     uint16_t aoff = offsetof(struct packet_processed_data, auth);
     crypto_xor(node_key, out_data.header.package_id, buf + hoff, aoff - hoff);
     out_data.auth = crypto_tag(node_key, buf, aoff);
+    printf("[TX] size=%u aoff=%u key=%lu tag=%lu\n",
+         (unsigned)sizeof(out_data), (unsigned)aoff,
+         (unsigned long)node_key, (unsigned long)out_data.auth);
   }
 
-  if (needs_ack) {
-    pending_packet = out_data;
-    attempts = 0;
-    waiting_for_ack = true;
-    ack_received = false;
-    etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
-  }
+  pending_packet = out_data;
+  attempts = 0;
+  waiting_for_ack = true;
+  ack_received = false;
+  etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
 
   uip_ipaddr_t pref_addr;
   uip_ipaddr_t backup_addr;

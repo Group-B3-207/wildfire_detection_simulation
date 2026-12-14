@@ -28,6 +28,37 @@ static struct simple_udp_connection udp_conn;
 
 static uint16_t node_id = 0;
 
+static void send_ack(const struct packet_header *rx_hdr, const route_t *path,
+                     const uip_ipaddr_t *dest) {
+  node_info_t info = registry_lookup(rx_hdr->node_id);
+  struct packet_acknowledgement ack;
+
+  if (!info.present) {
+    return; /* unknown node: no key to protect the ack with */
+  }
+
+  memset(&ack, 0, sizeof(ack));
+  ack.header.packet_type = PACKET_TYPE_ACKNOWLEDGEMENT;
+  ack.header.node_id = node_id;
+  ack.header.package_id = rx_hdr->package_id;
+  ack.acked_seq = rx_hdr->package_id;
+  if (path != NULL) {
+    ack.route = *path;
+  }
+
+  {
+    uint8_t *abuf = (uint8_t *)&ack;
+    uint16_t ahoff = sizeof(struct packet_header);
+    uint16_t aaoff = offsetof(struct packet_acknowledgement, auth);
+    crypto_xor(info.node_key, ack.header.package_id, abuf + ahoff,
+               aaoff - ahoff);
+    ack.auth = crypto_tag(info.node_key, abuf, aaoff);
+  }
+
+  APP_LOG_INFO(log_ack_sent(node_type, rx_hdr->package_id, dest));
+  simple_udp_sendto(&udp_conn, &ack, sizeof(ack), dest);
+}
+
 static void udp_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *sender_addr,
                             uint16_t sender_port,
@@ -45,10 +76,19 @@ static void udp_rx_callback(struct simple_udp_connection *c,
 
   switch (header.packet_type) {
   case PACKET_TYPE_SENSOR:
-    printf("central server should not receive sensor data directly\n");
+    if (datalen != sizeof(struct packet_sensor_data)) {
+      printf("invalid sensor packet length: %u\n", datalen);
+      break;
+    }
+    send_ack(&header, NULL, sender_addr);
     break;
   case PACKET_TYPE_PROCESSED:{
     struct packet_processed_data packet;
+
+    if (datalen != sizeof(packet)) {
+      printf("invalid processed packet length: %u\n", datalen);
+      break;
+    }
 
     memcpy(&packet, data, sizeof(packet));
 
@@ -56,31 +96,24 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     uint8_t *buf = (uint8_t *)&packet;
     uint16_t hoff = sizeof(struct packet_header);
     uint16_t aoff = offsetof(struct packet_processed_data, auth);
+    printf("[RX] len=%u size=%u aoff=%u present=%u key=%lu rx_tag=%lu calc_tag=%lu\n",
+       datalen, (unsigned)sizeof(packet), (unsigned)aoff,
+       info.present, (unsigned long)info.node_key,
+       (unsigned long)packet.auth,
+       (unsigned long)crypto_tag(info.node_key, buf, aoff));
     if (!info.present || crypto_tag(info.node_key, buf, aoff) != packet.auth) {
       printf("AUTH FAIL: dropped processed packet claiming node %u\n",
              packet.header.node_id);
       break;
     }
     crypto_xor(info.node_key, packet.header.package_id, buf + hoff, aoff - hoff);
+    if (packet.route.len > ROUTE_MAX_LEN) {
+      printf("bad route length from node %u\n", packet.header.node_id);
+      break;
+    }
 
     APP_LOG_INFO(log_base_package_received(node_type, &packet));
-
-    struct packet_acknowledgement ack;
-    APP_LOG_INFO(log_ack_sent(node_type, packet.header.package_id, sender_addr));
-    memset(&ack, 0, sizeof(ack));
-    ack.header.packet_type = PACKET_TYPE_ACKNOWLEDGEMENT;
-    ack.header.node_id = node_id;
-    ack.header.package_id = packet.header.package_id;
-    ack.acked_seq = packet.header.package_id;
-    {
-      uint8_t *abuf = (uint8_t *)&ack;
-      uint16_t ahoff = sizeof(struct packet_header);
-      uint16_t aaoff = offsetof(struct packet_acknowledgement, auth);
-      crypto_xor(info.node_key, ack.header.package_id, abuf + ahoff,
-                 aaoff - ahoff);
-      ack.auth = crypto_tag(info.node_key, abuf, aaoff);
-    }
-    simple_udp_sendto(&udp_conn, &ack, sizeof(ack), sender_addr);
+    send_ack(&packet.header, &packet.route, sender_addr);
     break;
   }
   case PACKET_TYPE_IDS_REPORT: {
@@ -92,6 +125,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     memcpy(&rep, data, sizeof(rep));
     ids_store_update(&rep);
     APP_LOG_INFO(log_ids_report(node_type, &rep));
+    send_ack(&rep.header, NULL, sender_addr);
     break;
   }
   default:
