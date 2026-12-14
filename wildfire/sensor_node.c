@@ -78,8 +78,28 @@ static void ids_set_promiscuous(uint8_t on) {
   }
 }
 
+static uint32_t node_rng_state = 1;
+
+static uint32_t node_rng_next(void) {
+  uint32_t x = node_rng_state;
+  x ^= x << 13;
+  x ^= x >> 17;
+  x ^= x << 5;
+  return node_rng_state = x;
+}
+
+static void node_rng_seed(uint16_t id) {
+  node_rng_state = ((uint32_t)id * 2654435761u) ^ 0xA5C3A5C3u;
+  if (node_rng_state == 0) {
+    node_rng_state = 1;
+  }
+  for (int i = 0; i < 8; i++) {
+    node_rng_next();
+  }
+}
+
 static uint8_t random_walk(uint8_t value, uint8_t max) {
-  int16_t next = (int16_t)value + (int16_t)(random_rand() % 5) - 2;
+  int16_t next = (int16_t)value + (int16_t)(node_rng_next() % 5) - 2;
 
   if (next < 0) {
     next = 0;
@@ -149,7 +169,7 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
 
   out_data.header.packet_type = PACKET_TYPE_PROCESSED;
   out_data.header.node_id = node_id;
-  out_data.header.package_id = random_rand() % UINT16_MAX;
+  out_data.header.package_id = node_rng_next() % UINT16_MAX;
   out_data.emergency_code = emergency_code;
   out_data.data_amount = agg_count;
   out_data.avg_temperature_value = (uint8_t)(agg_sum / agg_count);
@@ -200,7 +220,7 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
     }
   } 
   // send via via back up 
-  else if (have_backup && (random_rand() % DIVERSE_TX_RATIO) == 0) {
+  else if (have_backup && (node_rng_next() % DIVERSE_TX_RATIO) == 0) {
     send_via_backup(&out_data, dest_ipaddr, &pref_addr, &backup_addr);
     printf("[DIVERSITYPCK]: pkt=%u via backup=%u\n", out_data.header.package_id,
            route_get_backup_id());
@@ -293,7 +313,7 @@ static void ids_broadcast_accusation(uint16_t suspect_id) {
 }
 
 static clock_time_t random_send_interval(void) {
-  return CLOCK_SECOND * (random_rand() % (SENSOR_SEND_MAX_S + 1));
+  return CLOCK_SECOND * (node_rng_next() % (SENSOR_SEND_MAX_S + 1));
 }
 
 PROCESS_THREAD(wildfire_sensor_node, ev, data) {
@@ -312,6 +332,8 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
             linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
 
   PROCESS_BEGIN();
+
+  node_rng_seed(node_id);
 
   simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT,
                       udp_rx_callback);
