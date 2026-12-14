@@ -5,6 +5,14 @@ load("scripts/utility/add_mote.js");
 load("scripts/utility/random.js");
 load("scripts/utility/configureDgrm.js");
 
+
+//structure for windows users (everyone except martin) to run the script with wsl
+//load("/home/susu/wildfire_detection_simulation/scripts/utility/modify_mote.js");
+//load("/home/susu/wildfire_detection_simulation/scripts/utility/globals.js");
+//load("/home/susu/wildfire_detection_simulation/scripts/utility/add_mote.js");
+//load("/home/susu/wildfire_detection_simulation/scripts/utility/random.js");
+
+//Timeout in simulation milliseconds, breaks if not constant number, so no * +, or variable
 TIMEOUT(3600000);
 var TIMEOUT_MS = 3600000;
 
@@ -32,11 +40,18 @@ var CENTER_CORD = { x: 0, y: 0, type: 0, mote: null };
 
 // ---- Malicious node configuration ----
 
-var SINKHOLE_CHANCE = 0.0;
-var SELECTIVE_FORWARDING_CHANCE = 0.0;
-var BLACKHOLE_CHANCE = 0.0;
+//If malicious, then the chance that each occurs 
+var SINKHOLE_CHANCE = 0.00;
 
-// ---- Utility functions ----
+//Cannot be both. Tested via generaing number between 0 and 1. 
+//If num < blackhole, then blackhole 
+//If blackhole < num < blackhole + selective, then selective 
+//If blackhole + selective < num, then none 
+//I.e. Selective is 0.3, blackhole is 0.2, num is 0.4, then selective as 0.2 < 0.4 < (0.2 + 0.3)
+//Blackhole is returned first, so lets say blackhole 1.0, selective 1.0, then always blackhole
+var SELECTIVE_FORWARDING_CHANCE = 0.00;
+var BLACKHOLE_CHANCE = 0.00;
+//
 
 function get_mote_distance(mote1, mote2) {
     return Math.sqrt(
@@ -629,6 +644,9 @@ function main() {
 
     finalize_registry();
 
+    /* structure for windows users (everyone except martin) to run the script with wsl
+    var LOG_DIR = "/home/susu/wildfire_detection_simulation/headless_logs/";
+    */
     log.log("Finalized registry\n");
 
     let log_file = new File(
