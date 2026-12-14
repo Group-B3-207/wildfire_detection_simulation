@@ -1,6 +1,7 @@
 #ifndef DIO_INFO_H
 #define DIO_INFO_H
 #include "common.h"
+#include "net/ipv6/uip.h"
 #include <stdbool.h>
 #include <stdint.h>
 
@@ -23,5 +24,7 @@ const route_t *route_of_neighbor(uint8_t id);
 uint8_t neighbor_parent_count(uint8_t id);
 
 uint8_t route_get_backup_id(void);
+
+const uip_ipaddr_t *route_get_backup_ipaddr(void);
 
 #endif

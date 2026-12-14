@@ -32,6 +32,8 @@ AUTOSTART_PROCESSES(&wildfire_sensor_node);
 
 #define SENSOR_SEND_MAX_S (10 * 60)
 
+#define DIVERSE_TX_RATIO 4
+
 #define TEMPERATURE_INITIAL 25
 #define TEMPERATURE_MAX 100
 #define HUMIDITY_INITIAL 50
@@ -117,6 +119,23 @@ static bool check_sensor(void) {
   return true;
 }
 
+static void send_via_backup(const struct packet_processed_data *pkt,
+                            const uip_ipaddr_t *dest,
+                            const uip_ipaddr_t *pref_addr,
+                            const uip_ipaddr_t *backup_addr) {
+  uip_ds6_defrt_t *d = uip_ds6_defrt_lookup(pref_addr);
+  if (d != NULL) {
+    uip_ds6_defrt_rm(d);
+  }
+  uip_ds6_defrt_add(backup_addr, 0);
+  simple_udp_sendto(&udp_conn, pkt, sizeof(*pkt), dest);
+  d = uip_ds6_defrt_lookup(backup_addr);
+  if (d != NULL) {
+    uip_ds6_defrt_rm(d);
+  }
+  uip_ds6_defrt_add(pref_addr, 0);
+}
+
 static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   if (attack_modes[AttackModeBlackhole]) {
     return;
@@ -134,7 +153,8 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   out_data.avg_temperature_value = (uint8_t)(agg_sum / agg_count);
   out_data.max_temperature_value = max_temperature;
 
-  const bool needs_ack = (emergency_code != SENSOR_EMERGENCY_CODE_NONE);
+  const bool is_emergency = (emergency_code != SENSOR_EMERGENCY_CODE_NONE);
+  const bool needs_ack = is_emergency;
 
   APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
 
@@ -153,7 +173,40 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
     ack_received = false;
     etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
   }
-  simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
+
+  uip_ipaddr_t pref_addr;
+  uip_ipaddr_t backup_addr;
+  bool have_backup = false;
+  {
+    const uip_ipaddr_t *bk = route_get_backup_ipaddr();
+    const uip_ipaddr_t *pref = uip_ds6_defrt_choose();
+    if (bk != NULL && pref != NULL && !uip_ipaddr_cmp(bk, pref)) {
+      uip_ipaddr_copy(&pref_addr, pref);
+      uip_ipaddr_copy(&backup_addr, bk);
+      have_backup = true;
+    }
+  }
+
+  // dual transmission if emergency
+  if (is_emergency) {
+    simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
+    if (have_backup) {
+      send_via_backup(&out_data, dest_ipaddr, &pref_addr, &backup_addr);
+      printf("[DUALTX]: pkt=%u via backup=%u\n", out_data.header.package_id,
+             route_get_backup_id());
+    }
+  } 
+  // send via via back up 
+  else if (have_backup && (random_rand() % DIVERSE_TX_RATIO) == 0) {
+    send_via_backup(&out_data, dest_ipaddr, &pref_addr, &backup_addr);
+    printf("[DIVERSITYPCK]: pkt=%u via backup=%u\n", out_data.header.package_id,
+           route_get_backup_id());
+  } 
+  // normal send
+  else {
+    simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
+  }
+
   const uip_ipaddr_t *parent = uip_ds6_defrt_choose();
   if (parent != NULL) {
     uint16_t parent_id = (parent->u8[14] << 8) | parent->u8[15];
