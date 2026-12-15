@@ -22,6 +22,7 @@
 #include <stdio.h>
 #include "helpers/ack_logger.h"
 #include <string.h>
+#include "helpers/ack_route.h"
 
 #define ACK_TIMEOUT_S 3
 #define MAX_ATTEMPTS 3
@@ -45,6 +46,7 @@ AUTOSTART_PROCESSES(&wildfire_sensor_node);
 
 static struct simple_udp_connection udp_conn;
 static struct simple_udp_connection ids_conn;
+static struct simple_udp_connection ack_conn;
 static uint16_t node_id = 0;
 static uint8_t temperature = TEMPERATURE_INITIAL;
 static uint8_t max_temperature = TEMPERATURE_INITIAL;
@@ -239,49 +241,43 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   reset_cycle();
 }
 
-static void udp_rx_callback(struct simple_udp_connection *c,
+static void ack_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *sender_addr,
                             uint16_t sender_port,
                             const uip_ipaddr_t *receiver_addr,
                             uint16_t receiver_port, const uint8_t *data,
                             uint16_t datalen) {
-  printf("Received packet, len:%u\n", datalen);
+  struct packet_acknowledgement ack;
 
-  if (datalen < sizeof(struct packet_header)) {
-    printf("Invalid packet\n");
+  if (datalen != sizeof(ack)) {
+    printf("Invalid ACK length: %u\n", datalen);
+    return;
+  }
+  memcpy(&ack, data, sizeof(ack));
+  if (ack.header.packet_type != PACKET_TYPE_ACKNOWLEDGEMENT) {
     return;
   }
 
-  const struct packet_header *hdr = (const struct packet_header *)data;
+  //unwrap the layer. if node is destination continue, otherwise forward to next node
+  if (ack_process_hop(&ack_conn, &ack, node_key) != ACK_FINAL) {
+    return;
+  }
 
-  // ACK 
-  if (hdr->packet_type == PACKET_TYPE_ACKNOWLEDGEMENT) {
-    struct packet_acknowledgement ack;
-
-    if (datalen != sizeof(ack)) {
-      printf("Invalid ACK length: %u\n", datalen);
+  {
+    uint8_t *buf = (uint8_t *)&ack;
+    uint16_t hoff = sizeof(struct packet_header);
+    uint16_t aoff = offsetof(struct packet_acknowledgement, auth);
+    if (crypto_tag(node_key, buf, aoff) != ack.auth) {
+      APP_LOG_INFO(log_ack_dropped(node_type, ack.header.package_id, "bad_auth"));
       return;
     }
+    crypto_xor(node_key, ack.header.package_id, buf + hoff, aoff - hoff);
+  }
 
-    memcpy(&ack, data, sizeof(ack));
-
-    {
-      uint8_t *buf = (uint8_t *)&ack;
-      uint16_t hoff = sizeof(struct packet_header);
-      uint16_t aoff = offsetof(struct packet_acknowledgement, auth);
-      if (crypto_tag(node_key, buf, aoff) != ack.auth) {
-        printf("fake ACK dropped (bad auth)\n");
-        return;
-      }
-      crypto_xor(node_key, ack.header.package_id, buf + hoff, aoff - hoff);
-    }
-
-    if (waiting_for_ack && ack.acked_seq == pending_packet.header.package_id) {
-      APP_LOG_INFO(log_ack_received(node_type, ack.acked_seq));
-      ack_received = true;
-      process_poll(&wildfire_sensor_node);
-    }
-    return;
+  if (waiting_for_ack && ack.acked_seq == pending_packet.header.package_id) {
+    APP_LOG_INFO(log_ack_received(node_type, ack.acked_seq));
+    ack_received = true;
+    process_poll(&wildfire_sensor_node);
   }
 }
 
@@ -335,10 +331,9 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
   node_rng_seed(node_id);
 
-  simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT,
-                      udp_rx_callback);
-
+  simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT, NULL);
   simple_udp_register(&ids_conn, IDS_PORT, NULL, IDS_PORT, ids_rx_callback);
+  simple_udp_register(&ack_conn, ACK_PORT, NULL, 0, ack_rx_callback);
 
   ids_set_promiscuous(ids_watchdog_sampling_active());
 

@@ -14,10 +14,12 @@
 #include <stdio.h>
 #include <string.h>
 #include "helpers/ack_logger.h"
+#include "helpers/ack_route.h"
 
 PROCESS(wildfire_base_station, "Base station process");
 AUTOSTART_PROCESSES(&wildfire_base_station);
 static struct simple_udp_connection udp_conn;
+static struct simple_udp_connection ack_conn;
 
 extern void (*forward_callback)(const struct packet_sensor_data *payload,
                                 uint16_t len);
@@ -25,6 +27,24 @@ static uip_ipaddr_t root_addr;
 static uint16_t node_id = 0;
 
 static struct base_station_callback_ctxt_t callback_ctxt;
+
+static void ack_rx_callback(struct simple_udp_connection *c,
+                            const uip_ipaddr_t *sender_addr,
+                            uint16_t sender_port,
+                            const uip_ipaddr_t *receiver_addr,
+                            uint16_t receiver_port, const uint8_t *data,
+                            uint16_t datalen) {
+  struct packet_acknowledgement ack;
+
+  if (datalen != sizeof(ack)) {
+    return;
+  }
+  memcpy(&ack, data, sizeof(ack));
+  if (ack.header.packet_type != PACKET_TYPE_ACKNOWLEDGEMENT) {
+    return;
+  }
+  (void)ack_process_hop(&ack_conn, &ack, node_key);
+}
 
 PROCESS_THREAD(wildfire_base_station, ev, data) {
 
@@ -40,6 +60,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
   set_package_forwarding_callback(default_package_forward_callback);
 
   simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT, NULL);
+  simple_udp_register(&ack_conn, ACK_PORT, NULL, 0, ack_rx_callback);
 
   etimer_set(&timer, CLOCK_SECOND * 10);
   etimer_set(&ids_timer, CLOCK_SECOND * IDS_REPORT_INTERVAL_S);

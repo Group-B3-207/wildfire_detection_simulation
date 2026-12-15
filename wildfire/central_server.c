@@ -27,31 +27,23 @@ AUTOSTART_PROCESSES(&wildfire_central_server);
 /*---------------------------------------------------------------------------*/
 
 static struct simple_udp_connection udp_conn;
+static struct simple_udp_connection ack_conn;
 
 static uint16_t node_id = 0;
 
-/* Find the full IPv6 address of a node from the root's route table,
- * matching on the last byte (the 8-bit node id). */
-static bool addr_of_id(uint8_t id, uip_ipaddr_t *out) {
-  uip_ds6_route_t *r;
-  for (r = uip_ds6_route_head(); r != NULL; r = uip_ds6_route_next(r)) {
-    if (r->ipaddr.u8[15] == id) {
-      uip_ipaddr_copy(out, &r->ipaddr);
-      return true;
-    }
-  }
-  return false;
-}
-
-static void send_ack(const struct packet_header *rx_hdr, const route_t *path,
-                     const uip_ipaddr_t *dest) {
-  node_info_t info = registry_lookup(rx_hdr->node_id);
+// build and send an ack for a received packet.
+static void send_ack(const struct packet_header *rx_hdr,
+                     const route_t *path_in, const uip_ipaddr_t *dest) {
+  node_info_t info = registry_lookup(rx_hdr->node_id); /* the sensor's key */
   struct packet_acknowledgement ack;
+  uint8_t path[ROUTE_MAX_LEN + 1];
+  uint8_t n = 0, i;
 
   if (!info.present) {
-    return; /* unknown node: no key to protect the ack with */
+    return;
   }
 
+  // path = reported route (minus the server itself), then the sensor. 
   if (path_in != NULL) {
     for (i = 0; i < path_in->len && n < ROUTE_MAX_LEN; i++) {
       if (path_in->ids[i] != (uint8_t)node_id) {
@@ -61,22 +53,25 @@ static void send_ack(const struct packet_header *rx_hdr, const route_t *path,
   }
   path[n++] = (uint8_t)rx_hdr->node_id;
 
+  // fixed part of the ack. 
   memset(&ack, 0, sizeof(ack));
   ack.header.packet_type = PACKET_TYPE_ACKNOWLEDGEMENT;
   ack.header.node_id = node_id;
   ack.header.package_id = rx_hdr->package_id;
   ack.acked_seq = rx_hdr->package_id;
 
+  // one layer per node on the path, each wrapped with that node's key. 
   for (i = 0; i < n; i++) {
     node_info_t hi = registry_lookup(path[i]);
     if (!hi.present) {
       return; /* unknown node on the path: cannot build the ack */
     }
-    ack_hop_build(&ack.hops[i], hi.node_key, rx_hdr->package_id, i, (i + 1 < n) ? path[i + 1] : 0);
-   }
+    ack_hop_build(&ack.hops[i], hi.node_key, rx_hdr->package_id, i,
+                  (i + 1 < n) ? path[i + 1] : 0);
+  }
   ack.hop = 0;
 
-  // End-to-end protection with the sensor's key
+  // end-to-end protection with the sensor's key. 
   {
     uint8_t *abuf = (uint8_t *)&ack;
     uint16_t ahoff = sizeof(struct packet_header);
@@ -86,14 +81,15 @@ static void send_ack(const struct packet_header *rx_hdr, const route_t *path,
     ack.auth = crypto_tag(info.node_key, abuf, aaoff);
   }
 
-  APP_LOG_INFO(log_ack_sent(node_type, rx_hdr->package_id, dest));
-  // send to first node on path or trough normal rpl
+  //send to the first node on the path, or fall back to normal RPL. 
   {
     uip_ipaddr_t first;
     if (addr_of_id(path[0], &first)) {
-      simple_udp_sendto(&udp_conn, &ack, sizeof(ack), &first);
+      APP_LOG_INFO(log_ack_sent(node_type, rx_hdr->package_id, &first));
+      simple_udp_sendto_port(&ack_conn, &ack, sizeof(ack), &first, ACK_PORT);
     } else {
-      simple_udp_sendto(&udp_conn, &ack, sizeof(ack), dest);
+      APP_LOG_INFO(log_ack_sent(node_type, rx_hdr->package_id, dest));
+      simple_udp_sendto_port(&ack_conn, &ack, sizeof(ack), dest, ACK_PORT);
     }
   }
 }
@@ -184,8 +180,8 @@ PROCESS_THREAD(wildfire_central_server, ev, data) {
   registry_print();
 
   NETSTACK_ROUTING.root_start();
-  simple_udp_register(&udp_conn, UDP_SERVER_PORT, NULL, UDP_CLIENT_PORT,
-                      udp_rx_callback);
+  simple_udp_register(&udp_conn, UDP_SERVER_PORT, NULL, UDP_CLIENT_PORT, udp_rx_callback);
+  simple_udp_register(&ack_conn, ACK_PORT, NULL, 0, NULL);
 
   etimer_set(&check_timer, CLOCK_SECOND * 10);
   while (1) {
