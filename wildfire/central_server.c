@@ -17,6 +17,8 @@
 #include <stdbool.h>
 #include <string.h>
 #include "helpers/ack_logger.h"
+#include "net/ipv6/uip-ds6-route.h"
+#include "helpers/ack_route.h"
 
 #include <stdio.h> /* For printf() */
 /*---------------------------------------------------------------------------*/
@@ -28,6 +30,19 @@ static struct simple_udp_connection udp_conn;
 
 static uint16_t node_id = 0;
 
+/* Find the full IPv6 address of a node from the root's route table,
+ * matching on the last byte (the 8-bit node id). */
+static bool addr_of_id(uint8_t id, uip_ipaddr_t *out) {
+  uip_ds6_route_t *r;
+  for (r = uip_ds6_route_head(); r != NULL; r = uip_ds6_route_next(r)) {
+    if (r->ipaddr.u8[15] == id) {
+      uip_ipaddr_copy(out, &r->ipaddr);
+      return true;
+    }
+  }
+  return false;
+}
+
 static void send_ack(const struct packet_header *rx_hdr, const route_t *path,
                      const uip_ipaddr_t *dest) {
   node_info_t info = registry_lookup(rx_hdr->node_id);
@@ -37,15 +52,31 @@ static void send_ack(const struct packet_header *rx_hdr, const route_t *path,
     return; /* unknown node: no key to protect the ack with */
   }
 
+  if (path_in != NULL) {
+    for (i = 0; i < path_in->len && n < ROUTE_MAX_LEN; i++) {
+      if (path_in->ids[i] != (uint8_t)node_id) {
+        path[n++] = path_in->ids[i];
+      }
+    }
+  }
+  path[n++] = (uint8_t)rx_hdr->node_id;
+
   memset(&ack, 0, sizeof(ack));
   ack.header.packet_type = PACKET_TYPE_ACKNOWLEDGEMENT;
   ack.header.node_id = node_id;
   ack.header.package_id = rx_hdr->package_id;
   ack.acked_seq = rx_hdr->package_id;
-  if (path != NULL) {
-    ack.route = *path;
-  }
 
+  for (i = 0; i < n; i++) {
+    node_info_t hi = registry_lookup(path[i]);
+    if (!hi.present) {
+      return; /* unknown node on the path: cannot build the ack */
+    }
+    ack_hop_build(&ack.hops[i], hi.node_key, rx_hdr->package_id, i, (i + 1 < n) ? path[i + 1] : 0);
+   }
+  ack.hop = 0;
+
+  // End-to-end protection with the sensor's key
   {
     uint8_t *abuf = (uint8_t *)&ack;
     uint16_t ahoff = sizeof(struct packet_header);
@@ -56,7 +87,15 @@ static void send_ack(const struct packet_header *rx_hdr, const route_t *path,
   }
 
   APP_LOG_INFO(log_ack_sent(node_type, rx_hdr->package_id, dest));
-  simple_udp_sendto(&udp_conn, &ack, sizeof(ack), dest);
+  // send to first node on path or trough normal rpl
+  {
+    uip_ipaddr_t first;
+    if (addr_of_id(path[0], &first)) {
+      simple_udp_sendto(&udp_conn, &ack, sizeof(ack), &first);
+    } else {
+      simple_udp_sendto(&udp_conn, &ack, sizeof(ack), dest);
+    }
+  }
 }
 
 static void udp_rx_callback(struct simple_udp_connection *c,
