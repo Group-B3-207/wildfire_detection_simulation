@@ -152,6 +152,7 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   out_data.data_amount = agg_count;
   out_data.avg_temperature_value = (uint8_t)(agg_sum / agg_count);
   out_data.max_temperature_value = max_temperature;
+  out_data.route = *route_get_own();
 
   const bool is_emergency = (emergency_code != SENSOR_EMERGENCY_CODE_NONE);
   const bool needs_ack = is_emergency;

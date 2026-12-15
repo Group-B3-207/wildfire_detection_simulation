@@ -62,6 +62,16 @@ static void udp_rx_callback(struct simple_udp_connection *c,
       break;
     }
     crypto_xor(info.node_key, packet.header.package_id, buf + hoff, aoff - hoff);
+    // log the route
+    {
+      uint8_t k;
+      printf("[CROUTE]: node=%u route=[", packet.header.node_id);
+      for (k = 0; k < packet.route.len; k++) {
+        printf("%u%s", packet.route.ids[k],
+               (k + 1 < packet.route.len) ? "," : "");
+      }
+      printf("]\n");
+    }
 
     APP_LOG_INFO(log_base_package_received(node_type, &packet));
 
