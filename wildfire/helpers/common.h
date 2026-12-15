@@ -54,6 +54,7 @@ struct packet_processed_data {
   uint64_t data_amount;
   uint8_t avg_temperature_value;
   uint8_t max_temperature_value;
+  route_t route;
   uint32_t auth;
 };
 
