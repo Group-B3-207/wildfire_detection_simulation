@@ -1,4 +1,3 @@
-
 load("scripts/utility/modify_mote.js");
 load("scripts/utility/globals.js");
 load("scripts/utility/add_mote.js");
@@ -645,10 +644,13 @@ function main() {
     finalize_registry();
 
     /* structure for windows users (everyone except martin) to run the script with wsl
-    var LOG_DIR = "/home/susu/wildfire_detection_simulation/headless_logs/";
+    var LOG_DIR = "/home/susu/wildfire_detection_simulation/headless_logs/cooja-";
     */
     log.log("Finalized registry\n");
 
+    /*
+    let log_file = new File(LOG_DIR + RANDOM_SEED.toString() + ".log");
+    */
     let log_file = new File(
         "headless_logs/cooja-" +
         RANDOM_SEED.toString() +

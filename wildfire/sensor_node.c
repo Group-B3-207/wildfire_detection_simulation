@@ -188,9 +188,6 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
     uint16_t aoff = offsetof(struct packet_processed_data, auth);
     crypto_xor(node_key, out_data.header.package_id, buf + hoff, aoff - hoff);
     out_data.auth = crypto_tag(node_key, buf, aoff);
-    printf("[TX] size=%u aoff=%u key=%lu tag=%lu\n",
-         (unsigned)sizeof(out_data), (unsigned)aoff,
-         (unsigned long)node_key, (unsigned long)out_data.auth);
   }
 
   pending_packet = out_data;

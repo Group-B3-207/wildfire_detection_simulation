@@ -3,9 +3,13 @@
 #include "common.h"
 #include "crypto.h"
 #include "net/ipv6/simple-udp.h"
-#include "net/ipv6/uip-ds6-route.h"
+#include "net/ipv6/uip-ds6.h"
+#include "net/ipv6/uip-sr.h"
+#include "net/nbr-table.h"
+#include "net/routing/rpl-lite/rpl.h"
 #include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
 #include "helpers/ack_logger.h"
 
 #define ACK_DROP    0
@@ -27,7 +31,7 @@ static inline void ack_hop_build(struct ack_hop *h, uint32_t key, uint16_t pid, 
 /* Node side: unwrap my layer. Returns false if forged or out of range. */
 static inline bool ack_hop_unwrap(const struct packet_acknowledgement *ack, uint32_t my_key, uint16_t *next_id) {
   struct ack_hop h;
-  if (ack->hop > ROUTE_MAX_LEN) 
+  if (ack->hop > ROUTE_MAX_LEN)
     return false;
   h = ack->hops[ack->hop];
   if (ack_hop_tag(my_key, h.next_id, ack->header.package_id, ack->hop) != h.tag)
@@ -37,12 +41,41 @@ static inline bool ack_hop_unwrap(const struct packet_acknowledgement *ack, uint
   return true;
 }
 
+/* Address of node `id`.
+ * Root: non-storing mode keeps downward routes in the uip_sr graph, which
+ *       stores only the 8-byte interface identifier, so the address is the
+ *       root's global prefix + that identifier.
+ * Others: have no downward routes, so the next hop must be a direct
+ *       neighbour (a child) found in rpl_neighbors. */
 static inline bool addr_of_id(uint8_t id, uip_ipaddr_t *out) {
-  uip_ds6_route_t *r;
-  for (r = uip_ds6_route_head(); r != NULL; r = uip_ds6_route_next(r)) {
-    if (r->ipaddr.u8[15] == id) {
-      uip_ipaddr_copy(out, &r->ipaddr);
-      return true;
+  if (node_type == MOTE_TYPE_CENTRAL_SERVER) {
+    uip_ds6_addr_t *g = uip_ds6_get_global(ADDR_PREFERRED);
+    uip_sr_node_t *n;
+    if (g == NULL) {
+      return false;
+    }
+    for (n = uip_sr_node_head(); n != NULL; n = uip_sr_node_next(n)) {
+      if (n->link_identifier[7] == id) {
+        uip_ipaddr_copy(out, &g->ipaddr);
+        memcpy(&out->u8[8], n->link_identifier, 8);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  {
+    rpl_nbr_t *nbr;
+    for (nbr = nbr_table_head(rpl_neighbors); nbr != NULL;
+         nbr = nbr_table_next(rpl_neighbors, nbr)) {
+      const linkaddr_t *ll = rpl_neighbor_get_lladdr(nbr);
+      if (ll != NULL && ll->u8[LINKADDR_SIZE - 1] == id) {
+        const uip_ipaddr_t *ip = rpl_neighbor_get_ipaddr(nbr);
+        if (ip != NULL) {
+          uip_ipaddr_copy(out, ip);
+          return true;
+        }
+      }
     }
   }
   return false;

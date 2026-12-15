@@ -131,11 +131,6 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     uint8_t *buf = (uint8_t *)&packet;
     uint16_t hoff = sizeof(struct packet_header);
     uint16_t aoff = offsetof(struct packet_processed_data, auth);
-    printf("[RX] len=%u size=%u aoff=%u present=%u key=%lu rx_tag=%lu calc_tag=%lu\n",
-       datalen, (unsigned)sizeof(packet), (unsigned)aoff,
-       info.present, (unsigned long)info.node_key,
-       (unsigned long)packet.auth,
-       (unsigned long)crypto_tag(info.node_key, buf, aoff));
     if (!info.present || crypto_tag(info.node_key, buf, aoff) != packet.auth) {
       printf("AUTH FAIL: dropped processed packet claiming node %u\n",
              packet.header.node_id);
