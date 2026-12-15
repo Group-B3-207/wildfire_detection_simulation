@@ -27,4 +27,9 @@ uint8_t route_get_backup_id(void);
 
 const uip_ipaddr_t *route_get_backup_ipaddr(void);
 
+const route_t *route_get_backup_route(void);
+
+void route_note_neighbor_backup(uint8_t sender_id, const uint8_t *ids,
+                                uint8_t len);
+
 #endif
