@@ -8,12 +8,14 @@ int get_neighbor_id(rpl_nbr_t *parent);
 static uint8_t route_has_dup(const route_t *r);
 
 static route_t own_route;
+static route_t own_backup_route;
 
 #define NBR_ROUTE_TABLE_SIZE 16
 
 typedef struct {
   uint8_t id;
   route_t route;
+  route_t backup_route;
 } nbr_route_entry_t;
 
 static nbr_route_entry_t nbr_route_table[NBR_ROUTE_TABLE_SIZE];
@@ -102,40 +104,47 @@ static void route_update_backup(void) {
   uint8_t pref_id;
   uint16_t best_ov = 0xffff;
   route_t best_route;
+  uint8_t self_id = linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
 
   best_route.len = 0;
 
   if (own_route.len > 0) {
-    pref_id = own_route.ids[own_route.len - 1]; //my parent = last of my route
+    pref_id = own_route.ids[own_route.len - 1];
 
-    // loop with 3 filters
     for (i = 0; i < NBR_ROUTE_TABLE_SIZE; i++) {
-      route_t cand;
-      uint16_t ov;
+      uint8_t s;
       uint8_t id = nbr_route_table[i].id;
-      if (id == 0 || id == pref_id) { // 1 empty slot or my parent
+      if (id == 0 || id == pref_id) {
         continue;
       }
-      if (nbr_route_table[i].route.len + 1 > own_route.len) { // 2 deeper than me
-        continue;
-      }
-      if (nbr_route_table[i].route.len >= ROUTE_MAX_LEN) {  // 3 no room for its id
-        continue;
-      }
-      cand = nbr_route_table[i].route;
-      cand.ids[cand.len] = id;
-      cand.len++;
-      if (route_has_dup(&cand)) {
-        continue;
-      }
-      ov = route_overlap(&cand, &own_route); // how much it shares with MY route
-      if (ov < best_ov) { //  // least similar so far?
-        best_ov = ov;
-        best_id = id;
-        best_route = cand;
+      for (s = 0; s < 2; s++) {
+        route_t cand;
+        uint16_t ov;
+        const route_t *src = (s == 0) ? &nbr_route_table[i].route
+                                      : &nbr_route_table[i].backup_route;
+        if (src->len >= ROUTE_MAX_LEN) {
+          continue;
+        }
+        if (s == 1 && src->len == 0) {
+          continue;
+        }
+        cand = *src;
+        cand.ids[cand.len] = id;
+        cand.len++;
+        if (route_has_dup(&cand) || id_in_route(&cand, self_id)) {
+          continue;
+        }
+        ov = route_overlap(&cand, &own_route);
+        if (ov < best_ov) {
+          best_ov = ov;
+          best_id = id;
+          best_route = cand;
+        }
       }
     }
   }
+
+  own_backup_route = best_route;
 
   if (best_id != backup_parent_id) {
     uint8_t k;
@@ -223,6 +232,27 @@ const uip_ipaddr_t *route_get_backup_ipaddr(void) {
     }
   }
   return NULL;
+}
+
+const route_t *route_get_backup_route(void) {
+  return &own_backup_route;
+}
+
+void route_note_neighbor_backup(uint8_t sender_id, const uint8_t *ids,
+                                uint8_t len) {
+  nbr_route_entry_t *e;
+  if (node_type != MOTE_TYPE_SENSOR_NODE || sender_id == 0) {
+    return;
+  }
+  e = nbr_route_lookup(sender_id);
+  if (e == NULL) {
+    return;
+  }
+  if (len > ROUTE_MAX_LEN) {
+    len = ROUTE_MAX_LEN;
+  }
+  memcpy(e->backup_route.ids, ids, len);
+  e->backup_route.len = len;
 }
 
 const route_t *route_of_neighbor(uint8_t id) {
