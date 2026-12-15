@@ -28,6 +28,48 @@ static struct simple_udp_connection udp_conn;
 
 static uint16_t node_id = 0;
 
+#define SEEN_ROUTES_MAX 32
+static route_t seen_routes[SEEN_ROUTES_MAX];
+static uint8_t seen_routes_count;
+
+static bool route_equal(const route_t *a, const route_t *b) {
+  uint8_t i;
+  if (a->len != b->len) {
+    return false;
+  }
+  for (i = 0; i < a->len; i++) {
+    if (a->ids[i] != b->ids[i]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+static bool central_route_seen(const route_t *r) {
+  uint8_t i;
+  for (i = 0; i < seen_routes_count; i++) {
+    if (route_equal(&seen_routes[i], r)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+static void central_route_store(uint8_t src_node, const route_t *r) {
+  uint8_t k;
+  if (r->len == 0 || central_route_seen(r)) {
+    return;
+  }
+  if (seen_routes_count < SEEN_ROUTES_MAX) {
+    seen_routes[seen_routes_count++] = *r;
+  }
+  printf("[CNEWROUTE]: node=%u route=[", src_node);
+  for (k = 0; k < r->len; k++) {
+    printf("%u%s", r->ids[k], (k + 1 < r->len) ? "," : "");
+  }
+  printf("] total=%u\n", seen_routes_count);
+}
+
 static void udp_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *sender_addr,
                             uint16_t sender_port,
@@ -72,6 +114,8 @@ static void udp_rx_callback(struct simple_udp_connection *c,
       }
       printf("]\n");
     }
+
+    central_route_store(packet.header.node_id, &packet.route);
 
     APP_LOG_INFO(log_base_package_received(node_type, &packet));
 
