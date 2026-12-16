@@ -38,13 +38,14 @@
  * \author  Julien Abeille <jabeille@cisco.com> (IPv6 related code)
  */
 
-#include "contiki.h"
+#include "common.h"
 #include "contiki-net.h"
+#include "contiki.h"
 #include "net/ipv6/uip-packetqueue.h"
 
-#include "net/ipv6/uip-nd6.h"
-#include "net/ipv6/uip-ds6.h"
 #include "net/ipv6/uip-ds6-nbr.h"
+#include "net/ipv6/uip-ds6.h"
+#include "net/ipv6/uip-nd6.h"
 #include "net/linkaddr.h"
 #include "net/routing/routing.h"
 
@@ -87,43 +88,36 @@ static struct internal_state {
 } s;
 #endif
 
-enum {
-  TCP_POLL,
-  UDP_POLL,
-  PACKET_INPUT
-};
+enum { TCP_POLL, UDP_POLL, PACKET_INPUT };
 
 /*---------------------------------------------------------------------------*/
 #if UIP_TCP || UIP_UDP
-static void
-init_appstate(uip_tcp_appstate_t *as, void *state)
-{
+static void init_appstate(uip_tcp_appstate_t *as, void *state) {
   as->p = PROCESS_CURRENT();
   as->state = state;
 }
 #endif /* UIP_TCP || UIP_UDP */
 /*---------------------------------------------------------------------------*/
 
-uint8_t
-tcpip_output(const uip_lladdr_t *a)
-{
+uint8_t tcpip_output(const uip_lladdr_t *a) {
   int ret;
 
   /* Tag Traffic Class if we are using TC for variable retrans */
 #if UIP_TAG_TC_WITH_VARIABLE_RETRANSMISSIONS
-  if(uipbuf_get_attr(UIPBUF_ATTR_MAX_MAC_TRANSMISSIONS) !=
-     UIP_MAX_MAC_TRANSMISSIONS_UNDEFINED) {
-    LOG_INFO("Tagging TC with retrans: %d\n", uipbuf_get_attr(UIPBUF_ATTR_MAX_MAC_TRANSMISSIONS));
+  if (uipbuf_get_attr(UIPBUF_ATTR_MAX_MAC_TRANSMISSIONS) !=
+      UIP_MAX_MAC_TRANSMISSIONS_UNDEFINED) {
+    LOG_INFO("Tagging TC with retrans: %d\n",
+             uipbuf_get_attr(UIPBUF_ATTR_MAX_MAC_TRANSMISSIONS));
     /* Encapsulate the MAC transmission limit in the Traffic Class field */
     UIP_IP_BUF->vtc = 0x60 | (UIP_TC_MAC_TRANSMISSION_COUNTER_BIT >> 4);
-    UIP_IP_BUF->tcflow =
-      uipbuf_get_attr(UIPBUF_ATTR_MAX_MAC_TRANSMISSIONS) << 4;
+    UIP_IP_BUF->tcflow = uipbuf_get_attr(UIPBUF_ATTR_MAX_MAC_TRANSMISSIONS)
+                         << 4;
   }
 #endif
 
-  if(netstack_process_ip_callback(NETSTACK_IP_OUTPUT, (const linkaddr_t *)a) ==
-     NETSTACK_IP_PROCESS) {
-    ret = NETSTACK_NETWORK.output((const linkaddr_t *) a);
+  if (netstack_process_ip_callback(NETSTACK_IP_OUTPUT, (const linkaddr_t *)a) ==
+      NETSTACK_IP_PROCESS) {
+    ret = NETSTACK_NETWORK.output((const linkaddr_t *)a);
     return ret;
   } else {
     /* Ok, ignore and drop... */
@@ -136,18 +130,14 @@ PROCESS(tcpip_process, "TCP/IP stack");
 
 /*---------------------------------------------------------------------------*/
 #if UIP_TCP
-static void
-start_periodic_tcp_timer(void)
-{
-  if(etimer_expired(&periodic)) {
+static void start_periodic_tcp_timer(void) {
+  if (etimer_expired(&periodic)) {
     etimer_restart(&periodic);
   }
 }
 #endif /* UIP_TCP */
 /*---------------------------------------------------------------------------*/
-static void
-check_for_tcp_syn(void)
-{
+static void check_for_tcp_syn(void) {
 #if UIP_TCP
   /* This is a hack that is needed to start the periodic TCP timer if
      an incoming packet contains a SYN: since uIP does not inform the
@@ -155,28 +145,29 @@ check_for_tcp_syn(void)
      this timer.  This function is called for every incoming IP packet
      to check for such SYNs. */
 #define TCP_SYN 0x02
-  if(uip_len >= UIP_IPTCPH_LEN + uip_ext_len &&
-     UIP_IP_BUF->proto == UIP_PROTO_TCP &&
-     (UIP_TCP_BUF->flags & TCP_SYN) == TCP_SYN) {
+  if (uip_len >= UIP_IPTCPH_LEN + uip_ext_len &&
+      UIP_IP_BUF->proto == UIP_PROTO_TCP &&
+      (UIP_TCP_BUF->flags & TCP_SYN) == TCP_SYN) {
     start_periodic_tcp_timer();
   }
 #endif /* UIP_TCP */
 }
 /*---------------------------------------------------------------------------*/
-static void
-packet_input(void)
-{
-  if(uip_len > 0) {
+static void packet_input(void) {
+  if (uip_len > 0) {
     LOG_INFO("input: received %u bytes\n", uip_len);
 
     check_for_tcp_syn();
 
 #if UIP_TAG_TC_WITH_VARIABLE_RETRANSMISSIONS
-    if(uip_len >= UIP_IPH_LEN) {
-      uint8_t traffic_class = (UIP_IP_BUF->vtc << 4) | (UIP_IP_BUF->tcflow >> 4);
-      if(traffic_class & UIP_TC_MAC_TRANSMISSION_COUNTER_BIT) {
-        uint8_t max_mac_transmissions = traffic_class & UIP_TC_MAC_TRANSMISSION_COUNTER_MASK;
-        uipbuf_set_attr(UIPBUF_ATTR_MAX_MAC_TRANSMISSIONS, max_mac_transmissions);
+    if (uip_len >= UIP_IPH_LEN) {
+      uint8_t traffic_class =
+          (UIP_IP_BUF->vtc << 4) | (UIP_IP_BUF->tcflow >> 4);
+      if (traffic_class & UIP_TC_MAC_TRANSMISSION_COUNTER_BIT) {
+        uint8_t max_mac_transmissions =
+            traffic_class & UIP_TC_MAC_TRANSMISSION_COUNTER_MASK;
+        uipbuf_set_attr(UIPBUF_ATTR_MAX_MAC_TRANSMISSIONS,
+                        max_mac_transmissions);
         LOG_INFO("Received packet tagged with TC retrans: %d (%x)",
                  max_mac_transmissions, traffic_class);
       }
@@ -184,7 +175,7 @@ packet_input(void)
 #endif /* UIP_TAG_TC_WITH_VARIABLE_RETRANSMISSIONS */
 
     uip_input();
-    if(uip_len > 0) {
+    if (uip_len > 0) {
       tcpip_ipv6_output();
     }
   }
@@ -192,13 +183,12 @@ packet_input(void)
 /*---------------------------------------------------------------------------*/
 #if UIP_TCP
 #if UIP_ACTIVE_OPEN
-struct uip_conn *
-tcp_connect(const uip_ipaddr_t *ripaddr, uint16_t port, void *appstate)
-{
+struct uip_conn *tcp_connect(const uip_ipaddr_t *ripaddr, uint16_t port,
+                             void *appstate) {
   struct uip_conn *c;
 
   c = uip_connect(ripaddr, port);
-  if(c == NULL) {
+  if (c == NULL) {
     return NULL;
   }
 
@@ -210,16 +200,13 @@ tcp_connect(const uip_ipaddr_t *ripaddr, uint16_t port, void *appstate)
 }
 #endif /* UIP_ACTIVE_OPEN */
 /*---------------------------------------------------------------------------*/
-void
-tcp_unlisten(uint16_t port)
-{
+void tcp_unlisten(uint16_t port) {
   unsigned char i;
   struct listenport *l;
 
   l = s.listenports;
-  for(i = 0; i < UIP_LISTENPORTS; ++i) {
-    if(l->port == port &&
-       l->p == PROCESS_CURRENT()) {
+  for (i = 0; i < UIP_LISTENPORTS; ++i) {
+    if (l->port == port && l->p == PROCESS_CURRENT()) {
       l->port = 0;
       uip_unlisten(port);
       break;
@@ -228,15 +215,13 @@ tcp_unlisten(uint16_t port)
   }
 }
 /*---------------------------------------------------------------------------*/
-void
-tcp_listen(uint16_t port)
-{
+void tcp_listen(uint16_t port) {
   unsigned char i;
   struct listenport *l;
 
   l = s.listenports;
-  for(i = 0; i < UIP_LISTENPORTS; ++i) {
-    if(l->port == 0) {
+  for (i = 0; i < UIP_LISTENPORTS; ++i) {
+    if (l->port == 0) {
       l->port = port;
       l->p = PROCESS_CURRENT();
       uip_listen(port);
@@ -246,26 +231,21 @@ tcp_listen(uint16_t port)
   }
 }
 /*---------------------------------------------------------------------------*/
-void
-tcp_attach(struct uip_conn *conn, void *appstate)
-{
+void tcp_attach(struct uip_conn *conn, void *appstate) {
   init_appstate(&conn->appstate, appstate);
 }
 #endif /* UIP_TCP */
 /*---------------------------------------------------------------------------*/
 #if UIP_UDP
-void
-udp_attach(struct uip_udp_conn *conn, void *appstate)
-{
+void udp_attach(struct uip_udp_conn *conn, void *appstate) {
   init_appstate(&conn->appstate, appstate);
 }
 /*---------------------------------------------------------------------------*/
-struct uip_udp_conn *
-udp_new(const uip_ipaddr_t *ripaddr, uint16_t port, void *appstate)
-{
+struct uip_udp_conn *udp_new(const uip_ipaddr_t *ripaddr, uint16_t port,
+                             void *appstate) {
   struct uip_udp_conn *c = uip_udp_new(ripaddr, port);
 
-  if(c == NULL) {
+  if (c == NULL) {
     return NULL;
   }
 
@@ -274,16 +254,14 @@ udp_new(const uip_ipaddr_t *ripaddr, uint16_t port, void *appstate)
   return c;
 }
 /*---------------------------------------------------------------------------*/
-struct uip_udp_conn *
-udp_broadcast_new(uint16_t port, void *appstate)
-{
+struct uip_udp_conn *udp_broadcast_new(uint16_t port, void *appstate) {
   uip_ipaddr_t addr;
   struct uip_udp_conn *conn;
 
   uip_create_linklocal_allnodes_mcast(&addr);
 
   conn = udp_new(&addr, port, appstate);
-  if(conn != NULL) {
+  if (conn != NULL) {
     udp_bind(conn, port);
   }
   return conn;
@@ -291,19 +269,16 @@ udp_broadcast_new(uint16_t port, void *appstate)
 #endif /* UIP_UDP */
 /*---------------------------------------------------------------------------*/
 #if UIP_CONF_ICMP6
-uint8_t
-icmp6_new(void *appstate) {
-  if(uip_icmp6_conns.appstate.p == PROCESS_NONE) {
+uint8_t icmp6_new(void *appstate) {
+  if (uip_icmp6_conns.appstate.p == PROCESS_NONE) {
     init_appstate(&uip_icmp6_conns.appstate, appstate);
     return 0;
   }
   return 1;
 }
 
-void
-tcpip_icmp6_call(uint8_t type)
-{
-  if(uip_icmp6_conns.appstate.p != PROCESS_NONE) {
+void tcpip_icmp6_call(uint8_t type) {
+  if (uip_icmp6_conns.appstate.p != PROCESS_NONE) {
     /* XXX: This is a hack that needs to be updated. Passing a pointer (&type)
        like this only works with process_post_synch. */
     process_post_synch(uip_icmp6_conns.appstate.p, tcpip_icmp6_event, &type);
@@ -312,10 +287,8 @@ tcpip_icmp6_call(uint8_t type)
 }
 #endif /* UIP_CONF_ICMP6 */
 /*---------------------------------------------------------------------------*/
-static void
-eventhandler(process_event_t ev, process_data_t data)
-{
-  switch(ev) {
+static void eventhandler(process_event_t ev, process_data_t data) {
+  switch (ev) {
 #if UIP_TCP || UIP_UDP
   case PROCESS_EVENT_EXITED:
     /* This is the event we get if a process has exited. We go through
@@ -326,8 +299,8 @@ eventhandler(process_event_t ev, process_data_t data)
       struct process *p = (struct process *)data;
 #if UIP_TCP
       struct listenport *l = s.listenports;
-      for(uint8_t i = 0; i < UIP_LISTENPORTS; ++i) {
-        if(l->p == p) {
+      for (uint8_t i = 0; i < UIP_LISTENPORTS; ++i) {
+        if (l->p == p) {
           uip_unlisten(l->port);
           l->port = 0;
           l->p = PROCESS_NONE;
@@ -335,18 +308,18 @@ eventhandler(process_event_t ev, process_data_t data)
         ++l;
       }
 
-      for(struct uip_conn *cptr = &uip_conns[0];
-          cptr < &uip_conns[UIP_TCP_CONNS]; ++cptr) {
-        if(cptr->appstate.p == p) {
+      for (struct uip_conn *cptr = &uip_conns[0];
+           cptr < &uip_conns[UIP_TCP_CONNS]; ++cptr) {
+        if (cptr->appstate.p == p) {
           cptr->appstate.p = PROCESS_NONE;
           cptr->tcpstateflags = UIP_CLOSED;
         }
       }
 #endif /* UIP_TCP */
 #if UIP_UDP
-      for(struct uip_udp_conn *cptr = &uip_udp_conns[0];
-          cptr < &uip_udp_conns[UIP_UDP_CONNS]; ++cptr) {
-        if(cptr->appstate.p == p) {
+      for (struct uip_udp_conn *cptr = &uip_udp_conns[0];
+           cptr < &uip_udp_conns[UIP_UDP_CONNS]; ++cptr) {
+        if (cptr->appstate.p == p) {
           cptr->lport = 0;
         }
       }
@@ -357,56 +330,53 @@ eventhandler(process_event_t ev, process_data_t data)
 
   case PROCESS_EVENT_TIMER:
     /* We get this event if one of our timers have expired. */
-  {
-    /* Check the clock so see if we should call the periodic uIP
-           processing. */
-    if(data == &periodic &&
-        etimer_expired(&periodic)) {
+    {
+      /* Check the clock so see if we should call the periodic uIP
+             processing. */
+      if (data == &periodic && etimer_expired(&periodic)) {
 #if UIP_TCP
-      for(uint8_t i = 0; i < UIP_TCP_CONNS; ++i) {
-        if(uip_conn_active(i)) {
-          /* Only restart the timer if there are active
-                 connections. */
-          etimer_restart(&periodic);
-          uip_periodic(i);
-          tcpip_ipv6_output();
+        for (uint8_t i = 0; i < UIP_TCP_CONNS; ++i) {
+          if (uip_conn_active(i)) {
+            /* Only restart the timer if there are active
+                   connections. */
+            etimer_restart(&periodic);
+            uip_periodic(i);
+            tcpip_ipv6_output();
+          }
         }
-      }
 #endif /* UIP_TCP */
-    }
+      }
 
 #if UIP_CONF_IPV6_REASSEMBLY
-    /*
-     * check the timer for reassembly
-     */
-    if(data == &uip_reass_timer &&
-        etimer_expired(&uip_reass_timer)) {
-      uip_reass_over();
-      tcpip_ipv6_output();
-    }
+      /*
+       * check the timer for reassembly
+       */
+      if (data == &uip_reass_timer && etimer_expired(&uip_reass_timer)) {
+        uip_reass_over();
+        tcpip_ipv6_output();
+      }
 #endif /* UIP_CONF_IPV6_REASSEMBLY */
-    /*
-     * check the different timers for neighbor discovery and
-     * stateless autoconfiguration
-     */
+       /*
+        * check the different timers for neighbor discovery and
+        * stateless autoconfiguration
+        */
 #if !UIP_CONF_ROUTER
-    if(data == &uip_ds6_timer_rs &&
-        etimer_expired(&uip_ds6_timer_rs)) {
-      uip_ds6_send_rs();
-      tcpip_ipv6_output();
-    }
+      if (data == &uip_ds6_timer_rs && etimer_expired(&uip_ds6_timer_rs)) {
+        uip_ds6_send_rs();
+        tcpip_ipv6_output();
+      }
 #endif /* !UIP_CONF_ROUTER */
-    if(data == &uip_ds6_timer_periodic &&
-        etimer_expired(&uip_ds6_timer_periodic)) {
-      uip_ds6_periodic();
-      tcpip_ipv6_output();
+      if (data == &uip_ds6_timer_periodic &&
+          etimer_expired(&uip_ds6_timer_periodic)) {
+        uip_ds6_periodic();
+        tcpip_ipv6_output();
+      }
     }
-  }
-  break;
+    break;
 
 #if UIP_TCP
   case TCP_POLL:
-    if(data != NULL) {
+    if (data != NULL) {
       uip_poll_conn(data);
       tcpip_ipv6_output();
       /* Start the periodic polling, if it isn't already active. */
@@ -416,7 +386,7 @@ eventhandler(process_event_t ev, process_data_t data)
 #endif /* UIP_TCP */
 #if UIP_UDP
   case UDP_POLL:
-    if(data != NULL) {
+    if (data != NULL) {
       uip_udp_periodic_conn(data);
       tcpip_ipv6_output();
     }
@@ -429,28 +399,24 @@ eventhandler(process_event_t ev, process_data_t data)
   };
 }
 /*---------------------------------------------------------------------------*/
-void
-tcpip_input(void)
-{
-  if(netstack_process_ip_callback(NETSTACK_IP_INPUT, NULL) ==
-     NETSTACK_IP_PROCESS) {
+void tcpip_input(void) {
+  if (netstack_process_ip_callback(NETSTACK_IP_INPUT, NULL) ==
+      NETSTACK_IP_PROCESS) {
     process_post_synch(&tcpip_process, PACKET_INPUT, NULL);
   } /* else - do nothing and drop */
   uipbuf_clear();
 }
 /*---------------------------------------------------------------------------*/
-static void
-output_fallback(void)
-{
+static void output_fallback(void) {
 #ifdef UIP_FALLBACK_INTERFACE
   uip_last_proto = *((uint8_t *)UIP_IP_BUF + 40);
-  LOG_INFO("fallback: removing ext hdrs & setting proto %d %d\n",
-         uip_ext_len, uip_last_proto);
+  LOG_INFO("fallback: removing ext hdrs & setting proto %d %d\n", uip_ext_len,
+           uip_last_proto);
   uip_remove_ext_hdr();
   /* Inform the other end that the destination is not reachable. If it's
    * not informed routes might get lost unexpectedly until there's a need
    * to send a new packet to the peer */
-  if(UIP_FALLBACK_INTERFACE.output() < 0) {
+  if (UIP_FALLBACK_INTERFACE.output() < 0) {
     LOG_ERR("fallback: output error. Reporting DST UNREACH\n");
     uip_icmp6_error_output(ICMP6_DST_UNREACH, ICMP6_DST_UNREACH_ADDR, 0);
     uip_flags = 0;
@@ -462,14 +428,12 @@ output_fallback(void)
 #endif /* !UIP_FALLBACK_INTERFACE */
 }
 /*---------------------------------------------------------------------------*/
-static void
-annotate_transmission(const uip_ipaddr_t *nexthop)
-{
+static void annotate_transmission(const uip_ipaddr_t *nexthop) {
 #if TCPIP_CONF_ANNOTATE_TRANSMISSIONS
   static uint8_t annotate_last;
   static uint8_t annotate_has_last = 0;
 
-  if(annotate_has_last) {
+  if (annotate_has_last) {
     printf("#L %u 0; red\n", annotate_last);
   }
   printf("#L %u 1; red\n", nexthop->u8[sizeof(uip_ipaddr_t) - 1]);
@@ -478,10 +442,14 @@ annotate_transmission(const uip_ipaddr_t *nexthop)
 #endif /* TCPIP_CONF_ANNOTATE_TRANSMISSIONS */
 }
 /*---------------------------------------------------------------------------*/
-static const uip_ipaddr_t*
-get_nexthop(uip_ipaddr_t *addr)
-{
+static const uip_ipaddr_t *get_nexthop(uip_ipaddr_t *addr) {
   const uip_ipaddr_t *nexthop;
+
+  if (backup_hop != NULL) {
+    nexthop = backup_hop;
+    backup_hop = NULL;
+    return nexthop;
+  }
   uip_ds6_route_t *route;
 
   LOG_INFO("output: processing %u bytes packet from ", uip_len);
@@ -490,7 +458,7 @@ get_nexthop(uip_ipaddr_t *addr)
   LOG_INFO_6ADDR(&UIP_IP_BUF->destipaddr);
   LOG_INFO_("\n");
 
-  if(NETSTACK_ROUTING.ext_header_srh_get_next_hop(addr)) {
+  if (NETSTACK_ROUTING.ext_header_srh_get_next_hop(addr)) {
     LOG_INFO("output: selected next hop from SRH: ");
     LOG_INFO_6ADDR(addr);
     LOG_INFO_("\n");
@@ -500,7 +468,7 @@ get_nexthop(uip_ipaddr_t *addr)
   /* We first check if the destination address is on our immediate
      link. If so, we simply use the destination address as our
      nexthop address. */
-  if(uip_ds6_is_addr_onlink(&UIP_IP_BUF->destipaddr)) {
+  if (uip_ds6_is_addr_onlink(&UIP_IP_BUF->destipaddr)) {
     LOG_INFO("output: destination is on link\n");
     return &UIP_IP_BUF->destipaddr;
   }
@@ -509,9 +477,9 @@ get_nexthop(uip_ipaddr_t *addr)
   route = uip_ds6_route_lookup(&UIP_IP_BUF->destipaddr);
 
   /* No route was found - we send to the default route instead. */
-  if(route == NULL) {
+  if (route == NULL) {
     nexthop = uip_ds6_defrt_choose();
-    if(nexthop == NULL) {
+    if (nexthop == NULL) {
       output_fallback();
     } else {
       LOG_INFO("output: no route found, using default route: ");
@@ -526,7 +494,7 @@ get_nexthop(uip_ipaddr_t *addr)
 
     /* If the nexthop is dead, for example because the neighbor
        never responded to link-layer acks, we drop its route. */
-    if(nexthop == NULL) {
+    if (nexthop == NULL) {
       LOG_ERR("output: found dead route\n");
       /* Notifiy the routing protocol that we are about to remove the route */
       NETSTACK_ROUTING.drop_route(route);
@@ -544,12 +512,11 @@ get_nexthop(uip_ipaddr_t *addr)
 }
 /*---------------------------------------------------------------------------*/
 #if UIP_ND6_SEND_NS
-static int
-queue_packet(uip_ds6_nbr_t *nbr)
-{
+static int queue_packet(uip_ds6_nbr_t *nbr) {
   /* Copy outgoing pkt in the queuing buffer for later transmit. */
 #if UIP_CONF_IPV6_QUEUE_PKT
-  if(uip_packetqueue_alloc(&nbr->packethandle, UIP_DS6_NBR_PACKET_LIFETIME) != NULL) {
+  if (uip_packetqueue_alloc(&nbr->packethandle, UIP_DS6_NBR_PACKET_LIFETIME) !=
+      NULL) {
     memcpy(uip_packetqueue_buf(&nbr->packethandle), UIP_IP_BUF, uip_len);
     uip_packetqueue_set_buflen(&nbr->packethandle, uip_len);
     return 0;
@@ -560,9 +527,7 @@ queue_packet(uip_ds6_nbr_t *nbr)
 }
 #endif
 /*---------------------------------------------------------------------------*/
-static void
-send_queued(uip_ds6_nbr_t *nbr)
-{
+static void send_queued(uip_ds6_nbr_t *nbr) {
 #if UIP_CONF_IPV6_QUEUE_PKT
   /*
    * Send the queued packets from here, may not be 100% perfect though.
@@ -570,7 +535,7 @@ send_queued(uip_ds6_nbr_t *nbr)
    * NA after sendiong a NS, you receive a NS with SLLAO: the entry moves
    * to STALE, and you must both send a NA and the queued packet.
    */
-  if(uip_packetqueue_buflen(&nbr->packethandle) != 0) {
+  if (uip_packetqueue_buflen(&nbr->packethandle) != 0) {
     uip_len = uip_packetqueue_buflen(&nbr->packethandle);
     memcpy(UIP_IP_BUF, uip_packetqueue_buf(&nbr->packethandle), uip_len);
     uip_packetqueue_free(&nbr->packethandle);
@@ -579,24 +544,23 @@ send_queued(uip_ds6_nbr_t *nbr)
 #endif /*UIP_CONF_IPV6_QUEUE_PKT*/
 }
 /*---------------------------------------------------------------------------*/
-static int
-send_nd6_ns(const uip_ipaddr_t *nexthop)
-{
+static int send_nd6_ns(const uip_ipaddr_t *nexthop) {
   int err = 1;
 
 #if UIP_ND6_SEND_NS
-   uip_ds6_nbr_t *nbr = NULL;
-  if((nbr = uip_ds6_nbr_add(nexthop, NULL, 0, NBR_INCOMPLETE, NBR_TABLE_REASON_IPV6_ND, NULL)) != NULL) {
+  uip_ds6_nbr_t *nbr = NULL;
+  if ((nbr = uip_ds6_nbr_add(nexthop, NULL, 0, NBR_INCOMPLETE,
+                             NBR_TABLE_REASON_IPV6_ND, NULL)) != NULL) {
     err = 0;
 
     queue_packet(nbr);
-  /* RFC4861, 7.2.2:
-   * "If the source address of the packet prompting the solicitation is the
-   * same as one of the addresses assigned to the outgoing interface, that
-   * address SHOULD be placed in the IP Source Address of the outgoing
-   * solicitation.  Otherwise, any one of the addresses assigned to the
-   * interface should be used."*/
-   if(uip_ds6_is_my_addr(&UIP_IP_BUF->srcipaddr)){
+    /* RFC4861, 7.2.2:
+     * "If the source address of the packet prompting the solicitation is the
+     * same as one of the addresses assigned to the outgoing interface, that
+     * address SHOULD be placed in the IP Source Address of the outgoing
+     * solicitation.  Otherwise, any one of the addresses assigned to the
+     * interface should be used."*/
+    if (uip_ds6_is_my_addr(&UIP_IP_BUF->srcipaddr)) {
       uip_nd6_ns_output(&UIP_IP_BUF->srcipaddr, NULL, &nbr->ipaddr);
     } else {
       uip_nd6_ns_output(NULL, NULL, &nbr->ipaddr);
@@ -615,51 +579,48 @@ send_nd6_ns(const uip_ipaddr_t *nexthop)
   return err;
 }
 /*---------------------------------------------------------------------------*/
-void
-tcpip_ipv6_output(void)
-{
+void tcpip_ipv6_output(void) {
   uip_ipaddr_t ipaddr;
   uip_ds6_nbr_t *nbr = NULL;
   const uip_lladdr_t *linkaddr;
   const uip_ipaddr_t *nexthop;
 
-  if(uip_len == 0) {
+  if (uip_len == 0) {
     return;
   }
 
-  if(uip_len > UIP_LINK_MTU) {
+  if (uip_len > UIP_LINK_MTU) {
     LOG_ERR("output: Packet too big\n");
     goto exit;
   }
 
-  if(uip_is_addr_unspecified(&UIP_IP_BUF->destipaddr)){
+  if (uip_is_addr_unspecified(&UIP_IP_BUF->destipaddr)) {
     LOG_ERR("output: Destination address unspecified\n");
     goto exit;
   }
 
-
-  if(!NETSTACK_ROUTING.ext_header_update()) {
+  if (!NETSTACK_ROUTING.ext_header_update()) {
     /* Packet can not be forwarded */
     LOG_ERR("output: routing protocol extension header update error\n");
     uipbuf_clear();
     return;
   }
 
-  if(uip_is_addr_mcast(&UIP_IP_BUF->destipaddr)) {
+  if (uip_is_addr_mcast(&UIP_IP_BUF->destipaddr)) {
     linkaddr = NULL;
     goto send_packet;
   }
 
   /* We first check if the destination address is one of ours. There is no
    * loopback interface -- instead, process this directly as incoming. */
-  if(uip_ds6_is_my_addr(&UIP_IP_BUF->destipaddr)) {
+  if (uip_ds6_is_my_addr(&UIP_IP_BUF->destipaddr)) {
     LOG_INFO("output: sending to ourself\n");
     packet_input();
     return;
   }
 
   /* Look for a next hop */
-  if((nexthop = get_nexthop(&ipaddr)) == NULL) {
+  if ((nexthop = get_nexthop(&ipaddr)) == NULL) {
     LOG_WARN("output: No next-hop found, dropping packet\n");
     goto exit;
   }
@@ -668,27 +629,28 @@ tcpip_ipv6_output(void)
   nbr = uip_ds6_nbr_lookup(nexthop);
 
 #if UIP_ND6_AUTOFILL_NBR_CACHE
-  if(nbr == NULL) {
+  if (nbr == NULL) {
     /* Neighbor not found in cache? Derive its link-layer address from it's
     link-local IPv6, assuming it used autoconfiguration. This is not
     standard-compliant but this is a convenient way to keep the
     neighbor cache out of the way in cases ND is not used */
     uip_lladdr_t lladdr;
     uip_ds6_set_lladdr_from_iid(&lladdr, nexthop);
-    if((nbr = uip_ds6_nbr_add(nexthop, &lladdr,
-        0, NBR_REACHABLE, NBR_TABLE_REASON_IPV6_ND_AUTOFILL, NULL)) == NULL) {
+    if ((nbr = uip_ds6_nbr_add(nexthop, &lladdr, 0, NBR_REACHABLE,
+                               NBR_TABLE_REASON_IPV6_ND_AUTOFILL, NULL)) ==
+        NULL) {
       LOG_ERR("output: failed to autofill neighbor cache for host ");
       LOG_ERR_6ADDR(nexthop);
       LOG_ERR_(", link-layer addr ");
-      LOG_ERR_LLADDR((linkaddr_t*)&lladdr);
+      LOG_ERR_LLADDR((linkaddr_t *)&lladdr);
       LOG_ERR_("\n");
       goto exit;
     }
-   }
+  }
 #endif /* UIP_ND6_AUTOFILL_NBR_CACHE */
 
-  if(nbr == NULL) {
-    if(send_nd6_ns(nexthop)) {
+  if (nbr == NULL) {
+    if (send_nd6_ns(nexthop)) {
       LOG_ERR("output: failed to add neighbor to cache\n");
       goto exit;
     } else {
@@ -698,14 +660,14 @@ tcpip_ipv6_output(void)
   }
 
 #if UIP_ND6_SEND_NS
-  if(nbr->state == NBR_INCOMPLETE) {
+  if (nbr->state == NBR_INCOMPLETE) {
     LOG_ERR("output: nbr cache entry incomplete\n");
     queue_packet(nbr);
     goto exit;
   }
   /* Send in parallel if we are running NUD (nbc state is either STALE,
      DELAY, or PROBE). See RFC 4861, section 7.3.3 on node behavior. */
-  if(nbr->state == NBR_STALE) {
+  if (nbr->state == NBR_STALE) {
     nbr->state = NBR_DELAY;
     stimer_set(&nbr->reachable, UIP_ND6_DELAY_FIRST_PROBE_TIME);
     nbr->nscount = 0;
@@ -714,7 +676,7 @@ tcpip_ipv6_output(void)
 #endif /* UIP_ND6_SEND_NS */
 
 send_packet:
-  if(nbr) {
+  if (nbr) {
     linkaddr = uip_ds6_nbr_get_ll(nbr);
   } else {
     linkaddr = NULL;
@@ -725,7 +687,7 @@ send_packet:
   LOG_INFO_("\n");
   tcpip_output(linkaddr);
 
-  if(nbr) {
+  if (nbr) {
     send_queued(nbr);
   }
 
@@ -735,33 +697,27 @@ exit:
 }
 /*---------------------------------------------------------------------------*/
 #if UIP_UDP
-void
-tcpip_poll_udp(struct uip_udp_conn *conn)
-{
+void tcpip_poll_udp(struct uip_udp_conn *conn) {
   process_post(&tcpip_process, UDP_POLL, conn);
 }
 #endif /* UIP_UDP */
 /*---------------------------------------------------------------------------*/
 #if UIP_TCP
-void
-tcpip_poll_tcp(struct uip_conn *conn)
-{
+void tcpip_poll_tcp(struct uip_conn *conn) {
   process_post(&tcpip_process, TCP_POLL, conn);
 }
 #endif /* UIP_TCP */
 /*---------------------------------------------------------------------------*/
-void
-tcpip_uipcall(void)
-{
+void tcpip_uipcall(void) {
   uip_udp_appstate_t *ts;
 
 #if UIP_UDP
-  if(uip_conn != NULL) {
+  if (uip_conn != NULL) {
     ts = &uip_conn->appstate;
   } else {
     ts = &uip_udp_conn->appstate;
   }
-#else /* UIP_UDP */
+#else  /* UIP_UDP */
   ts = &uip_conn->appstate;
 #endif /* UIP_UDP */
 
@@ -772,11 +728,10 @@ tcpip_uipcall(void)
 
     /* If this is a connection request for a listening port, we must
       mark the connection with the right process ID. */
-    if(uip_connected()) {
+    if (uip_connected()) {
       l = &s.listenports[0];
-      for(i = 0; i < UIP_LISTENPORTS; ++i) {
-        if(l->port == uip_conn->lport &&
-            l->p != PROCESS_NONE) {
+      for (i = 0; i < UIP_LISTENPORTS; ++i) {
+        if (l->port == uip_conn->lport && l->p != PROCESS_NONE) {
           ts->p = l->p;
           ts->state = NULL;
           break;
@@ -790,17 +745,16 @@ tcpip_uipcall(void)
   }
 #endif /* UIP_TCP */
 
-  if(ts->p != NULL) {
+  if (ts->p != NULL) {
     process_post_synch(ts->p, tcpip_event, ts->state);
   }
 }
 /*---------------------------------------------------------------------------*/
-PROCESS_THREAD(tcpip_process, ev, data)
-{
+PROCESS_THREAD(tcpip_process, ev, data) {
   PROCESS_BEGIN();
 
 #if UIP_TCP
-  memset(s.listenports, 0, UIP_LISTENPORTS*sizeof(*(s.listenports)));
+  memset(s.listenports, 0, UIP_LISTENPORTS * sizeof(*(s.listenports)));
   s.p = PROCESS_CURRENT();
 #endif
 
@@ -817,7 +771,7 @@ PROCESS_THREAD(tcpip_process, ev, data)
   /* Initialize routing protocol */
   NETSTACK_ROUTING.init();
 
-  while(1) {
+  while (1) {
     PROCESS_YIELD();
     eventhandler(ev, data);
   }

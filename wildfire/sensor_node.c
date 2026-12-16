@@ -3,14 +3,11 @@
 #include "custom_standard_net/linkaddr.h"
 #include "custom_standard_net/netstack.h"
 #include "custom_standard_net/routing/routing.h"
+#include "helpers/ack_logger.h"
 #include "helpers/common.h"
 #include "helpers/crypto.h"
 #include "helpers/logger.h"
 #include "helpers/serial_parser.h"
-#include "net/ipv6/simple-udp.h"
-#include "net/linkaddr.h"
-#include "net/netstack.h"
-#include "net/routing/routing.h"
 #include "os_wrappers/ids/blackhole/blackhole_watchdog.h"
 #include "os_wrappers/ids/common/ids_consensus.h"
 #include "os_wrappers/ids/ids_report.h"
@@ -20,7 +17,6 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
-#include "helpers/ack_logger.h"
 
 #define ACK_TIMEOUT_S 3
 #define MAX_ATTEMPTS 3
@@ -44,7 +40,6 @@ AUTOSTART_PROCESSES(&wildfire_sensor_node);
 
 static struct simple_udp_connection udp_conn;
 static struct simple_udp_connection ids_conn;
-static uint16_t node_id = 0;
 static uint8_t temperature = TEMPERATURE_INITIAL;
 static uint8_t max_temperature = TEMPERATURE_INITIAL;
 static enum SENSOR_EMERGENCY_CODE emergency_code = SENSOR_EMERGENCY_CODE_NONE;
@@ -59,7 +54,7 @@ static bool waiting_for_ack = false;
 static bool ack_received = false;
 static uint8_t attempts = 0;
 static struct etimer ack_timer;
-//static uint16_t next_seq = 0;
+// static uint16_t next_seq = 0;
 
 __attribute__((unused)) static uint32_t synced_time(void) {
   return (uint32_t)((int32_t)clock_seconds() + time_offset);
@@ -135,6 +130,16 @@ static void send_via_backup(const struct packet_processed_data *pkt,
   }
   uip_ds6_defrt_add(pref_addr, 0);
 }
+static void calc_auth(struct packet_processed_data *out_data) {
+  uint8_t *buf = (uint8_t *)out_data;
+  uint16_t hoff = sizeof(struct packet_header);
+  uint16_t aoff = offsetof(struct packet_processed_data, auth);
+  /* route_type is first in the header and is left out of the tag */
+  uint16_t skip = offsetof(struct packet_header, packet_type);
+
+  crypto_xor(node_key, out_data->header.package_id, buf + hoff, aoff - hoff);
+  out_data->auth = crypto_tag(node_key, buf + skip, aoff - skip);
+}
 
 static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   if (attack_modes[AttackModeBlackhole]) {
@@ -159,14 +164,6 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
 
   APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
 
-  {
-    uint8_t *buf = (uint8_t *)&out_data;
-    uint16_t hoff = sizeof(struct packet_header);
-    uint16_t aoff = offsetof(struct packet_processed_data, auth);
-    crypto_xor(node_key, out_data.header.package_id, buf + hoff, aoff - hoff);
-    out_data.auth = crypto_tag(node_key, buf, aoff);
-  }
-
   if (needs_ack) {
     pending_packet = out_data;
     attempts = 0;
@@ -190,21 +187,35 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
 
   // dual transmission if emergency
   if (is_emergency) {
+    out_data.header.route_type = route_get_own()->backup;
+
+    out_data.route = *route_get_own();
+    calc_auth(&out_data);
     simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
     if (have_backup) {
+      out_data.header.route_type = route_get_backup_route()->backup;
+      out_data.route = *route_get_backup_route();
+      calc_auth(&out_data);
       send_via_backup(&out_data, dest_ipaddr, &pref_addr, &backup_addr);
       printf("[DUALTX]: pkt=%u via backup=%u\n", out_data.header.package_id,
              route_get_backup_id());
     }
-  } 
-  // send via via back up 
+  }
+  // send via via back up
   else if (have_backup && (random_rand() % DIVERSE_TX_RATIO) == 0) {
+    out_data.header.route_type = route_get_backup_route()->backup;
+    out_data.route = *route_get_backup_route();
+    calc_auth(&out_data);
     send_via_backup(&out_data, dest_ipaddr, &pref_addr, &backup_addr);
     printf("[DIVERSITYPCK]: pkt=%u via backup=%u\n", out_data.header.package_id,
            route_get_backup_id());
-  } 
+  }
   // normal send
   else {
+    out_data.header.route_type = route_get_own()->backup;
+    out_data.route = *route_get_own();
+
+    calc_auth(&out_data);
     simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
   }
 
@@ -232,7 +243,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
 
   const struct packet_header *hdr = (const struct packet_header *)data;
 
-  // ACK 
+  // ACK
   if (hdr->packet_type == PACKET_TYPE_ACKNOWLEDGEMENT) {
     struct packet_acknowledgement ack;
 
@@ -402,12 +413,14 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
       } else if (etimer_expired(&ack_timer)) {
         if (attempts < MAX_ATTEMPTS && joined_dag) {
           attempts++;
-          APP_LOG_INFO(log_packet_retry(node_type, pending_packet.header.package_id, attempts));
+          APP_LOG_INFO(log_packet_retry(
+              node_type, pending_packet.header.package_id, attempts));
           simple_udp_sendto(&udp_conn, &pending_packet, sizeof(pending_packet),
                             &dest_ipaddr);
           etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
         } else {
-          APP_LOG_INFO(log_packet_lost(node_type, pending_packet.header.package_id, attempts));
+          APP_LOG_INFO(log_packet_lost(
+              node_type, pending_packet.header.package_id, attempts));
           waiting_for_ack = false;
         }
       }

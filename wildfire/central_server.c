@@ -2,21 +2,22 @@
 #include "helpers/common.h"
 #include "helpers/crypto.h"
 #include "helpers/logger.h"
+#include "helpers/stb_ds.h"
 #include "net/ipv6/simple-udp.h"
+#include "net/ipv6/uip.h"
 #include "net/netstack.h"
 #include "net/routing/routing.h"
-#include "net/ipv6/uip.h"
 #include "os_wrappers/ids/ids_store.h"
 #include "os_wrappers/registry/node_registry.h"
 #include "uip.h"
 #include <assert.h>
 #include <stdint.h>
 
+#include "helpers/ack_logger.h"
 #include "sys/clock.h"
 #include "sys/etimer.h"
 #include <stdbool.h>
 #include <string.h>
-#include "helpers/ack_logger.h"
 
 #include <stdio.h> /* For printf() */
 /*---------------------------------------------------------------------------*/
@@ -26,13 +27,10 @@ AUTOSTART_PROCESSES(&wildfire_central_server);
 
 static struct simple_udp_connection udp_conn;
 
-static uint16_t node_id = 0;
-
 #define SEEN_ROUTES_MAX 32
-static route_t seen_routes[SEEN_ROUTES_MAX];
-static uint8_t seen_routes_count;
+static route_t *seen_routes = NULL;
 
-static bool route_equal(const route_t *a, const route_t *b) {
+static bool route_equal(route_t const *a, route_t const *b) {
   uint8_t i;
   if (a->len != b->len) {
     return false;
@@ -45,9 +43,9 @@ static bool route_equal(const route_t *a, const route_t *b) {
   return true;
 }
 
-static bool central_route_seen(const route_t *r) {
+static bool central_route_seen(route_t const *r) {
   uint8_t i;
-  for (i = 0; i < seen_routes_count; i++) {
+  for (i = 0; i < arrlen(seen_routes); i++) {
     if (route_equal(&seen_routes[i], r)) {
       return true;
     }
@@ -55,19 +53,17 @@ static bool central_route_seen(const route_t *r) {
   return false;
 }
 
-static void central_route_store(uint8_t src_node, const route_t *r) {
+static void central_route_store(uint8_t src_node, route_t const *r) {
   uint8_t k;
   if (r->len == 0 || central_route_seen(r)) {
     return;
   }
-  if (seen_routes_count < SEEN_ROUTES_MAX) {
-    seen_routes[seen_routes_count++] = *r;
-  }
+  arrput(seen_routes, *r);
   printf("[CNEWROUTE]: node=%u route=[", src_node);
   for (k = 0; k < r->len; k++) {
     printf("%u%s", r->ids[k], (k + 1 < r->len) ? "," : "");
   }
-  printf("] total=%u\n", seen_routes_count);
+  printf("] total=%lu\n", arrlen(seen_routes));
 }
 
 static void udp_rx_callback(struct simple_udp_connection *c,
@@ -89,21 +85,26 @@ static void udp_rx_callback(struct simple_udp_connection *c,
   case PACKET_TYPE_SENSOR:
     printf("central server should not receive sensor data directly\n");
     break;
-  case PACKET_TYPE_PROCESSED:{
+  case PACKET_TYPE_PROCESSED: {
     struct packet_processed_data packet;
 
     memcpy(&packet, data, sizeof(packet));
-
     node_info_t info = registry_lookup(packet.header.node_id);
     uint8_t *buf = (uint8_t *)&packet;
     uint16_t hoff = sizeof(struct packet_header);
     uint16_t aoff = offsetof(struct packet_processed_data, auth);
-    if (!info.present || crypto_tag(info.node_key, buf, aoff) != packet.auth) {
+    /* route_type is first in the header and is left out of the tag */
+    uint16_t skip = offsetof(struct packet_header, packet_type);
+
+    if (!info.present ||
+        crypto_tag(info.node_key, buf + skip, aoff - skip) != packet.auth) {
       printf("AUTH FAIL: dropped processed packet claiming node %u\n",
              packet.header.node_id);
       break;
     }
-    crypto_xor(info.node_key, packet.header.package_id, buf + hoff, aoff - hoff);
+
+    crypto_xor(info.node_key, packet.header.package_id, buf + hoff,
+               aoff - hoff);
     // log the route
     {
       uint8_t k;
@@ -114,13 +115,16 @@ static void udp_rx_callback(struct simple_udp_connection *c,
       }
       printf("]\n");
     }
+    packet.route.ids[packet.route.len] = packet.header.node_id;
+    packet.route.len += 1;
 
     central_route_store(packet.header.node_id, &packet.route);
 
     APP_LOG_INFO(log_base_package_received(node_type, &packet));
 
     struct packet_acknowledgement ack;
-    APP_LOG_INFO(log_ack_sent(node_type, packet.header.package_id, sender_addr));
+    APP_LOG_INFO(
+        log_ack_sent(node_type, packet.header.package_id, sender_addr));
     memset(&ack, 0, sizeof(ack));
     ack.header.packet_type = PACKET_TYPE_ACKNOWLEDGEMENT;
     ack.header.node_id = node_id;

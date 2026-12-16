@@ -1,4 +1,5 @@
 #include "package_forward_callbacks.h"
+#include "dio_info.h"
 #include "helpers/common.h"
 #include "helpers/logger.h"
 
@@ -19,6 +20,17 @@ default_package_forward_callback(const struct packet_sensor_data *packet_data,
   } else if (header->packet_type == PACKET_TYPE_PROCESSED) {
     APP_LOG_INFO(log_base_package_forward(
         node_type, (struct packet_processed_data *)packet_data))
+    if (header->route_type == ROUTE_BACKUP) {
+      backup_hop = route_get_backup_ipaddr();
+      header->route_type = route_get_backup_route()->backup;
+    } else {
+      header->route_type = route_get_own()->backup;
+    }
+  }
+  UIP_UDP_BUF->udpchksum = 0;
+  UIP_UDP_BUF->udpchksum = ~(uip_udpchksum());
+  if (UIP_UDP_BUF->udpchksum == 0) {
+    UIP_UDP_BUF->udpchksum = 0xffff;
   }
   return !DROP_PACKET;
 }

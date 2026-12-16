@@ -1,4 +1,3 @@
-
 load("scripts/utility/modify_mote.js");
 load("scripts/utility/globals.js");
 load("scripts/utility/add_mote.js");
@@ -18,19 +17,22 @@ var TIMEOUT_MS = 3600000;
 
 // ---- Placement inputs ----
 
-var SENSOR_AMOUNT = 40;
+var SENSOR_AMOUNT = 4;
 
 var BASE_STATIONS = [
-    { x: 0, y: -500 },
-    { x: 500, y: 0 },
-    { x: 0, y: 500 },
-    { x: -500, y: 0 }
+
+    { x: 400, y: 0 },
+
+    { x: -400, y: 0 }
 ];
 
 var MIN_DISTANCE = 100;
 var MAX_HOPS = 4;
 var MIN_BASES = 2;
 var ROUTE_MAX_HOPS = 4;
+
+var MIN_NEIGHBOURS = 2;        // radio neighbours every sensor must have
+var MIN_ROUTES_PER_BASE = 1;   // routes with different first hops, per base station:with
 
 var PLACEMENT_RESTARTS = 100;
 var PLACEMENT_ATTEMPTS = 2000;
@@ -233,37 +235,11 @@ function count_short_routes(sensor, base, network) {
 }
 
 // ---- Network validation ----
-
 function network_is_valid(sensors, bases) {
     var network = build_network(sensors, bases);
-    var base_count = bases.length;
 
     for (var s = 0; s < sensors.length; s++) {
-
-        // At least two other nodes within radio range.
-
-        if (network.links[s].length < 2)
-            return false;
-
-        // At least MIN_BASES different base stations reachable.
-
-        var hops = find_base_hops(s, network);
-        var redundant_base_count = 0;
-
-        for (var b = 0; b < base_count; b++) {
-            var base_index = sensors.length + b;
-
-            if (hops[base_index] === undefined ||
-                hops[base_index] > MAX_HOPS)
-                continue;
-
-            // Every qualifying base must have two different routes.
-
-            if (count_short_routes(s, base_index, network) >= 2)
-                redundant_base_count++;
-        }
-
-        if (redundant_base_count < MIN_BASES)
+        if (!get_sensor_status(s, network, sensors.length, bases.length).valid)
             return false;
     }
 
@@ -296,69 +272,8 @@ function copy_base_stations() {
 
 // ---- Sensor placement ----
 
-// Generate sensors around fixed base stations and existing sensors.
-// If no further sensor can be placed, return the partial layout.
-
-function try_sensor_layout(rng, bases) {
-    var sensors = [];
-    var placed = bases.slice();
-
-    for (var s = 0; s < SENSOR_AMOUNT; s++) {
-        var accepted = false;
-
-        for (var attempt = 0;
-            attempt < PLACEMENT_ATTEMPTS;
-            attempt++) {
-
-            var anchor = placed[
-                Math.floor(gen_random(rng) * placed.length)
-            ];
-
-            var angle = gen_random(rng) * Math.PI * 2;
-
-            var radius = MIN_DISTANCE +
-                gen_random(rng) *
-                Math.max(0, TX_DISTANCE * 0.98 - MIN_DISTANCE);
-
-            if (radius >= TX_DISTANCE)
-                continue;
-
-            var candidate = {
-                x: anchor.x + Math.cos(angle) * radius,
-                y: anchor.y + Math.sin(angle) * radius
-            };
-
-            // Minimum separation from all existing nodes.
-
-            var separated = true;
-
-            for (var n = 0; n < placed.length; n++) {
-                if (get_mote_distance(candidate, placed[n]) < MIN_DISTANCE) {
-                    separated = false;
-                    break;
-                }
-            }
-
-            if (!separated)
-                continue;
-
-            sensors.push(candidate);
-            placed.push(candidate);
-
-            accepted = true;
-            break;
-        }
-
-        // Return partial layout instead of throwing an error.
-
-        if (!accepted)
-            break;
-    }
-
-    return sensors;
-}
-
 // ---- Sensor quality evaluation ----
+
 
 function get_sensor_status(
     sensor_index,
@@ -377,21 +292,20 @@ function get_sensor_status(
             hops[base_index] > MAX_HOPS)
             continue;
 
-        if (count_short_routes(sensor_index, base_index, network) >= 2)
+        if (count_short_routes(sensor_index, base_index, network) >= MIN_ROUTES_PER_BASE)
             redundant_base_count++;
     }
 
     return {
-        valid: degree >= 2 && redundant_base_count >= MIN_BASES,
+        valid: degree >= MIN_NEIGHBOURS && redundant_base_count >= MIN_BASES,
         degree: degree,
         redundant_bases: redundant_base_count,
 
         deficit:
-            Math.max(0, 2 - degree) +
+            Math.max(0, MIN_NEIGHBOURS - degree) +
             Math.max(0, MIN_BASES - redundant_base_count)
     };
 }
-
 // ---- Remove invalid sensors ----
 
 // Repeatedly remove the least viable sensor until every remaining
@@ -448,81 +362,124 @@ function prune_invalid_sensors(sensors, bases) {
 
     return result;
 }
+// ---- Replacement for try_sensor_layout() and plan_network() ----
+// Keeps build_network, find_base_hops, count_short_routes, network_is_valid,
+// get_sensor_status, prune_invalid_sensors and covered_area exactly as they are.
 
-// ---- Network planning ----
+// Hexagonal grid of possible sensor spots around the base stations
+function lattice_spots(bases, spacing, shift_x, shift_y, amount) {
+    var cx = 0, cy = 0;
+    bases.forEach(function(b) { cx += b.x / bases.length; cy += b.y / bases.length; });
+
+    var extent = 0;
+    bases.forEach(function(b) { extent = Math.max(extent, get_mote_distance(b, { x: cx, y: cy })); });
+    extent += TX_DISTANCE;
+
+    var row_height = spacing * Math.sqrt(3) / 2;
+    var rows = Math.ceil(extent / row_height) + 1;
+    var cols = Math.ceil(extent / spacing) + 1;
+    var spots = [];
+
+    for (var r = -rows; r <= rows; r++) {
+        for (var c = -cols; c <= cols; c++) {
+            var p = {
+                x: cx + (c + shift_x + (Math.abs(r) % 2) / 2) * spacing,
+                y: cy + (r + shift_y) * row_height
+            };
+            p.off = get_mote_distance(p, { x: cx, y: cy });
+            if (p.off > extent) continue;
+            var near_base = bases.some(function(b) { return get_mote_distance(p, b) < MIN_DISTANCE; });
+            if (!near_base) spots.push(p);
+        }
+    }
+    spots.sort(function(a, b) { return a.off - b.off; });
+    return spots.slice(0, 3 * amount + 6).map(function(p) { return { x: p.x, y: p.y }; });
+}
+
+// Sample cells covered by one sensor, used to see how much area a sensor adds
+function coverage_cells(p) {
+    var step = COVERAGE_RADIUS / 6, reach = Math.ceil(COVERAGE_RADIUS / step), cells = [];
+    var cx = Math.round(p.x / step), cy = Math.round(p.y / step);
+    for (var i = cx - reach; i <= cx + reach; i++) {
+        for (var j = cy - reach; j <= cy + reach; j++) {
+            if (get_mote_distance({ x: i * step, y: j * step }, p) <= COVERAGE_RADIUS) cells.push(i + "," + j);
+        }
+    }
+    return cells;
+}
+
+var SMALLEST_VALID = Infinity;
+
+// Start from every spot, keep only valid sensors, then remove sensors one at a time.
+// Each time the sensor is removed whose area is mostly covered by others, as long as
+// every remaining sensor still satisfies all rules.
+function reduce_to_amount(spots, bases) {
+    var sensors = prune_invalid_sensors(spots, bases);
+    var cells = sensors.map(coverage_cells);
+    var count = {};
+    cells.forEach(function(list) { list.forEach(function(k) { count[k] = (count[k] || 0) + 1; }); });
+
+    while (sensors.length > SENSOR_AMOUNT) {
+        // Try the sensors that add the least area first, stop at the first one that can go
+        var losses = sensors.map(function(p, i) {
+            var loss = 0;
+            for (var k = 0; k < cells[i].length; k++) if (count[cells[i][k]] === 1) loss++;
+            return { index: i, loss: loss };
+        });
+        losses.sort(function(a, b) { return a.loss - b.loss; });
+
+        var best = -1;
+        for (var t = 0; t < losses.length && best === -1; t++) {
+            var rest = sensors.slice();
+            rest.splice(losses[t].index, 1);
+            if (network_is_valid(rest, bases)) best = losses[t].index;
+        }
+        if (best === -1) {
+            // No sensor can go without breaking a rule: this is the fewest sensors for this layout
+            SMALLEST_VALID = Math.min(SMALLEST_VALID, sensors.length);
+            return null;
+        }
+        cells[best].forEach(function(k) { count[k]--; });
+        sensors.splice(best, 1);
+        cells.splice(best, 1);
+    }
+    return sensors;
+}
 
 function plan_network(rng) {
     var bases = copy_base_stations();
+    if (MIN_DISTANCE >= TX_DISTANCE) throw new Error("MIN_DISTANCE must be smaller than TX_DISTANCE.");
 
-    if (MIN_DISTANCE >= TX_DISTANCE) {
-        throw new Error(
-            "MIN_DISTANCE must be smaller than TX_DISTANCE."
-        );
+    var best = [], best_area = -1;
+    [0.98, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.34].forEach(function(factor) {
+        var spacing = TX_DISTANCE * factor;
+        spacing = Math.max(spacing, MIN_DISTANCE * 1.02);
+        if (spacing > TX_DISTANCE * 0.98) return;
+        [[0, 0], [0.5, 0], [0, 0.5], [0.5, 0.5], [0.25, 0.25], [0.75, 0.25]].forEach(function(shift) {
+            var spots = lattice_spots(bases, spacing, shift[0], shift[1], SENSOR_AMOUNT);
+            var sensors = reduce_to_amount(spots, bases);
+            if (sensors === null) return;
+            var area = covered_area(sensors);
+            if (sensors.length > best.length || (sensors.length === best.length && area > best_area)) {
+                best = sensors;
+                best_area = area;
+            }
+        });
+    });
+
+    if (best.length === 0 && SMALLEST_VALID < Infinity) {
+        throw new Error("SENSOR_AMOUNT is too low for these base stations. The fewest sensors found " +
+            "that satisfy the rules is " + SMALLEST_VALID + ".");
     }
-
-    if (MAX_HOPS < 1 || ROUTE_MAX_HOPS < 1) {
-        throw new Error(
-            "MAX_HOPS and ROUTE_MAX_HOPS must be at least 1."
-        );
+    if (best.length === 0) {
+        throw new Error("Could not generate even one sensor satisfying the network rules. " +
+            "Check BASE_STATIONS, TX_DISTANCE, MIN_DISTANCE, MIN_BASES and MAX_HOPS.");
     }
-
-    var best_sensors = [];
-
-    for (var restart = 0;
-        restart < PLACEMENT_RESTARTS;
-        restart++) {
-
-        // Generate a candidate layout, possibly incomplete.
-
-        var candidate_sensors = try_sensor_layout(rng, bases);
-
-        // Remove sensors that violate network requirements.
-
-        var valid_sensors = prune_invalid_sensors(
-            candidate_sensors,
-            bases
-        );
-
-        // Keep the largest valid layout found so far.
-
-        if (valid_sensors.length > best_sensors.length) {
-            best_sensors = valid_sensors;
-        }
-
-        // Cannot improve beyond requested amount.
-
-        if (best_sensors.length === SENSOR_AMOUNT)
-            break;
+    if (best.length < SENSOR_AMOUNT) {
+        log.log("WARNING: Requested " + SENSOR_AMOUNT + " sensors, but only " + best.length +
+            " could be placed while satisfying all network rules.\n");
     }
-
-    // Only fail if no valid sensor network was found.
-
-    if (best_sensors.length === 0) {
-        throw new Error(
-            "Could not generate even one sensor satisfying the network rules. " +
-            "Check BASE_STATIONS, TX_DISTANCE, MIN_DISTANCE, MIN_BASES and MAX_HOPS."
-        );
-    }
-
-    // Report if fewer sensors were placed than requested.
-
-    if (best_sensors.length < SENSOR_AMOUNT) {
-        log.log(
-            "WARNING: Requested " + SENSOR_AMOUNT +
-            " sensors, but only " + best_sensors.length +
-            " could be placed while satisfying all network rules.\n"
-        );
-
-        log.log(
-            "Using the largest valid layout found across " +
-            PLACEMENT_RESTARTS + " attempts.\n"
-        );
-    }
-
-    return {
-        sensors: best_sensors,
-        bases: bases
-    };
+    return { sensors: best, bases: bases };
 }
 
 // ---- Coverage calculation ----
@@ -726,4 +683,3 @@ function main() {
 }
 
 main();
-

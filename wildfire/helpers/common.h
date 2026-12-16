@@ -1,5 +1,6 @@
 #ifndef COMMON_H
 #define COMMON_H
+#include "custom_standard_net/ipv6/uip.h"
 #include "serial_parser.h"
 #include <float.h>
 #include <stdbool.h>
@@ -9,7 +10,8 @@ extern bool attack_mode_updated;
 extern bool attack_modes[AttackModeAmount];
 extern enum MOTE_TYPE node_type;
 extern int current_parent;
-
+extern uint16_t node_id;
+extern uip_ipaddr_t const *backup_hop;
 enum MOTE_TYPE {
   MOTE_TYPE_CENTRAL_SERVER = 0,
   MOTE_TYPE_BASE_STATION = 1,
@@ -18,9 +20,11 @@ enum MOTE_TYPE {
 
 #define ROUTE_MAX_LEN 8
 
+enum ROUTE_TYPE { ROUTE_PREF = 0, ROUTE_BACKUP = 1 };
 typedef struct {
   uint8_t ids[ROUTE_MAX_LEN];
   uint8_t len;
+  enum ROUTE_TYPE backup;
 } route_t;
 
 enum PACKET_TYPE {
@@ -36,6 +40,7 @@ enum SENSOR_EMERGENCY_CODE {
 };
 
 struct packet_header {
+  enum ROUTE_TYPE route_type; // 0 = main route, 1 = backup route
   enum PACKET_TYPE packet_type;
   uint16_t node_id;
   uint16_t package_id;

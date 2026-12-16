@@ -25,9 +25,9 @@ uint8_t neighbor_parent_count(uint8_t id);
 
 uint8_t route_get_backup_id(void);
 
-const uip_ipaddr_t *route_get_backup_ipaddr(void);
+uip_ipaddr_t const *route_get_backup_ipaddr(void);
 
-const route_t *route_get_backup_route(void);
+route_t const *route_get_backup_route(void);
 
 void route_note_neighbor_backup(uint8_t sender_id, const uint8_t *ids,
                                 uint8_t len);

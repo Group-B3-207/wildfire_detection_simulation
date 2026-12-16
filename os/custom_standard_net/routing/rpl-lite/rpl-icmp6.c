@@ -44,6 +44,7 @@
  *               George Oikonomou <oikonomou@users.sourceforge.net> (multicast)
  */
 
+#include "common.h"
 #include "lib/random.h"
 #include "logger.h"
 #include "net/ipv6/uip-icmp6.h"
@@ -68,7 +69,8 @@
 
 void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len);
 const route_t *route_get_own(void);
-void route_note_neighbor_backup(uint8_t sender_id, const uint8_t *ids, uint8_t len);
+void route_note_neighbor_backup(uint8_t sender_id, const uint8_t *ids,
+                                uint8_t len);
 const route_t *route_get_backup_route(void);
 
 uint16_t node_rank = RPL_MIN_HOPRANKINC;
@@ -191,6 +193,10 @@ static void dio_input(void) {
   int i;
   int len;
   uip_ipaddr_t from;
+  route_t pref_route;
+  pref_route.len = 0;
+  route_t backup_route;
+  backup_route.len = 0;
 
   memset(&dio, 0, sizeof(dio));
 
@@ -368,6 +374,8 @@ static void dio_input(void) {
       uint8_t sender_id = from.u8[15];
       uint8_t route_len = buffer[i + 1];
       const uint8_t *route_ids = &buffer[i + 2];
+      memcpy(&pref_route.ids, route_ids, route_len);
+      pref_route.len = route_len;
       route_note_parent_dio(sender_id, route_ids, route_len);
       break;
     }
@@ -375,6 +383,8 @@ static void dio_input(void) {
       uint8_t sender_id = from.u8[15];
       uint8_t route_len = buffer[i + 1];
       const uint8_t *route_ids = &buffer[i + 2];
+      memcpy(&backup_route.ids, route_ids, route_len);
+      backup_route.len = route_len;
       route_note_neighbor_backup(sender_id, route_ids, route_len);
       break;
     }
@@ -384,7 +394,8 @@ static void dio_input(void) {
       goto discard;
     }
   }
-  APP_LOG_DEBUG(log_dio_received(node_type, rank, &from));
+  APP_LOG_DEBUG(
+      log_dio_received(node_type, rank, &from, &pref_route, &backup_route));
 
   LOG_INFO("received a %s-DIO from ", uip_is_addr_mcast(&UIP_IP_BUF->destipaddr)
                                           ? "multicast"
@@ -509,9 +520,9 @@ void rpl_icmp6_dio_output(uip_ipaddr_t *uc_addr) {
     pos += 16;
   }
 
+  const route_t *r = NULL;
+  const route_t *b = NULL;
   if (node_type != MOTE_TYPE_CENTRAL_SERVER) {
-    const route_t *r;
-    const route_t *b;
     r = route_get_own();
     buffer[pos++] = RPL_OPTION_ROUTE_VECTOR;
     buffer[pos++] = r->len;
@@ -533,7 +544,7 @@ void rpl_icmp6_dio_output(uip_ipaddr_t *uc_addr) {
            (unsigned)curr_instance.dag.rank);
   LOG_INFO_6ADDR(addr);
   LOG_INFO_("\n");
-  APP_LOG_DEBUG(log_dio_sent(node_type, chosen_rank, uc_addr));
+  APP_LOG_DEBUG(log_dio_sent(node_type, chosen_rank, uc_addr, r, b));
 
   uip_icmp6_send(addr, ICMP6_RPL, RPL_CODE_DIO, pos);
 }

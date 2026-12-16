@@ -39,12 +39,12 @@
  * \author Simon Duquennoy <simon.duquennoy@inria.fr>
  */
 
- #ifndef RPL_ICMP6_H_
- #define RPL_ICMP6_H_
+#ifndef RPL_ICMP6_H_
+#define RPL_ICMP6_H_
 
-#include "uip.h"
-#include "uip-ds6.h"
 #include "uip-ds6-nbr.h"
+#include "uip-ds6.h"
+#include "uip.h"
 
 /********** Data structures **********/
 
@@ -92,16 +92,19 @@ typedef struct rpl_dao rpl_dao_t;
  * \param from The source link-local IPv6 address
  * \param reason What triggered the update (maps to RPL packet types)
  * \param data Generic pointer, used for instance to store parsed DIO data
- * \return A pointer to the new neighbor cache entry, NULL if there was no space left.
-*/
-uip_ds6_nbr_t *rpl_icmp6_update_nbr_table(uip_ipaddr_t *from, nbr_table_reason_t reason, void *data);
+ * \return A pointer to the new neighbor cache entry, NULL if there was no space
+ * left.
+ */
+uip_ds6_nbr_t *rpl_icmp6_update_nbr_table(uip_ipaddr_t *from,
+                                          nbr_table_reason_t reason,
+                                          void *data);
 
 /**
  * Creates an ICMPv6 DIS packet and sends it. Can be unicast or multicast.
  *
  * \param addr The link-local address of the target host, if any.
  * Else, a multicast DIS will be sent.
-*/
+ */
 void rpl_icmp6_dis_output(uip_ipaddr_t *addr);
 
 /**
@@ -109,7 +112,7 @@ void rpl_icmp6_dis_output(uip_ipaddr_t *addr);
  *
  * \param uc_addr The link-local address of the target host, if any.
  * Else, a multicast DIO will be sent.
-*/
+ */
 void rpl_icmp6_dio_output(uip_ipaddr_t *uc_addr);
 
 /**
@@ -117,7 +120,7 @@ void rpl_icmp6_dio_output(uip_ipaddr_t *uc_addr);
  * current preferred parent, and with our global address as prefix.
  *
  * \param lifetime The DAO lifetime. Use 0 to send a No-path DAO
-*/
+ */
 void rpl_icmp6_dao_output(uint8_t lifetime);
 
 /**
@@ -127,15 +130,16 @@ void rpl_icmp6_dao_output(uint8_t lifetime);
  * \param dest The DAO-ACK destination (was source of the DAO)
  * \param sequence The sequence number of the DAO being ACKed
  * \param status The status of the DAO-ACK (see RPL_DAO_ACK_* defines)
-*/
-void rpl_icmp6_dao_ack_output(uip_ipaddr_t *dest, uint8_t sequence, uint8_t status);
+ */
+void rpl_icmp6_dao_ack_output(uip_ipaddr_t *dest, uint8_t sequence,
+                              uint8_t status);
 
 /**
  * Initializes rpl-icmp6 module, registers ICMPv6 handlers for all
  * RPL ICMPv6 messages: DIO, DIS, DAO and DAO-ACK
-*/
+ */
 void rpl_icmp6_init(void);
 
- /** @} */
+/** @} */
 
 #endif /* RPL_ICMP6_H_ */

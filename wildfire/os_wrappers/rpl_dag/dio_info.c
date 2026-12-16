@@ -1,6 +1,8 @@
 #include "dio_info.h"
+#include "common.h"
 #include "logger.h"
 #include "sys/ctimer.h"
+#include <stdio.h>
 #include <string.h>
 
 void rpl_timers_dio_reset(const char *str);
@@ -59,6 +61,7 @@ static void nbr_route_store(uint8_t id, const uint8_t *ids, uint8_t len) {
   e->id = id;
   memcpy(e->route.ids, ids, len);
   e->route.len = len;
+  e->route.backup = ROUTE_PREF;
 }
 
 static void route_print(void) {
@@ -67,6 +70,7 @@ static void route_print(void) {
   for (k = 0; k < own_route.len; k++) {
     printf("%u%s", own_route.ids[k], (k + 1 < own_route.len) ? "," : "");
   }
+
   printf("]\n");
 }
 
@@ -74,7 +78,7 @@ static void route_print(void) {
 
 static uint8_t backup_parent_id;
 
-//check if the id is in the route
+// check if the id is in the route
 static uint8_t id_in_route(const route_t *r, uint8_t id) {
   uint8_t i;
   for (i = 0; i < r->len; i++) {
@@ -96,7 +100,6 @@ static uint16_t route_overlap(const route_t *a, const route_t *b) {
   }
   return score;
 }
-
 
 static void route_update_backup(void) {
   uint8_t i;
@@ -122,10 +125,15 @@ static void route_update_backup(void) {
         uint16_t ov;
         const route_t *src = (s == 0) ? &nbr_route_table[i].route
                                       : &nbr_route_table[i].backup_route;
+        printf("nbr=%u,b:=%u,r:=[", s, id);
+        for (int k = 0; k < src->len; k++) {
+          printf("%u%s", src->ids[k], (k + 1 < src->len) ? "," : "");
+        }
+        printf("]\n");
         if (src->len >= ROUTE_MAX_LEN) {
           continue;
         }
-        if (s == 1 && src->len == 0) {
+        if (src->len == 0) {
           continue;
         }
         cand = *src;
@@ -143,18 +151,21 @@ static void route_update_backup(void) {
       }
     }
   }
+  if (best_id == 0) {
+    return;
+  }
 
-  own_backup_route = best_route;
-
-  if (best_id != backup_parent_id) {
+  if (memcmp(&own_backup_route, &best_route, ROUTE_MAX_LEN)) {
     uint8_t k;
     backup_parent_id = best_id;
-    printf("[BACKUP]: parent=%u route=[", backup_parent_id);
+    printf("[ROUTE_BACKUP]: parent=%u route=[", backup_parent_id);
     for (k = 0; k < best_route.len; k++) {
       printf("%u%s", best_route.ids[k], (k + 1 < best_route.len) ? "," : "");
     }
     printf("]\n");
   }
+
+  own_backup_route = best_route;
 }
 
 static uint8_t route_has_dup(const route_t *r) {
@@ -169,7 +180,7 @@ static uint8_t route_has_dup(const route_t *r) {
   return 0;
 }
 
-// 
+//
 void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len) {
   rpl_nbr_t *parent;
   route_t nr;
@@ -192,8 +203,8 @@ void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len) {
   if (n > ROUTE_MAX_LEN - 1) {
     n = ROUTE_MAX_LEN - 1;
   }
-  
-  memcpy(nr.ids, ids, n); 
+
+  memcpy(nr.ids, ids, n);
   nr.ids[n] = sender_id;
   nr.len = n + 1;
 
@@ -202,24 +213,19 @@ void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len) {
   }
 
   // check if the new route is different from our current route
-  if (nr.len != own_route.len ||
-      memcmp(nr.ids, own_route.ids, nr.len) != 0) {
+  if (nr.len != own_route.len || memcmp(nr.ids, own_route.ids, nr.len) != 0) {
     memcpy(own_route.ids, nr.ids, nr.len);
     own_route.len = nr.len;
     route_print();
   }
 }
 
-const route_t *route_get_own(void) {
-  return &own_route;
-}
+const route_t *route_get_own(void) { return &own_route; }
 
-uint8_t route_get_backup_id(void) {
-  return backup_parent_id;
-}
+uint8_t route_get_backup_id(void) { return backup_parent_id; }
 
 // get the IP address of the backup parent, if it exists
-const uip_ipaddr_t *route_get_backup_ipaddr(void) {
+uip_ipaddr_t const *route_get_backup_ipaddr(void) {
   rpl_nbr_t *nbr;
   if (backup_parent_id == 0) {
     return NULL;
@@ -234,9 +240,7 @@ const uip_ipaddr_t *route_get_backup_ipaddr(void) {
   return NULL;
 }
 
-const route_t *route_get_backup_route(void) {
-  return &own_backup_route;
-}
+route_t const *route_get_backup_route(void) { return &own_backup_route; }
 
 void route_note_neighbor_backup(uint8_t sender_id, const uint8_t *ids,
                                 uint8_t len) {
@@ -253,6 +257,7 @@ void route_note_neighbor_backup(uint8_t sender_id, const uint8_t *ids,
   }
   memcpy(e->backup_route.ids, ids, len);
   e->backup_route.len = len;
+  e->backup_route.backup = ROUTE_BACKUP;
 }
 
 const route_t *route_of_neighbor(uint8_t id) {
@@ -272,38 +277,35 @@ uint8_t neighbor_parent_count(uint8_t id) {
   return count;
 }
 
-#define SINKHOLE_INSIST_INTERVAL (5 * 60 * CLOCK_SECOND)   /* 5 min */
+#define SINKHOLE_INSIST_INTERVAL (5 * 60 * CLOCK_SECOND) /* 5 min */
 
 static struct ctimer insist_timer;
 
-
 bool version_attack_active = false;
 
-void set_dag_rank(uint16_t _dag_rank) {
-    node_rank = _dag_rank;
-}
+void set_dag_rank(uint16_t _dag_rank) { node_rank = _dag_rank; }
 
 static void insist_cb(void *ptr) {
-    if (sinkhole_active) {
-        rpl_timers_dio_reset("Sinkhole insist");
-        ctimer_reset(&insist_timer);  
-    }
+  if (sinkhole_active) {
+    rpl_timers_dio_reset("Sinkhole insist");
+    ctimer_reset(&insist_timer);
+  }
 }
 
 void set_sinkhole(bool _sinkhole_active) {
-    sinkhole_active = _sinkhole_active;
+  sinkhole_active = _sinkhole_active;
 
-    if (_sinkhole_active) {
-        set_dag_rank(128);
-        rpl_timers_dio_reset("Sinkhole activated");
-        ctimer_set(&insist_timer, SINKHOLE_INSIST_INTERVAL, insist_cb, NULL);
-    } else {
-        ctimer_stop(&insist_timer);
-        rpl_timers_dio_reset("Sinkhole deactivated");
-    }
+  if (_sinkhole_active) {
+    set_dag_rank(128);
+    rpl_timers_dio_reset("Sinkhole activated");
+    ctimer_set(&insist_timer, SINKHOLE_INSIST_INTERVAL, insist_cb, NULL);
+  } else {
+    ctimer_stop(&insist_timer);
+    rpl_timers_dio_reset("Sinkhole deactivated");
+  }
 }
 
 void set_version_attack(bool _active) {
-    version_attack_active = _active;
-    rpl_timers_dio_reset("Version attack");
+  version_attack_active = _active;
+  rpl_timers_dio_reset("Version attack");
 }

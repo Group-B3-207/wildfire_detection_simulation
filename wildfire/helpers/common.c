@@ -11,3 +11,5 @@ uint16_t reg_count = 0;
 bool attack_mode_updated = false;
 bool attack_modes[AttackModeAmount] = {0};
 int current_parent = 0;
+
+uip_ipaddr_t const *backup_hop = NULL;

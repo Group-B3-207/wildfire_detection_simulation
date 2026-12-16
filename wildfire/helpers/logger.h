@@ -1,6 +1,7 @@
 #ifndef LOGGER_H
 #define LOGGER_H
 
+#include "../os_wrappers/rpl_dag/dio_info.h"
 #include "common.h"
 #include "custom_standard_net/routing/rpl-lite/rpl.h"
 //
@@ -102,6 +103,7 @@ enum LOGMsgType {
   LOG_MSG_TYPE_DIS_RECEIVED,
 
   LOG_MSG_TYPE_IDS_REPORT,
+
 };
 enum LOGType infer_log_type(enum LOGMsgType msg_type);
 
@@ -158,12 +160,14 @@ const char *log_parent_switch(enum MOTE_TYPE mote_type, rpl_nbr_t *old,
 const char *log_parent_aquired(enum MOTE_TYPE mote_type, rpl_nbr_t *parent);
 
 const char *log_dio_sent(enum MOTE_TYPE mote_type, uint16_t rank,
-                         uip_ipaddr_t *to);
+                         uip_ipaddr_t *to, const route_t *route,
+                         const route_t *backup_route);
 const char *log_dao_sent(enum MOTE_TYPE mote_type, uip_ipaddr_t *to);
 const char *log_dis_sent(enum MOTE_TYPE mote_type, uip_ipaddr_t *to);
 
 const char *log_dio_received(enum MOTE_TYPE mote_type, uint16_t rank,
-                             uip_ipaddr_t *from);
+                             uip_ipaddr_t *from, const route_t *route,
+                             const route_t *backup);
 const char *log_dao_received(enum MOTE_TYPE mote_type, uip_ipaddr_t *from);
 const char *log_dis_received(enum MOTE_TYPE mote_type, uip_ipaddr_t *from);
 

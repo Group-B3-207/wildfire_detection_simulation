@@ -290,15 +290,45 @@ const char *log_parent_aquired(enum MOTE_TYPE mote_type, rpl_nbr_t *parent) {
 }
 
 const char *log_dio_sent(enum MOTE_TYPE mote_type, uint16_t rank,
-                         uip_ipaddr_t *to) {
+                         uip_ipaddr_t *to, const route_t *route,
+                         const route_t *backup) {
   int to_id = 0;
   if (to) {
     to_id = to->u8[15];
   }
 
   int a = write_pre(mote_type, LOG_MSG_TYPE_DIO_SENT);
-  snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "rank=%u,sinkhole=%u,to=%u\n",
-           rank, attack_modes[AttackModeSinkhole], to_id);
+  a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "rank=%u,sinkhole=%u,to=%u",
+                rank, attack_modes[AttackModeSinkhole], to_id);
+  if (!route) {
+    a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "\n");
+    return log_data;
+  }
+  a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, ",route=[");
+  for (int i = 0; i < route->len; i++) {
+    if (i == route->len - 1) {
+      a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "%i", route->ids[i]);
+    } else {
+      a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "%i,", route->ids[i]);
+    }
+  }
+  a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "]");
+
+  if (!backup) {
+    a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "\n");
+    return log_data;
+  }
+
+  a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, ",backup=[");
+  for (int i = 0; i < backup->len; i++) {
+    if (i == backup->len - 1) {
+      a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "%i", backup->ids[i]);
+    } else {
+      a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "%i,", backup->ids[i]);
+    }
+  }
+  a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "]\n");
+
   return log_data;
 }
 
@@ -323,14 +353,44 @@ const char *log_dis_sent(enum MOTE_TYPE mote_type, uip_ipaddr_t *to) {
 }
 
 const char *log_dio_received(enum MOTE_TYPE mote_type, uint16_t rank,
-                             uip_ipaddr_t *from) {
+                             uip_ipaddr_t *from, const route_t *route,
+                             const route_t *backup) {
   int to_id = 0;
   if (from) {
     to_id = from->u8[15];
   }
   int a = write_pre(mote_type, LOG_MSG_TYPE_DIO_RECEIVED);
-  snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "rank=%u,from=%u\n", rank,
-           to_id);
+  a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "rank=%u,from=%u", rank,
+                to_id);
+
+  if (!route) {
+    a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "\n");
+    return log_data;
+  }
+  a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, ",route=[");
+  for (int i = 0; i < route->len; i++) {
+    if (i == route->len - 1) {
+      a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "%i", route->ids[i]);
+    } else {
+      a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "%i,", route->ids[i]);
+    }
+  }
+  a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "]");
+
+  if (!backup) {
+    a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "\n");
+    return log_data;
+  }
+
+  a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, ",backup=[");
+  for (int i = 0; i < backup->len; i++) {
+    if (i == backup->len - 1) {
+      a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "%i", backup->ids[i]);
+    } else {
+      a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "%i,", backup->ids[i]);
+    }
+  }
+  a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "]\n");
   return log_data;
 }
 const char *log_dao_received(enum MOTE_TYPE mote_type, uip_ipaddr_t *from) {
