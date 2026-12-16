@@ -185,14 +185,7 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
 
   const bool is_emergency = (emergency_code != SENSOR_EMERGENCY_CODE_NONE);
 
-  {
-    uint8_t *buf = (uint8_t *)&out_data;
-    uint16_t hoff = sizeof(struct packet_header);
-    uint16_t aoff = offsetof(struct packet_processed_data, auth);
-    crypto_xor(node_key, out_data.header.package_id, buf + hoff, aoff - hoff);
-    out_data.auth = crypto_tag(node_key, buf, aoff);
-  }
-  
+
   pending_packet = out_data;
   attempts = 0;
   waiting_for_ack = true;
@@ -214,6 +207,8 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
 
   // dual transmission if emergency
   if (is_emergency) {
+    struct packet_processed_data o;
+    memcpy(&o, &out_data, sizeof(out_data));
     out_data.header.route_type = route_get_own()->backup;
 
     out_data.route = *route_get_own();
@@ -221,10 +216,10 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
     simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
     APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
     if (have_backup) {
-      out_data.header.route_type = route_get_backup_route()->backup;
-      out_data.route = *route_get_backup_route();
-      calc_auth(&out_data);
-      send_via_backup(&out_data, dest_ipaddr, &pref_addr, &backup_addr);
+      o.header.route_type = route_get_backup_route()->backup;
+      o.route = *route_get_backup_route();
+      calc_auth(&o);
+      send_via_backup(&o, dest_ipaddr, &pref_addr, &backup_addr);
       APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
     }
   }
@@ -282,7 +277,8 @@ static void ack_rx_callback(struct simple_udp_connection *c,
     uint8_t *buf = (uint8_t *)&ack;
     uint16_t hoff = sizeof(struct packet_header);
     uint16_t aoff = offsetof(struct packet_acknowledgement, auth);
-    if (crypto_tag(node_key, buf, aoff) != ack.auth) {
+    uint16_t askip = offsetof(struct packet_header, packet_type);
+    if (crypto_tag(node_key, buf + askip, aoff - askip) != ack.auth) {
       APP_LOG_INFO(
           log_ack_dropped(node_type, ack.header.package_id, "bad_auth"));
       return;
