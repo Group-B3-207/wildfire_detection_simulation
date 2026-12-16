@@ -43,7 +43,6 @@ AUTOSTART_PROCESSES(&wildfire_sensor_node);
 static struct simple_udp_connection udp_conn;
 static struct simple_udp_connection ids_conn;
 static struct simple_udp_connection ack_conn;
-static uint16_t node_id = 0;
 static uint8_t temperature = TEMPERATURE_INITIAL;
 static uint8_t max_temperature = TEMPERATURE_INITIAL;
 static enum SENSOR_EMERGENCY_CODE emergency_code = SENSOR_EMERGENCY_CODE_NONE;
@@ -186,8 +185,6 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
 
   const bool is_emergency = (emergency_code != SENSOR_EMERGENCY_CODE_NONE);
 
-  APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
-
   {
     uint8_t *buf = (uint8_t *)&out_data;
     uint16_t hoff = sizeof(struct packet_header);
@@ -195,7 +192,7 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
     crypto_xor(node_key, out_data.header.package_id, buf + hoff, aoff - hoff);
     out_data.auth = crypto_tag(node_key, buf, aoff);
   }
-
+  
   pending_packet = out_data;
   attempts = 0;
   waiting_for_ack = true;
@@ -222,13 +219,13 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
     out_data.route = *route_get_own();
     calc_auth(&out_data);
     simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
+    APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
     if (have_backup) {
       out_data.header.route_type = route_get_backup_route()->backup;
       out_data.route = *route_get_backup_route();
       calc_auth(&out_data);
       send_via_backup(&out_data, dest_ipaddr, &pref_addr, &backup_addr);
-      printf("[DUALTX]: pkt=%u via backup=%u\n", out_data.header.package_id,
-             route_get_backup_id());
+      APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
     }
   }
   // send via via back up
@@ -237,8 +234,7 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
     out_data.route = *route_get_backup_route();
     calc_auth(&out_data);
     send_via_backup(&out_data, dest_ipaddr, &pref_addr, &backup_addr);
-    printf("[DIVERSITYPCK]: pkt=%u via backup=%u\n", out_data.header.package_id,
-           route_get_backup_id());
+    APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
   }
   // normal send
   else {
@@ -247,6 +243,7 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
 
     calc_auth(&out_data);
     simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
+    APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
   }
 
   const uip_ipaddr_t *parent = uip_ds6_defrt_choose();

@@ -125,7 +125,6 @@ static void route_update_backup(void) {
         uint16_t ov;
         const route_t *src = (s == 0) ? &nbr_route_table[i].route
                                       : &nbr_route_table[i].backup_route;
-        printf("nbr=%u,b:=%u,r:=[", s, id);
         for (int k = 0; k < src->len; k++) {
           printf("%u%s", src->ids[k], (k + 1 < src->len) ? "," : "");
         }

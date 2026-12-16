@@ -201,7 +201,7 @@ static void udp_rx_callback(struct simple_udp_connection *c,
 
     central_route_store(packet.header.node_id, &packet.route);
 
-    APP_LOG_INFO(log_base_package_received(node_type, &packet));
+        APP_LOG_INFO(log_base_package_received(node_type, &packet));
     send_ack(&packet.header, &packet.route, sender_addr);
     break;
   }
