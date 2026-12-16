@@ -17,13 +17,17 @@ var TIMEOUT_MS = 3600000;
 
 // ---- Placement inputs ----
 
-var SENSOR_AMOUNT = 4;
+var SENSOR_AMOUNT = 40;
 
 var BASE_STATIONS = [
 
     { x: 400, y: 0 },
 
-    { x: -400, y: 0 }
+    { x: -400, y: 0 },
+    
+    { x: 0 , y: -400},
+    
+    { x: 0 , y: 400}
 ];
 
 var MIN_DISTANCE = 100;
@@ -32,7 +36,7 @@ var MIN_BASES = 2;
 var ROUTE_MAX_HOPS = 4;
 
 var MIN_NEIGHBOURS = 2;        // radio neighbours every sensor must have
-var MIN_ROUTES_PER_BASE = 1;   // routes with different first hops, per base station:with
+var MIN_ROUTES_PER_BASE = 2;   // routes with different first hops, per base station:with
 
 var PLACEMENT_RESTARTS = 100;
 var PLACEMENT_ATTEMPTS = 2000;
@@ -620,11 +624,11 @@ function main() {
     /*
     let info_log_file = new File(LOG_DIR + RANDOM_SEED.toString() + ".log");
     */
-    let info_log_file = new File(
-        "headless_logs/cooja-info-" +
-        RANDOM_SEED.toString() +
-        ".log"
-    );
+       let info_log_file = new File(
+           "headless_logs/cooja-info-" +
+           RANDOM_SEED.toString() +
+           ".log"
+       );
 
     let info_log_writer = new FileWriter(info_log_file, false);
 
