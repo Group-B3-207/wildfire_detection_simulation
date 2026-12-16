@@ -116,7 +116,8 @@ static void send_ack(const struct packet_header *rx_hdr, const route_t *path_in,
     uint16_t aaoff = offsetof(struct packet_acknowledgement, auth);
     crypto_xor(info.node_key, ack.header.package_id, abuf + ahoff,
                aaoff - ahoff);
-    ack.auth = crypto_tag(info.node_key, abuf, aaoff);
+    uint16_t askip = offsetof(struct packet_header, packet_type);
+    ack.auth = crypto_tag(info.node_key, abuf + askip, aaoff - askip);
   }
 
   // send to the first node on the path, or fall back to normal RPL.
@@ -196,10 +197,14 @@ static void udp_rx_callback(struct simple_udp_connection *c,
       }
       printf("]\n");
     }
-    packet.route.ids[packet.route.len] = packet.header.node_id;
-    packet.route.len += 1;
+    route_t temp_route;
+    memcpy(temp_route.ids, packet.route.ids, packet.route.len);
+    temp_route.len = packet.route.len;
 
-    central_route_store(packet.header.node_id, &packet.route);
+    temp_route.ids[temp_route.len] = packet.header.node_id;
+    temp_route.len += 1;
+
+    central_route_store(packet.header.node_id, &temp_route);
 
     APP_LOG_INFO(log_base_package_received(node_type, &packet));
     send_ack(&packet.header, &packet.route, sender_addr);

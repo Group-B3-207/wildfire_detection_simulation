@@ -125,11 +125,6 @@ static void route_update_backup(void) {
         uint16_t ov;
         const route_t *src = (s == 0) ? &nbr_route_table[i].route
                                       : &nbr_route_table[i].backup_route;
-        printf("nbr=%u,b:=%u,r:=[", s, id);
-        for (int k = 0; k < src->len; k++) {
-          printf("%u%s", src->ids[k], (k + 1 < src->len) ? "," : "");
-        }
-        printf("]\n");
         if (src->len >= ROUTE_MAX_LEN) {
           continue;
         }
@@ -143,7 +138,8 @@ static void route_update_backup(void) {
           continue;
         }
         ov = route_overlap(&cand, &own_route);
-        if (ov < best_ov) {
+        if (ov < best_ov ||
+            (ov == best_ov && best_id != 0 && cand.len < best_route.len)) {
           best_ov = ov;
           best_id = id;
           best_route = cand;
@@ -152,10 +148,12 @@ static void route_update_backup(void) {
     }
   }
   if (best_id == 0) {
+    own_backup_route.len = 0;
+    memset(own_backup_route.ids, 0, sizeof(own_backup_route.ids));
     return;
   }
 
-  if (memcmp(&own_backup_route, &best_route, ROUTE_MAX_LEN)) {
+  if (memcmp(&own_backup_route.ids, &best_route.ids, ROUTE_MAX_LEN)) {
     uint8_t k;
     backup_parent_id = best_id;
     printf("[ROUTE_BACKUP]: parent=%u route=[", backup_parent_id);
