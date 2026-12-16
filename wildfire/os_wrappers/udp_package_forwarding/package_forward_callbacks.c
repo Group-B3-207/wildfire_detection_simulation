@@ -2,6 +2,9 @@
 #include "dio_info.h"
 #include "helpers/common.h"
 #include "helpers/logger.h"
+#include "lib/random.h"
+
+#define SELECTIVE_DROP_PERCENT 25
 
 void set_package_forwarding_callback(
     package_forwarding_callback_t _package_forward_callback) {
@@ -39,7 +42,7 @@ drop_packet_t selective_forwarding_package_forward_callback_sensor(
     const struct packet_sensor_data *packet_data, uint16_t len, void *ctxt) {
 
   struct packet_header *header = (struct packet_header *)packet_data;
-  if (packet_data->emergency_code != SENSOR_EMERGENCY_CODE_NONE) {
+  if ((random_rand() % 100) < SELECTIVE_DROP_PERCENT) {
     if (header->packet_type == PACKET_TYPE_SENSOR) {
       APP_LOG_INFO(log_selective_sensor_dropped(node_type, packet_data))
     } else if (header->packet_type == PACKET_TYPE_PROCESSED) {
