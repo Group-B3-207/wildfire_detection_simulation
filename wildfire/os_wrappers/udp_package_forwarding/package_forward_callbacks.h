@@ -1,6 +1,5 @@
 #ifndef PACKAGE_FORWARD_CALLBACKS_H
 #define PACKAGE_FORWARD_CALLBACKS_H
-#define ACK_QUEUE_LEN 4
 
 #include "../../helpers/common.h"
 #include "contiki.h"
@@ -38,12 +37,6 @@ drop_packet_t selective_forwarding_package_forward_callback_base(
 drop_packet_t black_hole_package_forward_callback(
     const struct packet_sensor_data *packet_data, uint16_t len, void *ctxt);
 
-struct pending_ack {
-    uip_ipaddr_t addr;
-    uint16_t port;
-    uint16_t package_id;
-};
-
 struct base_station_callback_ctxt_t {
   // Specific for callback
   struct packet_processed_data packet_copy;
@@ -59,11 +52,7 @@ struct base_station_callback_ctxt_t {
   float *y_cordinates;
   uint16_t *mote_id;
   struct process *name;
-
-  // acknowledgement
-  struct pending_ack ack_queue[ACK_QUEUE_LEN];
-  uint8_t ack_head;
-  uint8_t ack_count;
 };
 
 #endif
+

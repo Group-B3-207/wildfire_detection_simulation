@@ -17,6 +17,7 @@ enum MOTE_TYPE {
 };
 
 #define ROUTE_MAX_LEN 8
+#define ACK_PORT 7777
 
 typedef struct {
   uint8_t ids[ROUTE_MAX_LEN];
@@ -58,10 +59,17 @@ struct packet_processed_data {
   uint32_t auth;
 };
 
+struct ack_hop{
+  uint16_t next_id; // this is encrypted with this hops key, if 0 then its the destination
+  uint32_t tag;
+};
+
 struct packet_acknowledgement {
   struct packet_header header;
   uint16_t acked_seq;
   uint32_t auth;
+  uint8_t hop;
+  struct ack_hop hops[ROUTE_MAX_LEN + 1];
 };
 
 #define IDS_MAX_NBRS 10
