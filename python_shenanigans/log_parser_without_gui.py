@@ -15,11 +15,11 @@ selective_id_list = []
 
 sinkhole_id_list = []
 sinkhole_affected_nodes = {}
-
+path_name = "../logs/cooja-723414.log"
 
 packet_timeline = []
 
-with open(base / "../logs/test.txt") as f:
+with open(base / path_name) as f:
     user_input = input("Find packet: ")
     find_packet = 0
     try: find_packet = int(user_input)
@@ -50,10 +50,8 @@ with open(base / "../logs/test.txt") as f:
                         sinkhole_id_list.append(node_id.split(':')[1])
         if message.split(':')[0] == '[BASE]':
                 node, process, data = message.split(':')
-                if process == '[BASE_PACKAGE_SENT]':
-                    base_package_sent += 1
-                if process == '[BASE_PACKAGE_FORWARDED]':
-                    base_package_forwarded += 1
+                if process == '[SENSOR_PACKAGE_SENT]':
+                    sensor_package_sent += 1
                 if process == '[SENSOR_PACKAGE_FORWARDED]':
                     sensor_package_forwarded += 1
                 if process == '[BLACKHOLE_SENSOR_DROPPED]':
@@ -65,9 +63,8 @@ with open(base / "../logs/test.txt") as f:
                         selective_id_list.append(node_id.split(':')[1])
         if message.split(':')[0] == '[CENTRAL]':
                 node, process, data = message.split(':')
-                if process == '[BASE_PACKAGE_RECEIVED]':
+                if process == '[SENSOR_PACKAGE_RECEIVED]':
                     central_server_received += 1
-    
     
         if message.split(':')[2].find("packet_id="+user_input+",") > -1:
             packet_timeline.append(line)
@@ -88,27 +85,10 @@ with open(base / "../logs/test.txt") as f:
 for x in packet_timeline:
     print(x)
 print(' ')
+print(f"path:{path_name}")
 print(f"packages sent: {base_package_sent + sensor_node_sent}, packages forwarded: {base_package_forwarded + sensor_package_forwarded}, central server received: {central_server_received}, blackhole dropped: {blackhole_dropped}")
 print(f"sinkholes: {sinkhole_id_list}")
 print(f"selective forwarding nodes: {selective_id_list}")
 print(f"nodes affected by sinkhole, either indirectly or directly: {sinkhole_affected_nodes}")
 
 
-
-
-#01:01.958    ID:1    [CENTRAL]:[IDS_REPORT]: parent=0,id=20,rank=677,parent=10,nbr_count=3,nbrs=[1,722|10,498|13,699]
-
-"""To Do
-parser:
-amount of packages received in duration
-amount of packages forwarded in duration
-amount of packages sent in duration
-amount of packages arrive at central server
-amount of packages dropped by selective
-amount of packages dropped by blackhole
-
-a way to print out the life of a package, 
-there is a unique package id, so you can tell who originally sent it, 
-and where it ended up
-
-"""

@@ -34,7 +34,7 @@ def Run():
     sinkhole_affected_nodes = {}
     packet_timeline = []
 
-    with open(base / "../logs/test.txt") as f:
+    with open(base / "../logs/cooja-123456.log") as f:
         
         for line in f:
             line = line.strip()
