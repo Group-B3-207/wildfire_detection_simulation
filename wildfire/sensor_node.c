@@ -185,7 +185,6 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
 
   const bool is_emergency = (emergency_code != SENSOR_EMERGENCY_CODE_NONE);
 
-  APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
 
   pending_packet = out_data;
   attempts = 0;
@@ -215,13 +214,13 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
     out_data.route = *route_get_own();
     calc_auth(&out_data);
     simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
+    APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
     if (have_backup) {
       o.header.route_type = route_get_backup_route()->backup;
       o.route = *route_get_backup_route();
       calc_auth(&o);
       send_via_backup(&o, dest_ipaddr, &pref_addr, &backup_addr);
-      printf("[DUALTX]: pkt=%u via backup=%u\n", out_data.header.package_id,
-             route_get_backup_id());
+      APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
     }
   }
   // send via via back up
@@ -230,8 +229,7 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
     out_data.route = *route_get_backup_route();
     calc_auth(&out_data);
     send_via_backup(&out_data, dest_ipaddr, &pref_addr, &backup_addr);
-    printf("[DIVERSITYPCK]: pkt=%u via backup=%u\n", out_data.header.package_id,
-           route_get_backup_id());
+    APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
   }
   // normal send
   else {
@@ -240,6 +238,7 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
 
     calc_auth(&out_data);
     simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
+    APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
   }
 
   const uip_ipaddr_t *parent = uip_ds6_defrt_choose();
