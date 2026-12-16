@@ -4,6 +4,7 @@
 #include "custom_standard_net/netstack.h"
 #include "custom_standard_net/routing/routing.h"
 #include "helpers/ack_logger.h"
+#include "helpers/ack_route.h"
 #include "helpers/common.h"
 #include "helpers/crypto.h"
 #include "helpers/logger.h"
@@ -17,6 +18,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
+#include <string.h>
 
 #define ACK_TIMEOUT_S 3
 #define MAX_ATTEMPTS 3
@@ -40,6 +42,8 @@ AUTOSTART_PROCESSES(&wildfire_sensor_node);
 
 static struct simple_udp_connection udp_conn;
 static struct simple_udp_connection ids_conn;
+static struct simple_udp_connection ack_conn;
+static uint16_t node_id = 0;
 static uint8_t temperature = TEMPERATURE_INITIAL;
 static uint8_t max_temperature = TEMPERATURE_INITIAL;
 static enum SENSOR_EMERGENCY_CODE emergency_code = SENSOR_EMERGENCY_CODE_NONE;
@@ -72,8 +76,28 @@ static void ids_set_promiscuous(uint8_t on) {
   }
 }
 
+static uint32_t node_rng_state = 1;
+
+static uint32_t node_rng_next(void) {
+  uint32_t x = node_rng_state;
+  x ^= x << 13;
+  x ^= x >> 17;
+  x ^= x << 5;
+  return node_rng_state = x;
+}
+
+static void node_rng_seed(uint16_t id) {
+  node_rng_state = ((uint32_t)id * 2654435761u) ^ 0xA5C3A5C3u;
+  if (node_rng_state == 0) {
+    node_rng_state = 1;
+  }
+  for (int i = 0; i < 8; i++) {
+    node_rng_next();
+  }
+}
+
 static uint8_t random_walk(uint8_t value, uint8_t max) {
-  int16_t next = (int16_t)value + (int16_t)(random_rand() % 5) - 2;
+  int16_t next = (int16_t)value + (int16_t)(node_rng_next() % 5) - 2;
 
   if (next < 0) {
     next = 0;
@@ -149,10 +173,11 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
     return;
   }
   struct packet_processed_data out_data;
+  memset(&out_data, 0, sizeof(out_data));
 
   out_data.header.packet_type = PACKET_TYPE_PROCESSED;
   out_data.header.node_id = node_id;
-  out_data.header.package_id = random_rand() % UINT16_MAX;
+  out_data.header.package_id = node_rng_next() % UINT16_MAX;
   out_data.emergency_code = emergency_code;
   out_data.data_amount = agg_count;
   out_data.avg_temperature_value = (uint8_t)(agg_sum / agg_count);
@@ -160,17 +185,22 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   out_data.route = *route_get_own();
 
   const bool is_emergency = (emergency_code != SENSOR_EMERGENCY_CODE_NONE);
-  const bool needs_ack = is_emergency;
 
   APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
 
-  if (needs_ack) {
-    pending_packet = out_data;
-    attempts = 0;
-    waiting_for_ack = true;
-    ack_received = false;
-    etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
+  {
+    uint8_t *buf = (uint8_t *)&out_data;
+    uint16_t hoff = sizeof(struct packet_header);
+    uint16_t aoff = offsetof(struct packet_processed_data, auth);
+    crypto_xor(node_key, out_data.header.package_id, buf + hoff, aoff - hoff);
+    out_data.auth = crypto_tag(node_key, buf, aoff);
   }
+
+  pending_packet = out_data;
+  attempts = 0;
+  waiting_for_ack = true;
+  ack_received = false;
+  etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
 
   uip_ipaddr_t pref_addr;
   uip_ipaddr_t backup_addr;
@@ -228,49 +258,45 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   reset_cycle();
 }
 
-static void udp_rx_callback(struct simple_udp_connection *c,
+static void ack_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *sender_addr,
                             uint16_t sender_port,
                             const uip_ipaddr_t *receiver_addr,
                             uint16_t receiver_port, const uint8_t *data,
                             uint16_t datalen) {
-  printf("Received packet, len:%u\n", datalen);
+  struct packet_acknowledgement ack;
 
-  if (datalen < sizeof(struct packet_header)) {
-    printf("Invalid packet\n");
+  if (datalen != sizeof(ack)) {
+    printf("Invalid ACK length: %u\n", datalen);
+    return;
+  }
+  memcpy(&ack, data, sizeof(ack));
+  if (ack.header.packet_type != PACKET_TYPE_ACKNOWLEDGEMENT) {
     return;
   }
 
-  const struct packet_header *hdr = (const struct packet_header *)data;
+  // unwrap the layer. if node is destination continue, otherwise forward to
+  // next node
+  if (ack_process_hop(&ack_conn, &ack, node_key) != ACK_FINAL) {
+    return;
+  }
 
-  // ACK
-  if (hdr->packet_type == PACKET_TYPE_ACKNOWLEDGEMENT) {
-    struct packet_acknowledgement ack;
-
-    if (datalen != sizeof(ack)) {
-      printf("Invalid ACK length: %u\n", datalen);
+  {
+    uint8_t *buf = (uint8_t *)&ack;
+    uint16_t hoff = sizeof(struct packet_header);
+    uint16_t aoff = offsetof(struct packet_acknowledgement, auth);
+    if (crypto_tag(node_key, buf, aoff) != ack.auth) {
+      APP_LOG_INFO(
+          log_ack_dropped(node_type, ack.header.package_id, "bad_auth"));
       return;
     }
+    crypto_xor(node_key, ack.header.package_id, buf + hoff, aoff - hoff);
+  }
 
-    memcpy(&ack, data, sizeof(ack));
-
-    {
-      uint8_t *buf = (uint8_t *)&ack;
-      uint16_t hoff = sizeof(struct packet_header);
-      uint16_t aoff = offsetof(struct packet_acknowledgement, auth);
-      if (crypto_tag(node_key, buf, aoff) != ack.auth) {
-        printf("fake ACK dropped (bad auth)\n");
-        return;
-      }
-      crypto_xor(node_key, ack.header.package_id, buf + hoff, aoff - hoff);
-    }
-
-    if (waiting_for_ack && ack.acked_seq == pending_packet.header.package_id) {
-      APP_LOG_INFO(log_ack_received(node_type, ack.acked_seq));
-      ack_received = true;
-      process_poll(&wildfire_sensor_node);
-    }
-    return;
+  if (waiting_for_ack && ack.acked_seq == pending_packet.header.package_id) {
+    APP_LOG_INFO(log_ack_received(node_type, ack.acked_seq));
+    ack_received = true;
+    process_poll(&wildfire_sensor_node);
   }
 }
 
@@ -302,7 +328,7 @@ static void ids_broadcast_accusation(uint16_t suspect_id) {
 }
 
 static clock_time_t random_send_interval(void) {
-  return CLOCK_SECOND * (random_rand() % (SENSOR_SEND_MAX_S + 1));
+  return CLOCK_SECOND * (node_rng_next() % (SENSOR_SEND_MAX_S + 1));
 }
 
 PROCESS_THREAD(wildfire_sensor_node, ev, data) {
@@ -322,10 +348,11 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
 
   PROCESS_BEGIN();
 
-  simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT,
-                      udp_rx_callback);
+  node_rng_seed(node_id);
 
+  simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT, NULL);
   simple_udp_register(&ids_conn, IDS_PORT, NULL, IDS_PORT, ids_rx_callback);
+  simple_udp_register(&ack_conn, ACK_PORT, NULL, 0, ack_rx_callback);
 
   ids_set_promiscuous(ids_watchdog_sampling_active());
 

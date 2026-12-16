@@ -3,13 +3,13 @@ load("scripts/utility/globals.js");
 load("scripts/utility/add_mote.js");
 load("scripts/utility/random.js");
 load("scripts/utility/configureDgrm.js");
-
-
-//structure for windows users (everyone except martin) to run the script with wsl
-//load("/home/susu/wildfire_detection_simulation/scripts/utility/modify_mote.js");
-//load("/home/susu/wildfire_detection_simulation/scripts/utility/globals.js");
-//load("/home/susu/wildfire_detection_simulation/scripts/utility/add_mote.js");
-//load("/home/susu/wildfire_detection_simulation/scripts/utility/random.js");
+/*structure for windows users (everyone except martin) to run the script with wsl
+load("/home/susu/wildfire_detection_simulation/scripts/utility/modify_mote.js");
+load("/home/susu/wildfire_detection_simulation/scripts/utility/globals.js");
+load("/home/susu/wildfire_detection_simulation/scripts/utility/add_mote.js");
+load("/home/susu/wildfire_detection_simulation/scripts/utility/random.js");
+load("/home/susu/wildfire_detection_simulation/scripts/utility/configureDgrm.js")
+*/
 
 //Timeout in simulation milliseconds, breaks if not constant number, so no * +, or variable
 TIMEOUT(3600000);
@@ -602,10 +602,13 @@ function main() {
     finalize_registry();
 
     /* structure for windows users (everyone except martin) to run the script with wsl
-    var LOG_DIR = "/home/susu/wildfire_detection_simulation/headless_logs/";
+    var LOG_DIR = "/home/susu/wildfire_detection_simulation/headless_logs/cooja-";
     */
     log.log("Finalized registry\n");
 
+    /*
+    let log_file = new File(LOG_DIR + RANDOM_SEED.toString() + ".log");
+    */
     let log_file = new File(
         "headless_logs/cooja-" +
         RANDOM_SEED.toString() +
@@ -614,6 +617,9 @@ function main() {
 
     let log_writer = new FileWriter(log_file, false);
 
+    /*
+    let info_log_file = new File(LOG_DIR + RANDOM_SEED.toString() + ".log");
+    */
     let info_log_file = new File(
         "headless_logs/cooja-info-" +
         RANDOM_SEED.toString() +

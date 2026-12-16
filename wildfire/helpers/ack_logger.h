@@ -4,7 +4,9 @@
 #include "helpers/logger.h"
 
 #define LOG_MSG_PREFIX_ACK_SENT       "ACK_SENT"
+#define LOG_MSG_PREFIX_ACK_FORWARDED  "ACK_FORWARDED"
 #define LOG_MSG_PREFIX_ACK_RECEIVED   "ACK_RECEIVED"
+#define LOG_MSG_PREFIX_ACK_DROPPED    "ACK_DROPPED"
 #define LOG_MSG_PREFIX_PACKET_RETRY   "PACKET_RETRY"
 #define LOG_MSG_PREFIX_PACKET_LOST    "PACKET_LOST"
 
@@ -44,6 +46,22 @@ static inline const char *log_packet_lost(enum MOTE_TYPE t, uint16_t packet_id,
   int a = ack_log_pre(t, LOG_MSG_PREFIX_PACKET_LOST);
   snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "packet_id=%u,attempts=%u\n",
            packet_id, attempts);
+  return log_data;
+}
+
+static inline const char *log_ack_forwarded(enum MOTE_TYPE t, uint16_t packet_id,
+                                            uint8_t next_id, uint8_t hop) {
+  int a = ack_log_pre(t, LOG_MSG_PREFIX_ACK_FORWARDED);
+  snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "packet_id=%u,to=%u,hop=%u\n",
+           packet_id, next_id, hop);
+  return log_data;
+}
+
+static inline const char *log_ack_dropped(enum MOTE_TYPE t, uint16_t packet_id,
+                                          const char *reason) {
+  int a = ack_log_pre(t, LOG_MSG_PREFIX_ACK_DROPPED);
+  snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "packet_id=%u,reason=%s\n",
+           packet_id, reason);
   return log_data;
 }
 
