@@ -99,7 +99,6 @@ for x in routes:
         continue
     routelengths.append(len(templist))
     
-print(f"routelengths:{routelengths}")
 avg_route_len = 0
 longest_route_len = 0
 for x in routelengths:
@@ -109,9 +108,10 @@ for x in routelengths:
 for x in packet_timeline:
     print(x)
 print(' ')
+print(f"file:{path_name}")
+#print(f"routelengths:{routelengths}")
 print(f"average route length: {avg_route_len}")
 print(f"longest route length: {longest_route_len}")
-print(f"path:{path_name}")
 print(f"packages sent: {base_package_sent + sensor_node_sent}, packages forwarded: {base_package_forwarded + sensor_package_forwarded}, central server received: {central_server_received}, blackhole dropped: {blackhole_dropped}")
 print(f"sinkholes: {sinkhole_id_list}")
 print(f"selective forwarding nodes: {selective_id_list}")
