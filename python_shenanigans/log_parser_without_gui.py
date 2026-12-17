@@ -19,6 +19,8 @@ path_name = "../logs/cooja-723414.log"
 
 packet_timeline = []
 
+routes = []
+
 with open(base / path_name) as f:
     user_input = input("Find packet: ")
     find_packet = 0
@@ -41,27 +43,33 @@ with open(base / path_name) as f:
                 node, process, data = message.split(':')
                 if process == '[SENSOR_PACKAGE_SENT]':
                     sensor_node_sent += 1
-                if process == '[SENSOR_PACKAGE_FORWARDED]':
+                elif process == '[SENSOR_PACKAGE_FORWARDED]':
                     sensor_package_forwarded += 1
-                if process == '[BLACKHOLE_SENSOR_DROPPED]':
+                elif process == '[BLACKHOLE_SENSOR_DROPPED]':
                     blackhole_dropped += 1
-                if process == '[UPDATED_MODES]':
+                elif process == '[UPDATED_MODES]':
                     if data.find("sinkhole=1") > -1:
                         sinkhole_id_list.append(node_id.split(':')[1])
-        if message.split(':')[0] == '[BASE]':
+                elif process == '[DIO_RECEIVED]':
+                    routes.append(data[data.find('route=[')+ 7 : data.find('],b')] + data[data.find('from=')+5:data.find(',r')])
+                    backupstart = data.find('backup=[') + 8
+                    routes.append(data[backupstart : data.find(']',backupstart)] + data[data.find('from=')+5:data.find(',r')])
+                    
+        elif message.split(':')[0] == '[BASE]':
                 node, process, data = message.split(':')
                 if process == '[SENSOR_PACKAGE_SENT]':
                     sensor_package_sent += 1
-                if process == '[SENSOR_PACKAGE_FORWARDED]':
+                elif process == '[SENSOR_PACKAGE_FORWARDED]':
                     sensor_package_forwarded += 1
-                if process == '[BLACKHOLE_SENSOR_DROPPED]':
+                elif process == '[BLACKHOLE_SENSOR_DROPPED]':
                     blackhole_dropped += 1
-                if process == '[UPDATED_MODES]':
+                elif process == '[UPDATED_MODES]':
                     if data.find("sinkhole=1") > -1:
                         sinkhole_id_list.append(node_id.split(':')[1])
                     if data.find("selective=1") > -1:
                         selective_id_list.append(node_id.split(':')[1])
-        if message.split(':')[0] == '[CENTRAL]':
+                        
+        elif message.split(':')[0] == '[CENTRAL]':
                 node, process, data = message.split(':')
                 if process == '[SENSOR_PACKAGE_RECEIVED]':
                     central_server_received += 1
@@ -79,12 +87,30 @@ with open(base / path_name) as f:
         
         #idk how it works anymore it just does
         
+routelengths = []
+routes = list(dict.fromkeys(routes))
+print(f"routes:{routes}")
+for x in routes:
+    templist = []
+    for i in x.split(','):
+        try: templist.append(int(i))
+        except ValueError:continue
+    if len(templist) < 1:
+        continue
+    routelengths.append(len(templist))
     
-
-
+print(f"routelengths:{routelengths}")
+avg_route_len = 0
+longest_route_len = 0
+for x in routelengths:
+    avg_route_len = avg_route_len + x
+    if longest_route_len < x:
+        longest_route_len = x
 for x in packet_timeline:
     print(x)
 print(' ')
+print(f"average route length: {avg_route_len}")
+print(f"longest route length: {longest_route_len}")
 print(f"path:{path_name}")
 print(f"packages sent: {base_package_sent + sensor_node_sent}, packages forwarded: {base_package_forwarded + sensor_package_forwarded}, central server received: {central_server_received}, blackhole dropped: {blackhole_dropped}")
 print(f"sinkholes: {sinkhole_id_list}")
