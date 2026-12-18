@@ -197,6 +197,296 @@ static void send_ack(const struct packet_header *rx_hdr, const route_t *path_in,
   }
   (void)dest;
 }
+#include <stddef.h>
+
+#define PROVEN_WINDOW_S 300  /* a success this recent counts as "proof" */
+#define OK_CAP 10000         /* cap on forwarding evidence per node */
+#define PENDING_WINDOW_S 10  /* how long to wait for the second copy */
+#define SUSPECT_THRESHOLD 40 /* suspicion (0..99) that is flagged */
+
+/* ---- per node statistics ---- */
+typedef struct {
+  uint8_t id;
+  uint8_t s;
+  uint32_t fail_w; /* blame; 1000 = one failure fully blamed on the node */
+  uint32_t ok_w;   /* forwarding evidence; 1000 per success, capped */
+  uint16_t ok_events;
+  uint16_t fail_events;
+  uint32_t last_ok; /* clock_seconds() of last proof, 0 = never */
+} node_stat_t;
+
+static node_stat_t *node_stats = NULL;
+
+/* The pointer is only valid until the next call that can add a node. */
+static node_stat_t *node_stat_get(uint8_t id) {
+  ptrdiff_t i;
+  node_stat_t fresh;
+
+  for (i = 0; i < arrlen(node_stats); i++) {
+    if (node_stats[i].id == id) {
+      return &node_stats[i];
+    }
+  }
+  memset(&fresh, 0, sizeof(fresh));
+  fresh.id = id;
+  arrput(node_stats, fresh);
+  return &node_stats[arrlen(node_stats) - 1];
+}
+
+/* ---- per route statistics (keyed by source + route as sent) ---- */
+typedef struct {
+  uint8_t src;
+  route_t route;
+  uint16_t ok;
+  uint16_t fail;
+  uint32_t last_seen;
+} route_stat_t;
+
+static route_stat_t *route_stats = NULL;
+
+static route_stat_t *route_stat_get(uint8_t src, const route_t *r) {
+  ptrdiff_t i;
+  route_stat_t fresh;
+
+  for (i = 0; i < arrlen(route_stats); i++) {
+    if (route_stats[i].src == src && route_equal(&route_stats[i].route, r)) {
+      return &route_stats[i];
+    }
+  }
+  memset(&fresh, 0, sizeof(fresh));
+  fresh.src = src;
+  fresh.route = *r;
+  arrput(route_stats, fresh);
+  return &route_stats[arrlen(route_stats) - 1];
+}
+
+/* One outcome for one route.
+ * Success: every node on the route forwarded the packet, so all of them get
+ *          evidence of innocence and some of their old blame is forgiven.
+ * Failure: one node on the route probably dropped it. The blame is shared
+ *          between the nodes on the route, and nodes that proved themselves
+ *          recently get a smaller share. The source itself is never blamed. */
+
+/* 0..99: share of the evidence about a node that points to failure */
+static uint8_t node_suspicion(const node_stat_t *n) {
+  uint32_t denom = n->fail_w + n->ok_w + 1000;
+  return (uint8_t)(100 * n->fail_w / denom);
+}
+static void route_event(uint8_t src, const route_t *r, bool ok) {
+  uint32_t now = clock_seconds();
+  route_stat_t *rs = route_stat_get(src, r);
+  uint8_t i;
+
+  if (ok) {
+    rs->ok++;
+  } else {
+    rs->fail++;
+  }
+  rs->last_seen = now;
+
+  if (ok) {
+    for (i = 0; i < r->len; i++) {
+      node_stat_t *n;
+      if (r->ids[i] == src) {
+        continue;
+      }
+      n = node_stat_get(r->ids[i]);
+      n->ok_events++;
+      n->last_ok = now;
+      n->ok_w += 1000;
+      if (n->ok_w > OK_CAP) {
+        n->ok_w = OK_CAP;
+      }
+      n->fail_w -= n->fail_w / 10;
+    }
+  } else {
+    uint32_t w[ROUTE_MAX_LEN];
+    uint32_t total = 0;
+    int top = -1;
+    uint8_t top_s = 0;
+
+    for (i = 0; i < r->len; i++) {
+      w[i] = 0;
+      if (r->ids[i] != src) {
+        node_stat_t *n = node_stat_get(r->ids[i]);
+        uint8_t s = node_suspicion(n);
+        w[i] = (n->last_ok != 0 && (now - n->last_ok) < PROVEN_WINDOW_S) ? 20
+                                                                         : 100;
+        if (s > top_s) {
+          top_s = s;
+          top = i;
+        }
+      }
+    }
+    /* a confirmed suspect on the route explains the failure */
+    if (top >= 0 && top_s >= SUSPECT_THRESHOLD) {
+      w[top] *= 10;
+    }
+    for (i = 0; i < r->len; i++) {
+      total += w[i];
+    }
+    if (total == 0) {
+      return;
+    }
+    for (i = 0; i < r->len; i++) {
+      node_stat_t *n;
+      uint32_t share;
+      if (w[i] == 0) {
+        continue;
+      }
+      share = 1000 * w[i] / total;
+      n = node_stat_get(r->ids[i]);
+      n->fail_w += share;
+      n->fail_events++;
+      n->ok_w -= n->ok_w * share / 8000; /* scaled by the blame it got */
+    }
+  }
+}
+
+/* ---- pairing the copies of one transmission ----
+ * Each copy carries its own route and the route of the other copy. When one
+ * copy arrives and the other does not within PENDING_WINDOW_S, the missing
+ * route gets a failure. */
+typedef struct {
+  uint16_t node;
+  uint16_t pkt;
+  route_t exp[2];
+  bool arrived[2];
+  uint8_t n;
+  uint32_t deadline;
+} pending_t;
+
+static pending_t *pending = NULL;
+
+static void on_processed_arrival(uint16_t node, uint16_t pkt,
+                                 const route_t *route, const route_t *alt) {
+  ptrdiff_t i;
+  pending_t p;
+
+  for (i = 0; i < arrlen(pending); i++) {
+    pending_t *q = &pending[i];
+    uint8_t k;
+    if (q->node != node || q->pkt != pkt) {
+      continue;
+    }
+    for (k = 0; k < q->n; k++) {
+      if (route_equal(&q->exp[k], route)) {
+        if (!q->arrived[k]) {
+          q->arrived[k] = true;
+          route_event((uint8_t)node, route, true);
+        }
+        return;
+      }
+    }
+  }
+
+  /* first copy of a transmission */
+  memset(&p, 0, sizeof(p));
+  p.node = node;
+  p.pkt = pkt;
+  p.exp[0] = *route;
+  p.arrived[0] = true;
+  p.n = 1;
+  if (alt != NULL && alt->len > 0 && !route_equal(alt, route)) {
+    p.exp[1] = *alt;
+    p.n = 2;
+  }
+  p.deadline = clock_seconds() + PENDING_WINDOW_S;
+  arrput(pending, p);
+  route_event((uint8_t)node, route, true);
+}
+
+/* call periodically */
+static void check_pending(void) {
+  uint32_t now = clock_seconds();
+  ptrdiff_t i;
+
+  for (i = arrlen(pending) - 1; i >= 0; i--) {
+    pending_t *q = &pending[i];
+    uint8_t k;
+    if ((int32_t)(now - q->deadline) < 0) {
+      continue;
+    }
+    for (k = 0; k < q->n; k++) {
+      if (!q->arrived[k]) {
+        printf("[MISSING]: node=%u pkt=%u route len=%u\n", q->node, q->pkt,
+               q->exp[k].len);
+        route_event((uint8_t)q->node, &q->exp[k], false);
+      }
+    }
+    arrdel(pending, i);
+  }
+}
+
+static void sort_node_stats() {
+  bool swapped = true;
+
+  node_stat_t a;
+  node_stat_t b;
+  while (swapped) {
+    swapped = false;
+    for (int i = 0; i < arrlen(node_stats) - 1; i++) {
+      a = node_stats[i];
+      b = node_stats[i + 1];
+      if (a.s < b.s) {
+        swapped = true;
+        node_stats[i] = b;
+        node_stats[i + 1] = a;
+      }
+    }
+  }
+}
+
+#define REPORT_MIN_LINES 5
+static void suspicion_report(void) {
+  ptrdiff_t i;
+  uint32_t now = clock_seconds();
+  int printed = 0;
+
+  for (i = 0; i < arrlen(node_stats); i++) {
+    node_stats[i].s = node_suspicion(&node_stats[i]);
+  }
+  sort_node_stats();
+
+  for (i = 0; i < arrlen(node_stats); i++) {
+    const node_stat_t *n = &node_stats[i];
+    bool flagged = n->s >= SUSPECT_THRESHOLD;
+
+    if (!flagged) {
+      break; /* sorted, so nothing further down is flagged either */
+    }
+    printf("[SUSPECT]: node=%u suspicion=%u ok=%u fail=%u last_ok_age=%lus%s\n",
+           n->id, n->s, n->ok_events, n->fail_events,
+           n->last_ok ? (unsigned long)(now - n->last_ok) : 0UL,
+           flagged ? " FLAGGED" : "");
+    printed++;
+  }
+
+  for (i = printed; i < printed + REPORT_MIN_LINES; i++) {
+    const node_stat_t *n = &node_stats[i];
+    bool flagged = n->s >= SUSPECT_THRESHOLD;
+
+    printf("[SUSPECT]: node=%u suspicion=%u ok=%u fail=%u last_ok_age=%lus%s\n",
+           n->id, n->s, n->ok_events, n->fail_events,
+           n->last_ok ? (unsigned long)(now - n->last_ok) : 0UL,
+           flagged ? " FLAGGED" : "");
+  }
+  /*
+  for (i = 0; i < arrlen(route_stats); i++) {
+    const route_stat_t *r = &route_stats[i];
+    uint8_t k;
+    if (r->fail == 0) {
+      continue;
+    }
+    printf("[RSTAT]: src=%u route=[", r->src);
+    for (k = 0; k < r->route.len; k++) {
+      printf("%u%s", r->route.ids[k], (k + 1 < r->route.len) ? "," : "");
+    }
+    printf("] ok=%u fail=%u idle=%lus\n", r->ok, r->fail,
+           (unsigned long)(now - r->last_seen));
+  }
+  */
+}
 
 static void udp_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *sender_addr,
@@ -267,7 +557,17 @@ static void udp_rx_callback(struct simple_udp_connection *c,
       remember(packet.header.node_id, packet.header.package_id);
       APP_LOG_INFO(log_base_package_received(node_type, &packet));
     }
-    central_route_store(packet.header.node_id, &temp_route); /* every copy */
+    {
+      route_t alt;
+      memset(&alt, 0, sizeof(alt));
+      if (packet.alt_route.len > 0 && packet.alt_route.len <= ROUTE_MAX_LEN) {
+        alt = packet.alt_route;
+      }
+      on_processed_arrival(packet.header.node_id, packet.header.package_id,
+                           &packet.header.route, &alt);
+    }
+    central_route_store(packet.header.node_id, &temp_route);
+    // central_route_store(packet.header.node_id, &temp_route); /* every copy */
     send_ack(&packet.header, &packet.header.route, sender_addr);
     break;
   }
@@ -294,6 +594,7 @@ PROCESS_THREAD(wildfire_central_server, ev, data) {
             linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
   node_type = MOTE_TYPE_CENTRAL_SERVER;
   static struct etimer check_timer;
+  static uint8_t ticks = 0;
   PROCESS_BEGIN();
 
   registry_init();
@@ -308,6 +609,11 @@ PROCESS_THREAD(wildfire_central_server, ev, data) {
   while (1) {
     PROCESS_WAIT_EVENT_UNTIL(etimer_expired(&check_timer));
     etimer_reset(&check_timer);
+    check_pending();
+    if (++ticks >= 6) {
+      ticks = 0;
+      suspicion_report();
+    }
   }
 
   PROCESS_END();

@@ -53,6 +53,7 @@ struct packet_processed_data {
   uint64_t data_amount;
   uint8_t avg_temperature_value;
   uint8_t max_temperature_value;
+  route_t alt_route; // NEW: len 0 = only one route was used
   uint32_t auth;
 };
 

@@ -363,7 +363,7 @@ void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len) {
   nr.len = n + 1;
   nr.backup = ROUTE_PREF;
 
-  if (route_has_dup(&nr)) {
+  if (route_has_dup(&nr) || id_in_route(&nr, self_id8())) {
     return;
   }
 

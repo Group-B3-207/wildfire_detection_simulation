@@ -199,8 +199,10 @@ static bool same_route(const route_t *a, const route_t *b) {
 }
 
 /* Send one copy of pkt over route r (first hop = r->ids[r->len - 1]). */
+
 static bool transmit_on_route(const struct packet_processed_data *pkt,
-                              const route_t *r, const uip_ipaddr_t *dest) {
+                              const route_t *r, const route_t *alt,
+                              const uip_ipaddr_t *dest) {
   struct packet_processed_data tmp;
   const uip_ipaddr_t *first = NULL;
   const uip_ipaddr_t *def = uip_ds6_defrt_choose();
@@ -218,6 +220,10 @@ static bool transmit_on_route(const struct packet_processed_data *pkt,
 
   memcpy(&tmp, pkt, sizeof(tmp));
   tmp.header.route = *r;
+  memset(&tmp.alt_route, 0, sizeof(tmp.alt_route));
+  if (alt != NULL) {
+    tmp.alt_route = *alt;
+  }
   calc_auth(&tmp);
 
   if (uip_ipaddr_cmp(&first_c, &pref_c)) {
@@ -239,7 +245,8 @@ static void transmit_selected(const struct packet_processed_data *pkt,
   sent_n = 0;
   memset(sent_acked, 0, sizeof(sent_acked));
   for (i = 0; i < n; i++) {
-    if (transmit_on_route(pkt, &sel[i], dest)) {
+    const route_t *alt = (n > 1) ? &sel[1 - i] : NULL;
+    if (transmit_on_route(pkt, &sel[i], alt, dest)) {
       APP_LOG_INFO(log_base_package_sent(node_type, pkt, &sel[i]));
       sent_routes[sent_n++] = sel[i];
     }
