@@ -77,8 +77,7 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
         set_package_forwarding_callback(black_hole_package_forward_callback);
       }
       if (attack_modes[AttackModeSelectiveForwarding]) {
-        set_package_forwarding_callback(
-            selective_forwarding_package_forward_callback_sensor);
+        set_package_forwarding_callback(selective_forwarding_package_callback);
       }
       if (attack_modes[AttackModeSinkhole]) {
         set_sinkhole(true);

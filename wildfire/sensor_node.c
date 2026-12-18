@@ -452,8 +452,7 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
         set_package_forwarding_callback(black_hole_package_forward_callback);
       }
       if (attack_modes[AttackModeSelectiveForwarding]) {
-        set_package_forwarding_callback(
-            selective_forwarding_package_forward_callback_sensor);
+        set_package_forwarding_callback(selective_forwarding_package_callback);
       }
       if (attack_modes[AttackModeSinkhole]) {
         set_sinkhole(true);
@@ -539,7 +538,6 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
       if (joined_dag) {
         send_processed_package(&dest_ipaddr);
       }
-
       etimer_set(&send_timer, random_send_interval());
     }
 

@@ -14,7 +14,6 @@ PROJECTDIRS += os_wrappers/ids
 PROJECTDIRS += helpers
 
 PROJECT_SOURCEFILES += package_forward_callbacks.c
-PROJECT_SOURCEFILES += base_station_package_forward_callback.c
 PROJECT_SOURCEFILES += dio_info.c
 PROJECT_SOURCEFILES += logger.c
 PROJECT_SOURCEFILES += common.c
