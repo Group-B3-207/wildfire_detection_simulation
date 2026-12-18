@@ -1,4 +1,5 @@
 from pathlib import Path
+import matplotlib.pyplot as plt
 
 base = Path(__file__).resolve().parent
 
@@ -8,8 +9,12 @@ sensor_package_forwarded= 0
 base_package_sent = 0
 base_package_forwarded= 0
 central_server_received = 0
+Emergencies_received = 0
 
 blackhole_dropped = 0
+
+times_sent = []
+times_received = []
 
 selective_id_list = []
 
@@ -20,6 +25,8 @@ path_name = "../logs/cooja-723414.log"
 packet_timeline = []
 
 routes = []
+
+
 
 with open(base / path_name) as f:
     user_input = input("Find packet: ")
@@ -43,6 +50,10 @@ with open(base / path_name) as f:
                 node, process, data = message.split(':')
                 if process == '[SENSOR_PACKAGE_SENT]':
                     sensor_node_sent += 1
+                    try: times_sent.append(int(timestamp.split(':')[2]))
+                    except ValueError:
+                        print("please use a valid timestamp")
+                        exit()
                 elif process == '[SENSOR_PACKAGE_FORWARDED]':
                     sensor_package_forwarded += 1
                 elif process == '[BLACKHOLE_SENSOR_DROPPED]':
@@ -52,8 +63,7 @@ with open(base / path_name) as f:
                         sinkhole_id_list.append(node_id.split(':')[1])
                 elif process == '[DIO_RECEIVED]':
                     routes.append(data[data.find('route=[')+ 7 : data.find('],b')] + data[data.find('from=')+5:data.find(',r')])
-                    backupstart = data.find('backup=[') + 8
-                    routes.append(data[backupstart : data.find(']',backupstart)] + data[data.find('from=')+5:data.find(',r')])
+                    
                     
         elif message.split(':')[0] == '[BASE]':
                 node, process, data = message.split(':')
@@ -73,6 +83,13 @@ with open(base / path_name) as f:
                 node, process, data = message.split(':')
                 if process == '[SENSOR_PACKAGE_RECEIVED]':
                     central_server_received += 1
+                    if data.find('code=1') > -1:
+                        Emergencies_received+=1
+                    try: times_received.append(int(timestamp.split(':')[2]))
+                    except ValueError:
+                        print("please use a valid timestamp")
+                        exit()
+                
     
         if message.split(':')[2].find("packet_id="+user_input+",") > -1:
             packet_timeline.append(line)
@@ -105,6 +122,7 @@ for x in routelengths:
     avg_route_len = avg_route_len + x
     if longest_route_len < x:
         longest_route_len = x
+avg_route_len = avg_route_len/len(routelengths)
 for x in packet_timeline:
     print(x)
 print(' ')
@@ -118,3 +136,9 @@ print(f"selective forwarding nodes: {selective_id_list}")
 print(f"nodes affected by sinkhole, either indirectly or directly: {sinkhole_affected_nodes}")
 
 
+plt.hist(times_sent, bins=100, alpha=0.5, label="Sent")
+plt.hist(times_received, bins=100, alpha=0.5, label="Received")
+plt.xlabel("Time (seconds)")
+plt.ylabel("Packets per bin")
+plt.legend()
+plt.show()
