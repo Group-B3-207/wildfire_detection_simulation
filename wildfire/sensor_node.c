@@ -263,7 +263,7 @@ static void transmit_selected(const struct packet_processed_data *pkt,
   printf("[TX]: pkt=%u critical=%u routes=%u attempt=%u\n",
          pkt->header.package_id, critical, sent_n, attempts);
 }
-
+/*
 static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   if (attack_modes[AttackModeBlackhole]) {
     return;
@@ -282,7 +282,7 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   out_data.data_amount = agg_count;
   out_data.avg_temperature_value = (uint8_t)(agg_sum / agg_count);
   out_data.max_temperature_value = max_temperature;
-  out_data.header.route = route_get_own()->route; /* overwritten per route */
+  out_data.header.route = route_get_own()->route; // overwritten per route 
 
   const bool is_emergency = (emergency_code != SENSOR_EMERGENCY_CODE_NONE);
 
@@ -291,11 +291,32 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   ack_received = false;
   etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
 
-  pending_packet = out_data; /* plaintext, no auth yet */
+  pending_packet = out_data; // plaintext, no auth yet 
   pending_critical = is_emergency;
   transmit_selected(&pending_packet, is_emergency, dest_ipaddr);
   reset_cycle();
 }
+*/
+static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
+  struct packet_processed_data out_data;
+
+  if (attack_modes[AttackModeBlackhole] || agg_count == 0) {
+    return;
+  }
+  memset(&out_data, 0, sizeof(out_data));
+  out_data.header.packet_type = PACKET_TYPE_PROCESSED;
+  out_data.header.node_id = node_id;
+  out_data.header.package_id = node_rng_next() % UINT16_MAX;
+  out_data.emergency_code = emergency_code;
+  out_data.data_amount = agg_count;
+  out_data.avg_temperature_value = (uint8_t)(agg_sum / agg_count);
+  out_data.max_temperature_value = max_temperature;
+
+  simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
+  APP_LOG_INFO(log_base_package_sent(node_type, &out_data, &out_data.header.route))
+  reset_cycle();
+}
+
 
 static void ack_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *sender_addr,

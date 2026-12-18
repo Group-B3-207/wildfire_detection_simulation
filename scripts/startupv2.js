@@ -1,15 +1,17 @@
-load("scripts/utility/modify_mote.js");
-load("scripts/utility/globals.js");
-load("scripts/utility/add_mote.js");
-load("scripts/utility/random.js");
-load("scripts/utility/configureDgrm.js");
-/*structure for windows users (everyone except martin) to run the script with wsl
 load("/home/susu/wildfire_detection_simulation/scripts/utility/modify_mote.js");
 load("/home/susu/wildfire_detection_simulation/scripts/utility/globals.js");
 load("/home/susu/wildfire_detection_simulation/scripts/utility/add_mote.js");
 load("/home/susu/wildfire_detection_simulation/scripts/utility/random.js");
 load("/home/susu/wildfire_detection_simulation/scripts/utility/configureDgrm.js")
+/*structure for windows users (everyone except martin) to run the script with wsl
+load("scripts/utility/modify_mote.js");
+load("scripts/utility/globals.js");
+load("scripts/utility/add_mote.js");
+load("scripts/utility/random.js");
+load("scripts/utility/configureDgrm.js");
 */
+
+var nodes = "30";
 
 //Timeout in simulation milliseconds, breaks if not constant number, so no * +, or variable
 TIMEOUT(18000000);
@@ -17,7 +19,7 @@ var TIMEOUT_MS = 18000000;
 
 // ---- Placement inputs ----
 
-var SENSOR_AMOUNT = 20;
+var SENSOR_AMOUNT = 30;
 
 var BASE_STATIONS = [
     { x: 0, y: 400 },
@@ -602,29 +604,30 @@ function main() {
     finalize_registry();
 
     /* structure for windows users (everyone except martin) to run the script with wsl
-    var LOG_DIR = "/home/susu/wildfire_detection_simulation/headless_logs/cooja-";
     */
+   
+   var LOG_DIR = "/home/susu/wildfire_detection_simulation/headless_logs/baseline_w_atkcs/" + nodes + "/";
     log.log("Finalized registry\n");
 
     /*
-    let log_file = new File(LOG_DIR + RANDOM_SEED.toString() + ".log");
-    */
     let log_file = new File(
         "headless_logs/cooja-" +
         RANDOM_SEED.toString() +
         ".log"
     );
+    */
+   let log_file = new File(LOG_DIR + "cooja-"+ RANDOM_SEED.toString() + ".log");
 
     let log_writer = new FileWriter(log_file, false);
 
     /*
-    let info_log_file = new File(LOG_DIR + RANDOM_SEED.toString() + ".log");
-    */
     let info_log_file = new File(
         "headless_logs/cooja-info-" +
         RANDOM_SEED.toString() +
         ".log"
     );
+    */
+   let info_log_file = new File(LOG_DIR + "cooja-"+ RANDOM_SEED.toString() + ".log");
 
     let info_log_writer = new FileWriter(info_log_file, false);
 

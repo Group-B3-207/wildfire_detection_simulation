@@ -19,12 +19,13 @@
 PROCESS(wildfire_base_station, "Base station process");
 AUTOSTART_PROCESSES(&wildfire_base_station);
 static struct simple_udp_connection udp_conn;
-static struct simple_udp_connection ack_conn;
+//static struct simple_udp_connection ack_conn;
 
 extern void (*forward_callback)(const struct packet_sensor_data *payload,
                                 uint16_t len);
 static uip_ipaddr_t root_addr;
 
+/*
 static void ack_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *sender_addr,
                             uint16_t sender_port,
@@ -42,12 +43,13 @@ static void ack_rx_callback(struct simple_udp_connection *c,
   }
   (void)ack_process_hop(&ack_conn, &ack, node_key);
 }
+*/
 
 PROCESS_THREAD(wildfire_base_station, ev, data) {
 
   node_type = MOTE_TYPE_BASE_STATION;
   static struct etimer timer;
-  static struct etimer ids_timer;
+  //static struct etimer ids_timer;
   static bool joined_dag = false;
 
   node_id = (linkaddr_node_addr.u8[LINKADDR_SIZE - 2] << 8) |
@@ -57,10 +59,10 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
   set_package_forwarding_callback(default_package_forward_callback);
 
   simple_udp_register(&udp_conn, UDP_CLIENT_PORT, NULL, UDP_SERVER_PORT, NULL);
-  simple_udp_register(&ack_conn, ACK_PORT, NULL, 0, ack_rx_callback);
+  //simple_udp_register(&ack_conn, ACK_PORT, NULL, 0, ack_rx_callback);
 
   etimer_set(&timer, CLOCK_SECOND * 10);
-  etimer_set(&ids_timer, CLOCK_SECOND * IDS_REPORT_INTERVAL_S);
+  //etimer_set(&ids_timer, CLOCK_SECOND * IDS_REPORT_INTERVAL_S);
 
   while (1) {
     PROCESS_WAIT_EVENT();
@@ -101,10 +103,12 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
       APP_LOG_INFO(log_joined_dag(node_type))
     }
 
+    /*
     if (etimer_expired(&ids_timer)) {
       etimer_reset(&ids_timer);
       ids_send_report(&udp_conn); // Send IDS rank nbr report to root
     }
+    */
   }
 
   PROCESS_END();

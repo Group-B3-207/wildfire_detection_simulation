@@ -13,9 +13,11 @@ void set_package_forwarding_callback(
 }
 
 void set_package_forwarding_ctxt(void *_ctxt) { ctxt = _ctxt; }
-drop_packet_t
-default_package_forward_callback(const struct packet_sensor_data *packet_data,
+drop_packet_t default_package_forward_callback(const struct packet_sensor_data *packet_data,
                                  uint16_t len, void *ctxt) {
+  if(false){
+
+  
   const struct packet_header *header =
       (const struct packet_header *)packet_data;
   uint8_t self = linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
@@ -59,6 +61,11 @@ default_package_forward_callback(const struct packet_sensor_data *packet_data,
       return DROP_PACKET;
     }
   }
+
+  }
+  backup_hop = NULL;
+
+  
   return !DROP_PACKET;
 }
 
