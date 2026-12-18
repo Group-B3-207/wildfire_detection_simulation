@@ -12,18 +12,18 @@ load("/home/susu/wildfire_detection_simulation/scripts/utility/configureDgrm.js"
 */
 
 //Timeout in simulation milliseconds, breaks if not constant number, so no * +, or variable
-TIMEOUT(36000000);
-var TIMEOUT_MS = 36000000;
+TIMEOUT(18000000);
+var TIMEOUT_MS = 18000000;
 
 // ---- Placement inputs ----
 
-var SENSOR_AMOUNT = 40;
+var SENSOR_AMOUNT = 20;
 
 var BASE_STATIONS = [
-    { x: 0, y: 700 },
-    { x: 700, y: 0 },
-    { x: 0, y: -700 },
-    { x: -700, y: 0 }
+    { x: 0, y: 400 },
+    { x: 400, y: 0 },
+    { x: -400, y: 0 }
+
 ];
 
 var MIN_DISTANCE = 100;

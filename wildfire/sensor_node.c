@@ -287,7 +287,6 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   pending_packet = out_data; /* plaintext, no auth yet */
   pending_critical = is_emergency;
   transmit_selected(&pending_packet, is_emergency, dest_ipaddr);
-
   reset_cycle();
 }
 

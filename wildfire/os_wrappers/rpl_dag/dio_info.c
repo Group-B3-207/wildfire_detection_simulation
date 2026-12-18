@@ -34,6 +34,31 @@ static uint8_t backup_parent_id;
 static uint8_t self_id8(void) {
   return linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
 }
+#define NBR_COOLDOWN_BASE_S 60
+#define NBR_COOLDOWN_MAX_S 1800
+
+static bool w_blocked(const route_score_wrapper *w) {
+  return (int32_t)(w->blocked_until - clock_seconds()) > 0;
+}
+
+static void w_penalize(route_score_wrapper *w) {
+  uint32_t cd;
+  uint8_t shift;
+  if (w->fails < 255) {
+    w->fails++;
+  }
+  shift = (w->fails - 1 > 5) ? 5 : (w->fails - 1);
+  cd = (uint32_t)NBR_COOLDOWN_BASE_S << shift; /* 60, 120, 240, ... */
+  if (cd > NBR_COOLDOWN_MAX_S) {
+    cd = NBR_COOLDOWN_MAX_S;
+  }
+  w->blocked_until = clock_seconds() + cd;
+}
+
+static void w_reward(route_score_wrapper *w) {
+  w->fails = 0;
+  w->blocked_until = 0;
+}
 
 static uint8_t score_ema(uint8_t s, uint8_t reward) {
   return (uint8_t)((8 * (uint16_t)s + 2 * (uint16_t)reward) / 10);
@@ -183,6 +208,8 @@ static void nbr_route_store(uint8_t id, const uint8_t *ids, uint8_t len) {
     e->is_valid = true;
     e->id = id;
     e->route.score = SCORE_NEUTRAL;
+    e->route.fails = 0; /* in route_note_neighbor_backup: backup_route */
+    e->route.blocked_until = 0;
     e->backup_route.score = SCORE_NEUTRAL;
     neighbor_route_amount++;
   }
@@ -218,6 +245,8 @@ void route_note_neighbor_backup(uint8_t sender_id, const uint8_t *ids,
   if (!route_equal(&e->backup_route.route, &r)) {
     e->backup_route.route = r;
     e->backup_route.score = SCORE_NEUTRAL;
+    e->route.fails = 0; /* in route_note_neighbor_backup: backup_route */
+    e->route.blocked_until = 0;
   }
 }
 
@@ -232,13 +261,20 @@ static void route_print(void) {
   printf("]\n");
 }
 
+typedef struct {
+  route_t route; /* as sent: ids[len-1] is the first hop */
+  uint8_t score; /* 0..100 */
+  uint8_t fails; /* consecutive failures */
+  uint32_t last_update;
+  bool used;
+} verified_route_t;
+static verified_route_t *vr_find(const route_t *r);
 static void route_update_backup(void) {
   uint8_t i;
   uint8_t best_id = 0;
   uint8_t pref_id;
   uint16_t best_ov = 0xffff;
   route_t best_route;
-  uint8_t self_id = self_id8();
 
   memset(&best_route, 0, sizeof(best_route));
 
@@ -262,8 +298,8 @@ static void route_update_backup(void) {
         }
         cand = *src;
         cand.ids[cand.len++] = id;
-        if (route_has_dup(&cand) || id_in_route(&cand, self_id) ||
-            route_is_blacklisted(&cand)) {
+        if (route_has_dup(&cand) || id_in_route(&cand, self_id8()) ||
+            route_is_blacklisted(&cand) || vr_find(&cand) != NULL) {
           continue;
         }
         ov = route_overlap(&cand, &own_route.route);
@@ -385,14 +421,6 @@ uint8_t neighbor_parent_count(uint8_t id) {
 
 /* ---------- verified route store ---------- */
 
-typedef struct {
-  route_t route; /* as sent: ids[len-1] is the first hop */
-  uint8_t score; /* 0..100 */
-  uint8_t fails; /* consecutive failures */
-  uint32_t last_update;
-  bool used;
-} verified_route_t;
-
 static verified_route_t verified[VERIFIED_MAX];
 static route_t last_critical[2]; /* protected from eviction */
 static uint8_t last_critical_n = 0;
@@ -484,9 +512,16 @@ void route_report_result(const route_t *r, bool success, uint8_t attempts) {
     }
     for (s = 0; s < 2; s++) {
       route_score_wrapper *w = s == 0 ? &e->route : &e->backup_route;
-      if (w->route.len > 0 && w->route.len + 1 == r->len &&
+      bool valid = (s == 0) ? e->is_valid : (w->route.len > 0);
+
+      if (valid && w->route.len + 1 == r->len &&
           memcmp(w->route.ids, r->ids, w->route.len) == 0) {
         w->score = score_ema(w->score, reward);
+        if (success) {
+          w_reward(w); /* clears fails and cooldown */
+        } else {
+          w_penalize(w); /* longer cooldown after each failure */
+        }
       }
     }
   }
@@ -516,27 +551,6 @@ void route_report_result(const route_t *r, bool success, uint8_t attempts) {
   if (v != NULL) {
     v->score = score_ema(vr_effective(v), reward);
     v->last_update = clock_seconds();
-    /*
-    uint8_t best_score = 0;
-    uint8_t index = 0;
-
-    for (i = 0; i < VERIFIED_MAX; i++) {
-      if (verified[i].used) {
-        if (verified[i].score > best_score) {
-          best_score = verified[i].score;
-          index = i;
-        }
-      }
-    }
-
-    if (verified[index].score > own_route.score) {
-      own_route.route = verified[index].route;
-      own_route.score = verified[index].score;
-
-      route_print();
-      route_update_backup();
-    }
-    */
     if (success) {
       v->fails = 0;
     } else if (v->fails < 255) {
@@ -603,10 +617,15 @@ static int route_pool_walk(int want, route_t *out) {
           src->len >= ROUTE_MAX_LEN) {
         continue;
       }
+      const route_score_wrapper *w =
+          s == 0 ? &nbr_route_table[i].route : &nbr_route_table[i].backup_route;
+      if (w_blocked(w)) {
+        continue;
+      }
       cand = *src;
       cand.ids[cand.len++] = id; /* include the first hop */
       if (route_has_dup(&cand) || id_in_route(&cand, self_id8()) ||
-          route_is_blacklisted(&cand)) {
+          route_is_blacklisted(&cand) || vr_find(&cand) != NULL) {
         continue;
       }
       if (count == want && out != NULL) {
@@ -706,13 +725,14 @@ uint8_t route_select_critical(route_t out[2]) {
   300 /* keep adverts stable; neighbors reset scores on change */
 
 static route_t adv_main, adv_backup;
-static uint32_t adv_time;
-static bool adv_set = false;
+// static uint32_t adv_time;
+// static bool adv_set = false;
 
+/*
 static bool adv_still_ok(const route_t *r) {
   verified_route_t *v;
   if (r->len == 0) {
-    return true; /* nothing to advertise is stable */
+    return true;
   }
   v = vr_find(r);
   if (v != NULL) {
@@ -722,18 +742,21 @@ static bool adv_still_ok(const route_t *r) {
           route_equal(r, &own_backup_route.route)) &&
          !route_is_blacklisted(r) && ipaddr_from_id(first_hop(r)) != NULL;
 }
+*/
 
 static void adv_refresh(void) {
-  uint32_t now = clock_seconds();
+  // uint32_t now = clock_seconds();
   int cand[VERIFIED_MAX];
   int n = 0, i, k, m = -1, b = -1;
   uint16_t bov = 0xffff;
   bool bsame = true;
 
+  /*
   if (adv_set && (now - adv_time) < ADV_REFRESH_S && adv_still_ok(&adv_main) &&
       adv_still_ok(&adv_backup)) {
     return;
   }
+  */
 
   /* candidates: usable verified routes with at least neutral score */
   for (i = 0; i < VERIFIED_MAX; i++) {
@@ -768,8 +791,8 @@ static void adv_refresh(void) {
   }
   adv_backup = (b >= 0) ? verified[b].route : own_backup_route.route;
 
-  adv_time = now;
-  adv_set = true;
+  // adv_time = now;
+  // adv_set = true;
 }
 
 const route_t *route_get_adv_main(void) {

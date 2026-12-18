@@ -10,7 +10,9 @@
 
 typedef struct {
   route_t route;
-  uint8_t score; /* 0..100 moving average */
+  uint8_t score;          /* 0..100 moving average */
+  uint8_t fails;          /* consecutive failures */
+  uint32_t blocked_until; /* clock_seconds() before which it isn't chosen */
 } route_score_wrapper;
 
 extern uint16_t node_rank;
