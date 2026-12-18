@@ -1,4 +1,6 @@
 #include "common.h"
+#include "helpers/crypto.h"
+#include "packet_auth.h"
 
 enum MOTE_TYPE node_type = MOTE_TYPE_SENSOR_NODE;
 
@@ -13,3 +15,7 @@ bool attack_modes[AttackModeAmount] = {0};
 int current_parent = 0;
 
 uip_ipaddr_t const *backup_hop = NULL;
+
+void calc_auth(struct packet_processed_data *out_data) {
+  packet_auth_seal(node_key, out_data);
+}

@@ -111,9 +111,9 @@ const char *
 log_sensor_package_sent(enum MOTE_TYPE mote_type,
                         const struct packet_sensor_data *sensor_data);
 
-const char *
-log_base_package_sent(enum MOTE_TYPE mote_type,
-                      const struct packet_processed_data *base_data);
+const char *log_base_package_sent(enum MOTE_TYPE mote_type,
+                                  const struct packet_processed_data *base_data,
+                                  const route_t *route);
 
 const char *
 log_sensor_package_received(enum MOTE_TYPE mote_type,

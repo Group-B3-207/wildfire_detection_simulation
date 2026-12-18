@@ -1,6 +1,9 @@
+// AI generated
 #include "dio_info.h"
 #include "common.h"
+#include "lib/random.h"
 #include "logger.h"
+#include "sys/clock.h"
 #include "sys/ctimer.h"
 #include <stdio.h>
 #include <string.h>
@@ -9,81 +12,104 @@ void rpl_timers_dio_reset(const char *str);
 int get_neighbor_id(rpl_nbr_t *parent);
 static uint8_t route_has_dup(const route_t *r);
 
-static route_t own_route;
-static route_t own_backup_route;
+#define SCORE_NEUTRAL 50
+#define VERIFIED_MAX 8
+#define VR_DECAY_PERIOD_S 600
+#define VR_MAX_FAILS 3
+#define BASE_PENALTY 10
 
-#define NBR_ROUTE_TABLE_SIZE 16
-
-typedef struct {
-  uint8_t id;
-  route_t route;
-  route_t backup_route;
-} nbr_route_entry_t;
+static route_score_wrapper own_route;
+static route_score_wrapper own_backup_route;
 
 static nbr_route_entry_t nbr_route_table[NBR_ROUTE_TABLE_SIZE];
 
-// Lookup the route of a neighbor with the given id
-static nbr_route_entry_t *nbr_route_lookup(uint8_t id) {
-  uint8_t i;
-  for (i = 0; i < NBR_ROUTE_TABLE_SIZE; i++) {
-    if (nbr_route_table[i].id == id) {
-      return &nbr_route_table[i];
-    }
-  }
-  return NULL;
-}
+static route_blacklist_entry_t route_blacklist[ROUTE_BLACKLIST_MAX];
 
-// save or update the route of a neighbor with the given id
-static void nbr_route_store(uint8_t id, const uint8_t *ids, uint8_t len) {
-  nbr_route_entry_t *e;
-  uint8_t i;
-
-  if (id == 0) {
-    return;
-  }
-  // check if the neighbor already has a route entry
-  e = nbr_route_lookup(id);
-  // if not found, find an empty slot to store the new route
-  if (e == NULL) {
-    for (i = 0; i < NBR_ROUTE_TABLE_SIZE; i++) {
-      if (nbr_route_table[i].id == 0) {
-        e = &nbr_route_table[i];
-        break;
-      }
-    }
-  }
-  if (e == NULL) {
-    return;
-  }
-  if (len > ROUTE_MAX_LEN) {
-    len = ROUTE_MAX_LEN;
-  }
-  e->id = id;
-  memcpy(e->route.ids, ids, len);
-  e->route.len = len;
-  e->route.backup = ROUTE_PREF;
-}
-
-static void route_print(void) {
-  uint8_t k;
-  printf("[ROUTE]: len=%u route=[", own_route.len);
-  for (k = 0; k < own_route.len; k++) {
-    printf("%u%s", own_route.ids[k], (k + 1 < own_route.len) ? "," : "");
-  }
-
-  printf("]\n");
-}
-
-#define BASE_PENALTY 10
+uint16_t neighbor_route_amount = 0;
 
 static uint8_t backup_parent_id;
 
-// check if the id is in the route
+/* ---------- small helpers ---------- */
+
+static uint8_t self_id8(void) {
+  return linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
+}
+
+static uint8_t score_ema(uint8_t s, uint8_t reward) {
+  return (uint8_t)((8 * (uint16_t)s + 2 * (uint16_t)reward) / 10);
+}
+
+static bool route_equal(const route_t *a, const route_t *b) {
+  return a->len == b->len && memcmp(a->ids, b->ids, a->len) == 0;
+}
+static bool route_is_blacklisted(const route_t *r) {
+  uint8_t i;
+  uint32_t now = clock_seconds();
+
+  for (i = 0; i < ROUTE_BLACKLIST_MAX; i++) {
+    route_blacklist_entry_t *e = &route_blacklist[i];
+
+    if (!e->used) {
+      continue;
+    }
+
+    if ((int32_t)(e->expires - now) <= 0) {
+      e->used = false;
+      continue;
+    }
+
+    if (route_equal(&e->route, r)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+static void route_blacklist_add(const route_t *r) {
+  uint8_t i;
+  uint8_t slot = 0;
+  uint32_t oldest = 0xffffffff;
+  uint32_t now = clock_seconds();
+
+  for (i = 0; i < ROUTE_BLACKLIST_MAX; i++) {
+    if (!route_blacklist[i].used ||
+        (int32_t)(route_blacklist[i].expires - now) <= 0) {
+      slot = i;
+      goto insert;
+    }
+
+    if (route_blacklist[i].expires < oldest) {
+      oldest = route_blacklist[i].expires;
+      slot = i;
+    }
+  }
+
+insert:
+  route_blacklist[slot].route = *r;
+  route_blacklist[slot].expires = now + ROUTE_QUARANTINE_S;
+  route_blacklist[slot].used = true;
+}
+
+/* routes are stored as sent: ids[len-1] is the first hop */
+static uint8_t first_hop(const route_t *r) { return r->ids[r->len - 1]; }
+
 static uint8_t id_in_route(const route_t *r, uint8_t id) {
   uint8_t i;
   for (i = 0; i < r->len; i++) {
     if (r->ids[i] == id) {
       return 1;
+    }
+  }
+  return 0;
+}
+
+static uint8_t route_has_dup(const route_t *r) {
+  uint8_t i, j;
+  for (i = 0; i < r->len; i++) {
+    for (j = i + 1; j < r->len; j++) {
+      if (r->ids[i] == r->ids[j]) {
+        return 1;
+      }
     }
   }
   return 0;
@@ -101,18 +127,123 @@ static uint16_t route_overlap(const route_t *a, const route_t *b) {
   return score;
 }
 
+/* ---------- neighbor route table ---------- */
+
+nbr_route_entry_t nbr_route_table_index(uint8_t index) {
+  return nbr_route_table[index];
+}
+
+// Lookup the route of a neighbor with the given id
+nbr_route_entry_t *nbr_route_lookup(uint8_t id) {
+  uint8_t i;
+  if (id == 0) {
+    return NULL;
+  }
+  for (i = 0; i < NBR_ROUTE_TABLE_SIZE; i++) {
+    if (nbr_route_table[i].id == id) {
+      return &nbr_route_table[i];
+    }
+  }
+  return NULL;
+}
+
+// save or update the route of a neighbor with the given id
+static void nbr_route_store(uint8_t id, const uint8_t *ids, uint8_t len) {
+  nbr_route_entry_t *e;
+  route_t r;
+  uint8_t i;
+
+  if (id == 0) {
+    return;
+  }
+  if (len > ROUTE_MAX_LEN) { /* clamp BEFORE copying */
+    len = ROUTE_MAX_LEN;
+  }
+  memset(&r, 0, sizeof(r));
+  memcpy(r.ids, ids, len);
+  r.len = len;
+  r.backup = ROUTE_PREF;
+
+  if (route_has_dup(&r) || id_in_route(&r, self_id8())) {
+    return;
+  }
+  e = nbr_route_lookup(id);
+  if (e == NULL) {
+    for (i = 0; i < NBR_ROUTE_TABLE_SIZE; i++) {
+      if (nbr_route_table[i].id == 0) {
+        e = &nbr_route_table[i];
+        break;
+      }
+    }
+    if (e == NULL) {
+      return;
+    }
+
+    memset(e, 0, sizeof(*e));
+    e->is_valid = true;
+    e->id = id;
+    e->route.score = SCORE_NEUTRAL;
+    e->backup_route.score = SCORE_NEUTRAL;
+    neighbor_route_amount++;
+  }
+  if (!route_equal(&e->route.route, &r)) { /* new route => new score */
+    e->route.route = r;
+    e->route.score = SCORE_NEUTRAL;
+  }
+}
+
+void route_note_neighbor_backup(uint8_t sender_id, const uint8_t *ids,
+                                uint8_t len) {
+  nbr_route_entry_t *e;
+  route_t r;
+
+  if (node_type != MOTE_TYPE_SENSOR_NODE || sender_id == 0) {
+    return;
+  }
+  if (len > ROUTE_MAX_LEN) {
+    len = ROUTE_MAX_LEN;
+  }
+  memset(&r, 0, sizeof(r));
+  memcpy(r.ids, ids, len);
+  r.len = len;
+  r.backup = ROUTE_BACKUP;
+
+  if (route_has_dup(&r) || id_in_route(&r, self_id8())) {
+    return;
+  }
+  e = nbr_route_lookup(sender_id);
+  if (e == NULL) {
+    return;
+  }
+  if (!route_equal(&e->backup_route.route, &r)) {
+    e->backup_route.route = r;
+    e->backup_route.score = SCORE_NEUTRAL;
+  }
+}
+
+static void route_print(void) {
+  uint8_t k;
+  printf("[ROUTE]: len=%u route=[", own_route.route.len);
+  for (k = 0; k < own_route.route.len; k++) {
+    printf("%u%s", own_route.route.ids[k],
+           (k + 1 < own_route.route.len) ? "," : "");
+  }
+
+  printf("]\n");
+}
+
 static void route_update_backup(void) {
   uint8_t i;
   uint8_t best_id = 0;
   uint8_t pref_id;
   uint16_t best_ov = 0xffff;
   route_t best_route;
-  uint8_t self_id = linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
+  uint8_t self_id = self_id8();
 
-  best_route.len = 0;
+  memset(&best_route, 0, sizeof(best_route));
 
-  if (own_route.len > 0) {
-    pref_id = own_route.ids[own_route.len - 1];
+  if (own_route.route.len > 0) {
+    pref_id = own_route.route.ids[own_route.route.len - 1];
 
     for (i = 0; i < NBR_ROUTE_TABLE_SIZE; i++) {
       uint8_t s;
@@ -123,21 +254,19 @@ static void route_update_backup(void) {
       for (s = 0; s < 2; s++) {
         route_t cand;
         uint16_t ov;
-        const route_t *src = (s == 0) ? &nbr_route_table[i].route
-                                      : &nbr_route_table[i].backup_route;
-        if (src->len >= ROUTE_MAX_LEN) {
-          continue;
-        }
-        if (src->len == 0) {
+        const route_t *src = (s == 0) ? &nbr_route_table[i].route.route
+                                      : &nbr_route_table[i].backup_route.route;
+        if ((src->len == 0 && !(s == 0 && nbr_route_table[i].is_valid)) ||
+            src->len >= ROUTE_MAX_LEN) {
           continue;
         }
         cand = *src;
-        cand.ids[cand.len] = id;
-        cand.len++;
-        if (route_has_dup(&cand) || id_in_route(&cand, self_id)) {
+        cand.ids[cand.len++] = id;
+        if (route_has_dup(&cand) || id_in_route(&cand, self_id) ||
+            route_is_blacklisted(&cand)) {
           continue;
         }
-        ov = route_overlap(&cand, &own_route);
+        ov = route_overlap(&cand, &own_route.route);
         if (ov < best_ov ||
             (ov == best_ov && best_id != 0 && cand.len < best_route.len)) {
           best_ov = ov;
@@ -148,14 +277,16 @@ static void route_update_backup(void) {
     }
   }
   if (best_id == 0) {
-    own_backup_route.len = 0;
-    memset(own_backup_route.ids, 0, sizeof(own_backup_route.ids));
+    own_backup_route.route.len = 0;
+    memset(own_backup_route.route.ids, 0, sizeof(own_backup_route.route.ids));
+    backup_parent_id = 0;
     return;
   }
 
-  if (memcmp(&own_backup_route.ids, &best_route.ids, ROUTE_MAX_LEN)) {
+  if (!route_equal(&own_backup_route.route, &best_route)) {
     uint8_t k;
     backup_parent_id = best_id;
+    own_backup_route.score = SCORE_NEUTRAL;
     printf("[ROUTE_BACKUP]: parent=%u route=[", backup_parent_id);
     for (k = 0; k < best_route.len; k++) {
       printf("%u%s", best_route.ids[k], (k + 1 < best_route.len) ? "," : "");
@@ -163,19 +294,7 @@ static void route_update_backup(void) {
     printf("]\n");
   }
 
-  own_backup_route = best_route;
-}
-
-static uint8_t route_has_dup(const route_t *r) {
-  uint8_t i, j;
-  for (i = 0; i < r->len; i++) {
-    for (j = i + 1; j < r->len; j++) {
-      if (r->ids[i] == r->ids[j]) {
-        return 1;
-      }
-    }
-  }
-  return 0;
+  own_backup_route.route = best_route;
 }
 
 //
@@ -202,78 +321,468 @@ void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len) {
     n = ROUTE_MAX_LEN - 1;
   }
 
+  memset(&nr, 0, sizeof(nr));
   memcpy(nr.ids, ids, n);
   nr.ids[n] = sender_id;
   nr.len = n + 1;
+  nr.backup = ROUTE_PREF;
 
   if (route_has_dup(&nr)) {
     return;
   }
 
   // check if the new route is different from our current route
-  if (nr.len != own_route.len || memcmp(nr.ids, own_route.ids, nr.len) != 0) {
-    memcpy(own_route.ids, nr.ids, nr.len);
-    own_route.len = nr.len;
+  if (!route_equal(&nr, &own_route.route)) {
+    own_route.route = nr;
+    own_route.score = SCORE_NEUTRAL;
     route_print();
   }
 }
 
-const route_t *route_get_own(void) { return &own_route; }
+route_score_wrapper *route_get_own(void) { return &own_route; }
 
 uint8_t route_get_backup_id(void) { return backup_parent_id; }
 
-// get the IP address of the backup parent, if it exists
-uip_ipaddr_t const *route_get_backup_ipaddr(void) {
+// get the IP address of the neighbor with the given id, if it exists
+uip_ipaddr_t const *ipaddr_from_id(uint8_t id) {
   rpl_nbr_t *nbr;
-  if (backup_parent_id == 0) {
-    return NULL;
-  }
   for (nbr = nbr_table_head(rpl_neighbors); nbr != NULL;
        nbr = nbr_table_next(rpl_neighbors, nbr)) {
     const linkaddr_t *ll = rpl_neighbor_get_lladdr(nbr);
-    if (ll != NULL && (uint8_t)ll->u8[LINKADDR_SIZE - 1] == backup_parent_id) {
+    if (ll != NULL && (uint8_t)ll->u8[LINKADDR_SIZE - 1] == id) {
       return rpl_neighbor_get_ipaddr(nbr);
     }
   }
   return NULL;
 }
 
-route_t const *route_get_backup_route(void) { return &own_backup_route; }
-
-void route_note_neighbor_backup(uint8_t sender_id, const uint8_t *ids,
-                                uint8_t len) {
-  nbr_route_entry_t *e;
-  if (node_type != MOTE_TYPE_SENSOR_NODE || sender_id == 0) {
-    return;
+uip_ipaddr_t const *route_get_backup_ipaddr(void) {
+  if (backup_parent_id == 0) {
+    return NULL;
   }
-  e = nbr_route_lookup(sender_id);
-  if (e == NULL) {
-    return;
-  }
-  if (len > ROUTE_MAX_LEN) {
-    len = ROUTE_MAX_LEN;
-  }
-  memcpy(e->backup_route.ids, ids, len);
-  e->backup_route.len = len;
-  e->backup_route.backup = ROUTE_BACKUP;
+  return ipaddr_from_id(backup_parent_id);
 }
+
+route_t const *route_get_backup_route(void) { return &own_backup_route.route; }
 
 const route_t *route_of_neighbor(uint8_t id) {
   nbr_route_entry_t *e = nbr_route_lookup(id);
-  return e != NULL ? &e->route : NULL;
+  return e != NULL ? &e->route.route : NULL;
 }
 
 uint8_t neighbor_parent_count(uint8_t id) {
   uint8_t i;
   uint8_t count = 0;
   for (i = 0; i < NBR_ROUTE_TABLE_SIZE; i++) {
-    if (nbr_route_table[i].id != 0 && nbr_route_table[i].route.len > 0 &&
-        nbr_route_table[i].route.ids[nbr_route_table[i].route.len - 1] == id) {
+    if (nbr_route_table[i].id != 0 && nbr_route_table[i].route.route.len > 0 &&
+        nbr_route_table[i].route.route.ids[nbr_route_table[i].route.route.len -
+                                           1] == id) {
       count++;
     }
   }
   return count;
 }
+
+/* ---------- verified route store ---------- */
+
+typedef struct {
+  route_t route; /* as sent: ids[len-1] is the first hop */
+  uint8_t score; /* 0..100 */
+  uint8_t fails; /* consecutive failures */
+  uint32_t last_update;
+  bool used;
+} verified_route_t;
+
+static verified_route_t verified[VERIFIED_MAX];
+static route_t last_critical[2]; /* protected from eviction */
+static uint8_t last_critical_n = 0;
+
+/* score with time decay applied, drifting toward neutral */
+static uint8_t vr_effective(const verified_route_t *e) {
+  int16_t s = e->score;
+  uint32_t steps;
+  if (s <= SCORE_NEUTRAL) {
+    return (uint8_t)s; /* bad evidence doesn't fade */
+  }
+
+  steps = (clock_seconds() - e->last_update) / VR_DECAY_PERIOD_S;
+  if (steps > 16) {
+    steps = 16;
+  }
+  while (steps--) {
+    s = s + (SCORE_NEUTRAL - s) / 10;
+  }
+  return (uint8_t)s;
+}
+
+static bool vr_usable(const verified_route_t *e) {
+  return e->used && e->fails < VR_MAX_FAILS &&
+         !route_is_blacklisted(&e->route) &&
+         ipaddr_from_id(first_hop(&e->route)) != NULL;
+}
+
+static verified_route_t *vr_find(const route_t *r) {
+  uint8_t i;
+  for (i = 0; i < VERIFIED_MAX; i++) {
+    if (verified[i].used && route_equal(&verified[i].route, r)) {
+      return &verified[i];
+    }
+  }
+  return NULL;
+}
+
+static bool vr_protected(const verified_route_t *e) {
+  uint8_t i;
+  for (i = 0; i < last_critical_n; i++) {
+    if (route_equal(&e->route, &last_critical[i])) {
+      return true;
+    }
+  }
+  return false;
+}
+
+static verified_route_t *vr_alloc(void) {
+  verified_route_t *worst = NULL;
+  uint8_t i, worst_s = 255;
+  for (i = 0; i < VERIFIED_MAX; i++) {
+    if (!verified[i].used) {
+      return &verified[i];
+    }
+  }
+  for (i = 0; i < VERIFIED_MAX; i++) {
+    uint8_t s = vr_effective(&verified[i]);
+    if (!vr_protected(&verified[i]) && s < worst_s) {
+      worst_s = s;
+      worst = &verified[i];
+    }
+  }
+  return worst; /* NULL if everything is protected */
+}
+
+/* Report the outcome of sending a packet over route r.
+ * attempts: 0 for the first transmission, 1 for the first retry, ... */
+void route_report_result(const route_t *r, bool success, uint8_t attempts) {
+  uint8_t reward = success ? (uint8_t)(100 / (attempts + 1)) : 0;
+  verified_route_t *v;
+  uint8_t i, s;
+
+  if (r->len == 0 || r->len > ROUTE_MAX_LEN) {
+    return;
+  }
+
+  /* own / backup / neighbor routes keep a score too */
+  if (route_equal(&own_route.route, r)) {
+    own_route.score = score_ema(own_route.score, reward);
+  }
+  if (route_equal(&own_backup_route.route, r)) {
+    own_backup_route.score = score_ema(own_backup_route.score, reward);
+  }
+  for (i = 0; i < NBR_ROUTE_TABLE_SIZE; i++) {
+    nbr_route_entry_t *e = &nbr_route_table[i];
+    if (e->id == 0 || e->id != first_hop(r)) {
+      continue;
+    }
+    for (s = 0; s < 2; s++) {
+      route_score_wrapper *w = s == 0 ? &e->route : &e->backup_route;
+      if (w->route.len > 0 && w->route.len + 1 == r->len &&
+          memcmp(w->route.ids, r->ids, w->route.len) == 0) {
+        w->score = score_ema(w->score, reward);
+      }
+    }
+  }
+
+  /* verified store: only a success can add a route */
+  v = vr_find(r);
+  if (v == NULL && success) {
+    if (v == NULL && success && !route_is_blacklisted(r)) {
+      v = vr_alloc();
+    }
+    if (v != NULL) {
+      printf("new verifired route=[");
+      for (int u = 0; u < r->len; u++) {
+        if (u + 1 == r->len) {
+          printf("%u", r->ids[u]);
+        } else {
+          printf("%u,", r->ids[u]);
+        }
+      }
+      printf("]\n");
+      memset(v, 0, sizeof(*v));
+      v->route = *r;
+      v->score = SCORE_NEUTRAL;
+      v->used = true;
+    }
+  }
+  if (v != NULL) {
+    v->score = score_ema(vr_effective(v), reward);
+    v->last_update = clock_seconds();
+    /*
+    uint8_t best_score = 0;
+    uint8_t index = 0;
+
+    for (i = 0; i < VERIFIED_MAX; i++) {
+      if (verified[i].used) {
+        if (verified[i].score > best_score) {
+          best_score = verified[i].score;
+          index = i;
+        }
+      }
+    }
+
+    if (verified[index].score > own_route.score) {
+      own_route.route = verified[index].route;
+      own_route.score = verified[index].score;
+
+      route_print();
+      route_update_backup();
+    }
+    */
+    if (success) {
+      v->fails = 0;
+    } else if (v->fails < 255) {
+      v->fails++;
+      if (v->fails >= VR_MAX_FAILS) {
+        v->used = false;
+        route_blacklist_add(&v->route);
+        printf("Removed route:[");
+        for (int u = 0; u < v->route.len; u++) {
+          if (u + 1 == v->route.len) {
+            printf("%u", v->route.ids[u]);
+          } else {
+            printf("%u,", v->route.ids[u]);
+          }
+        }
+        printf("], score=%u\n", v->score);
+        return;
+      }
+    }
+  }
+
+  printf("verified routes:\n");
+  for (i = 0; i < VERIFIED_MAX; i++) {
+    if (verified[i].used) {
+      verified_route_t route = verified[i];
+      printf("route %u=[", i);
+      for (int u = 0; u < route.route.len; u++) {
+        if (u + 1 == route.route.len) {
+          printf("%u", route.route.ids[u]);
+        } else {
+          printf("%u,", route.route.ids[u]);
+        }
+      }
+      printf("], score=%u\n", route.score);
+    }
+  }
+}
+
+/* Walks all candidates (verified + neighbor routes). Returns the count; if
+ * want >= 0 and out != NULL, the want-th candidate is copied to *out. */
+static int route_pool_walk(int want, route_t *out) {
+  int count = 0;
+  uint8_t i, s;
+
+  for (i = 0; i < VERIFIED_MAX; i++) {
+    if (verified[i].used && !route_is_blacklisted(&verified[i].route) &&
+        ipaddr_from_id(first_hop(&verified[i].route)) != NULL) {
+      if (count == want && out != NULL) {
+        *out = verified[i].route;
+      }
+      count++;
+    }
+  }
+  for (i = 0; i < NBR_ROUTE_TABLE_SIZE; i++) {
+    uint8_t id = nbr_route_table[i].id;
+    if (id == 0 || ipaddr_from_id(id) == NULL) {
+      continue;
+    }
+    for (s = 0; s < 2; s++) {
+      const route_t *src = s == 0 ? &nbr_route_table[i].route.route
+                                  : &nbr_route_table[i].backup_route.route;
+      route_t cand;
+      if ((src->len == 0 && !(s == 0 && nbr_route_table[i].is_valid)) ||
+          src->len >= ROUTE_MAX_LEN) {
+        continue;
+      }
+      cand = *src;
+      cand.ids[cand.len++] = id; /* include the first hop */
+      if (route_has_dup(&cand) || id_in_route(&cand, self_id8()) ||
+          route_is_blacklisted(&cand)) {
+        continue;
+      }
+      if (count == want && out != NULL) {
+        *out = cand;
+      }
+      count++;
+    }
+  }
+  return count;
+}
+
+/* Regular packets: two random different routes (or one if only one exists).
+ * Returns how many were written to out[]. */
+uint8_t route_select_regular(route_t out[2]) {
+  int total = route_pool_walk(-1, NULL);
+  int a, b;
+  uint8_t n = 0;
+
+  if (total == 0) {
+    return 0;
+  }
+  a = random_rand() % total;
+  route_pool_walk(a, &out[n++]);
+  if (total > 1) {
+    b = random_rand() % (total - 1);
+    if (b >= a) {
+      b++;
+    }
+    route_pool_walk(b, &out[n]);
+    if (!route_equal(&out[0], &out[1])) {
+      n++;
+    }
+  }
+  return n;
+}
+
+/* Critical packets: best verified route plus the verified route that
+ * overlaps least with it. Falls back to own/backup route if needed. */
+uint8_t route_select_critical(route_t out[2]) {
+  int bi = -1, si = -1;
+  int i;
+  uint8_t best = 0, bs = 0;
+  uint16_t bov = 0xffff;
+  uint8_t n = 0;
+
+  for (i = 0; i < VERIFIED_MAX; i++) {
+    if (vr_usable(&verified[i])) {
+      uint8_t s = vr_effective(&verified[i]);
+      if (bi < 0 || s > best) {
+        bi = i;
+        best = s;
+      }
+    }
+  }
+  if (bi >= 0) {
+    out[n++] = verified[bi].route;
+    for (i = 0; i < VERIFIED_MAX; i++) {
+      uint16_t ov;
+      uint8_t s;
+      if (i == bi || !vr_usable(&verified[i])) {
+        continue;
+      }
+      ov = route_overlap(&verified[i].route, &verified[bi].route);
+      s = vr_effective(&verified[i]);
+      if (si < 0 || ov < bov || (ov == bov && s > bs)) {
+        si = i;
+        bov = ov;
+        bs = s;
+      }
+    }
+    if (si >= 0) {
+      out[n++] = verified[si].route;
+    }
+  }
+
+  /* fallbacks while fewer than two verified routes exist */
+  if (route_is_blacklisted(&own_route.route) && n < 2 &&
+      own_route.route.len > 0 &&
+      ipaddr_from_id(first_hop(&own_route.route)) != NULL &&
+      (n == 0 || !route_equal(&out[0], &own_route.route))) {
+    out[n++] = own_route.route;
+  }
+  if (route_is_blacklisted(&own_route.route) && n < 2 &&
+      own_backup_route.route.len > 0 &&
+      ipaddr_from_id(first_hop(&own_backup_route.route)) != NULL &&
+      (n == 0 || !route_equal(&out[0], &own_backup_route.route))) {
+    out[n++] = own_backup_route.route;
+  }
+
+  last_critical_n = n;
+  for (i = 0; i < n; i++) {
+    last_critical[i] = out[i];
+  }
+  return n;
+}
+#define ADV_REFRESH_S                                                          \
+  300 /* keep adverts stable; neighbors reset scores on change */
+
+static route_t adv_main, adv_backup;
+static uint32_t adv_time;
+static bool adv_set = false;
+
+static bool adv_still_ok(const route_t *r) {
+  verified_route_t *v;
+  if (r->len == 0) {
+    return true; /* nothing to advertise is stable */
+  }
+  v = vr_find(r);
+  if (v != NULL) {
+    return vr_usable(v);
+  }
+  return (route_equal(r, &own_route.route) ||
+          route_equal(r, &own_backup_route.route)) &&
+         !route_is_blacklisted(r) && ipaddr_from_id(first_hop(r)) != NULL;
+}
+
+static void adv_refresh(void) {
+  uint32_t now = clock_seconds();
+  int cand[VERIFIED_MAX];
+  int n = 0, i, k, m = -1, b = -1;
+  uint16_t bov = 0xffff;
+  bool bsame = true;
+
+  if (adv_set && (now - adv_time) < ADV_REFRESH_S && adv_still_ok(&adv_main) &&
+      adv_still_ok(&adv_backup)) {
+    return;
+  }
+
+  /* candidates: usable verified routes with at least neutral score */
+  for (i = 0; i < VERIFIED_MAX; i++) {
+    if (vr_usable(&verified[i]) &&
+        vr_effective(&verified[i]) >= SCORE_NEUTRAL) {
+      cand[n++] = i;
+    }
+  }
+
+  if (n > 0) {
+    m = cand[random_rand() % n]; /* rotate over good routes */
+    adv_main = verified[m].route;
+  } else {
+    adv_main = own_route.route; /* nothing verified yet */
+  }
+
+  /* backup: different gateway first, then least overlap with the main */
+  for (k = 0; k < n; k++) {
+    uint16_t ov;
+    bool same_gw;
+    i = cand[k];
+    if (i == m) {
+      continue;
+    }
+    same_gw = verified[i].route.ids[0] == verified[m].route.ids[0];
+    ov = route_overlap(&verified[i].route, &verified[m].route);
+    if (b < 0 || (bsame && !same_gw) || (same_gw == bsame && ov < bov)) {
+      b = i;
+      bov = ov;
+      bsame = same_gw;
+    }
+  }
+  adv_backup = (b >= 0) ? verified[b].route : own_backup_route.route;
+
+  adv_time = now;
+  adv_set = true;
+}
+
+const route_t *route_get_adv_main(void) {
+  adv_refresh();
+  return &adv_main;
+}
+
+const route_t *route_get_adv_backup(void) {
+  adv_refresh();
+  return &adv_backup;
+}
+
+/* ---------- attack helpers ---------- */
 
 #define SINKHOLE_INSIST_INTERVAL (5 * 60 * CLOCK_SECOND) /* 5 min */
 

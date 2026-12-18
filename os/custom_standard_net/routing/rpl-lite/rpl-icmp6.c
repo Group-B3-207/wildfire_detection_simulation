@@ -68,7 +68,7 @@
 #define RPL_DIO_PREFERENCE_MASK 0x07
 
 void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len);
-const route_t *route_get_own(void);
+route_score_wrapper *route_get_own(void);
 void route_note_neighbor_backup(uint8_t sender_id, const uint8_t *ids,
                                 uint8_t len);
 const route_t *route_get_backup_route(void);
@@ -523,16 +523,25 @@ void rpl_icmp6_dio_output(uip_ipaddr_t *uc_addr) {
   const route_t *r = NULL;
   const route_t *b = NULL;
   if (node_type != MOTE_TYPE_CENTRAL_SERVER) {
-    r = route_get_own();
-    buffer[pos++] = RPL_OPTION_ROUTE_VECTOR;
-    buffer[pos++] = r->len;
-    memcpy(buffer + pos, r->ids, r->len);
-    pos += r->len;
-    b = route_get_backup_route();
-    buffer[pos++] = RPL_OPTION_BACKUP_VECTOR;
-    buffer[pos++] = b->len;
-    memcpy(buffer + pos, b->ids, b->len);
-    pos += b->len;
+
+    r = route_get_adv_main();
+    if (r->len > 0 || node_type == MOTE_TYPE_BASE_STATION) {
+      buffer[pos++] = RPL_OPTION_ROUTE_VECTOR;
+      buffer[pos++] = r->len;
+      memcpy(buffer + pos, r->ids, r->len);
+      pos += r->len;
+    } else {
+      r = NULL;
+    }
+    b = route_get_adv_backup();
+    if (b->len > 0 || node_type == MOTE_TYPE_BASE_STATION) {
+      buffer[pos++] = RPL_OPTION_BACKUP_VECTOR;
+      buffer[pos++] = b->len;
+      memcpy(buffer + pos, b->ids, b->len);
+      pos += b->len;
+    } else {
+      b = NULL;
+    }
   }
 
   if (!rpl_get_leaf_only()) {

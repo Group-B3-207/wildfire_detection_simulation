@@ -2,6 +2,7 @@
 #include "helpers/common.h"
 #include "helpers/crypto.h"
 #include "helpers/logger.h"
+#include "helpers/packet_auth.h"
 #include "helpers/stb_ds.h"
 #include "net/ipv6/simple-udp.h"
 #include "net/ipv6/uip.h"
@@ -30,8 +31,68 @@ AUTOSTART_PROCESSES(&wildfire_central_server);
 static struct simple_udp_connection udp_conn;
 static struct simple_udp_connection ack_conn;
 
-#define SEEN_ROUTES_MAX 32
 static route_t *seen_routes = NULL;
+
+#define SEEN_IDS_PER_NODE 16 /* recent package IDs kept per node */
+
+typedef struct {
+  uint16_t node;
+  uint16_t ids[SEEN_IDS_PER_NODE];
+  uint8_t count; /* valid entries in ids[] */
+  uint8_t head;  /* next slot to overwrite */
+} seen_entry_t;
+
+static seen_entry_t *seen_nodes = NULL; /* stb_ds dynamic array */
+
+static seen_entry_t *seen_find(uint16_t node) {
+  ptrdiff_t i;
+  for (i = 0; i < arrlen(seen_nodes); i++) {
+    if (seen_nodes[i].node == node) {
+      return &seen_nodes[i];
+    }
+  }
+  return NULL;
+}
+
+static bool seen_recently(uint16_t node, uint16_t package_id) {
+  seen_entry_t *e = seen_find(node);
+  uint8_t i;
+
+  if (e == NULL) {
+    return false;
+  }
+  for (i = 0; i < e->count; i++) {
+    if (e->ids[i] == package_id) {
+      return true;
+    }
+  }
+  return false;
+}
+
+static void remember(uint16_t node, uint16_t package_id) {
+  seen_entry_t *e = seen_find(node);
+  uint8_t i;
+
+  if (e == NULL) {
+    seen_entry_t fresh;
+    memset(&fresh, 0, sizeof(fresh));
+    fresh.node = node;
+    arrput(seen_nodes, fresh);
+    e = &seen_nodes[arrlen(seen_nodes) -
+                    1]; /* pointer valid until next arrput */
+  }
+
+  for (i = 0; i < e->count; i++) {
+    if (e->ids[i] == package_id) { /* already stored */
+      return;
+    }
+  }
+  e->ids[e->head] = package_id;
+  e->head = (e->head + 1) % SEEN_IDS_PER_NODE;
+  if (e->count < SEEN_IDS_PER_NODE) {
+    e->count++;
+  }
+}
 
 static bool route_equal(route_t const *a, route_t const *b) {
   uint8_t i;
@@ -47,7 +108,7 @@ static bool route_equal(route_t const *a, route_t const *b) {
 }
 
 static bool central_route_seen(route_t const *r) {
-  uint8_t i;
+  ptrdiff_t i;
   for (i = 0; i < arrlen(seen_routes); i++) {
     if (route_equal(&seen_routes[i], r)) {
       return true;
@@ -97,6 +158,9 @@ static void send_ack(const struct packet_header *rx_hdr, const route_t *path_in,
   ack.header.node_id = node_id;
   ack.header.package_id = rx_hdr->package_id;
   ack.acked_seq = rx_hdr->package_id;
+  if (path_in != NULL) {
+    ack.org_route = *path_in;
+  }
 
   // one layer per node on the path, each wrapped with that node's key.
   for (i = 0; i < n; i++) {
@@ -159,55 +223,52 @@ static void udp_rx_callback(struct simple_udp_connection *c,
     break;
   case PACKET_TYPE_PROCESSED: {
     struct packet_processed_data packet;
+    route_t temp_route;
 
     if (datalen != sizeof(packet)) {
       printf("invalid processed packet length: %u\n", datalen);
       break;
     }
-
     memcpy(&packet, data, sizeof(packet));
-    node_info_t info = registry_lookup(packet.header.node_id);
-    uint8_t *buf = (uint8_t *)&packet;
-    uint16_t hoff = sizeof(struct packet_header);
-    uint16_t aoff = offsetof(struct packet_processed_data, auth);
-    /* route_type is first in the header and is left out of the tag */
-    uint16_t skip = offsetof(struct packet_header, packet_type);
 
-    if (!info.present ||
-        crypto_tag(info.node_key, buf + skip, aoff - skip) != packet.auth) {
+    node_info_t info = registry_lookup(packet.header.node_id);
+    if (!info.present || !packet_auth_open(info.node_key, &packet)) {
       printf("AUTH FAIL: dropped processed packet claiming node %u\n",
              packet.header.node_id);
       break;
     }
 
-    crypto_xor(info.node_key, packet.header.package_id, buf + hoff,
-               aoff - hoff);
-
-    if (packet.route.len > ROUTE_MAX_LEN) {
+    /* the route is authentic now, but still validate its shape */
+    if (packet.header.route.len == 0 ||
+        packet.header.route.len > ROUTE_MAX_LEN) {
       printf("bad route length from node %u\n", packet.header.node_id);
       break;
     }
-    // log the route
+
     {
       uint8_t k;
       printf("[CROUTE]: node=%u route=[", packet.header.node_id);
-      for (k = 0; k < packet.route.len; k++) {
-        printf("%u%s", packet.route.ids[k],
-               (k + 1 < packet.route.len) ? "," : "");
+      for (k = 0; k < packet.header.route.len; k++) {
+        printf("%u%s", packet.header.route.ids[k],
+               (k + 1 < packet.header.route.len) ? "," : "");
       }
       printf("]\n");
     }
-    route_t temp_route;
-    memcpy(temp_route.ids, packet.route.ids, packet.route.len);
-    temp_route.len = packet.route.len;
 
-    temp_route.ids[temp_route.len] = packet.header.node_id;
-    temp_route.len += 1;
+    memset(&temp_route, 0, sizeof(temp_route));
+    memcpy(temp_route.ids, packet.header.route.ids, packet.header.route.len);
+    temp_route.len = packet.header.route.len;
+    temp_route.ids[temp_route.len++] = (uint8_t)packet.header.node_id;
 
-    central_route_store(packet.header.node_id, &temp_route);
-
-    APP_LOG_INFO(log_base_package_received(node_type, &packet));
-    send_ack(&packet.header, &packet.route, sender_addr);
+    /* replay check: process data once, but ACK every copy */
+    bool duplicate =
+        seen_recently(packet.header.node_id, packet.header.package_id);
+    if (!duplicate) {
+      remember(packet.header.node_id, packet.header.package_id);
+      APP_LOG_INFO(log_base_package_received(node_type, &packet));
+    }
+    central_route_store(packet.header.node_id, &temp_route); /* every copy */
+    send_ack(&packet.header, &packet.header.route, sender_addr);
     break;
   }
   case PACKET_TYPE_IDS_REPORT: {

@@ -6,7 +6,6 @@
 #include "helpers/ack_logger.h"
 #include "helpers/ack_route.h"
 #include "helpers/common.h"
-#include "helpers/crypto.h"
 #include "helpers/logger.h"
 #include "helpers/serial_parser.h"
 #include "os_wrappers/ids/blackhole/blackhole_watchdog.h"
@@ -53,12 +52,12 @@ static int32_t time_offset = 0;
 
 /* ACK / retransmission state */
 static struct packet_processed_data pending_packet;
+
 static bool waiting_for_ack = false;
 static bool ack_received = false;
 static uint8_t attempts = 0;
 static struct etimer ack_timer;
 // static uint16_t next_seq = 0;
-
 __attribute__((unused)) static uint32_t synced_time(void) {
   return (uint32_t)((int32_t)clock_seconds() + time_offset);
 }
@@ -74,7 +73,6 @@ static void ids_set_promiscuous(uint8_t on) {
     NETSTACK_RADIO.set_value(RADIO_PARAM_RX_MODE, rx_mode);
   }
 }
-
 static uint32_t node_rng_state = 1;
 
 static uint32_t node_rng_next(void) {
@@ -95,6 +93,7 @@ static void node_rng_seed(uint16_t id) {
   }
 }
 
+/*
 static uint8_t random_walk(uint8_t value, uint8_t max) {
   int16_t next = (int16_t)value + (int16_t)(node_rng_next() % 5) - 2;
 
@@ -108,6 +107,7 @@ static uint8_t random_walk(uint8_t value, uint8_t max) {
 
   return (uint8_t)next;
 }
+*/
 
 static void reset_cycle(void) {
   max_temperature = temperature;
@@ -117,7 +117,9 @@ static void reset_cycle(void) {
 }
 
 static bool check_sensor(void) {
-  temperature = random_walk(temperature, TEMPERATURE_MAX);
+  // Changing tempearture to be purely random instaed of climbing
+  // temperature = random_walk(temperature, TEMPERATURE_MAX);
+  temperature = random_rand() % (THRESHOLD_TEMPERATURE + 1);
 
   if (temperature > max_temperature) {
     max_temperature = temperature;
@@ -136,6 +138,44 @@ static bool check_sensor(void) {
 
   return true;
 }
+static bool pending_critical = false;
+static route_t sent_routes[2];
+static uint8_t sent_n = 0;
+static uint32_t last_ack_time =
+    0; /* clock_seconds() of the last matching ACK */
+#define SECOND_ACK_WINDOW_S 10
+
+static bool sent_acked[2];
+static struct etimer settle_timer;
+static bool settling = false;
+#define SETTLE_S 4
+
+/* Called when the settle time ends, or before the next packet starts. */
+static void settle_finish(void) {
+  uint8_t i;
+  if (!settling) {
+    return;
+  }
+  settling = false;
+  for (i = 0; i < sent_n; i++) {
+    if (!sent_acked[i]) {
+      route_report_result(&sent_routes[i], false, attempts);
+    }
+  }
+}
+
+static void penalize_sent_routes(void) { /* timeout: only unACKed routes */
+  uint8_t i;
+  for (i = 0; i < sent_n; i++) {
+    if (!sent_acked[i]) {
+      route_report_result(&sent_routes[i], false, attempts);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+ * 2. Replace the functions from send_via_backup() down to ack_rx_callback()
+ * ------------------------------------------------------------------ */
 
 static void send_via_backup(const struct packet_processed_data *pkt,
                             const uip_ipaddr_t *dest,
@@ -153,15 +193,68 @@ static void send_via_backup(const struct packet_processed_data *pkt,
   }
   uip_ds6_defrt_add(pref_addr, 0);
 }
-static void calc_auth(struct packet_processed_data *out_data) {
-  uint8_t *buf = (uint8_t *)out_data;
-  uint16_t hoff = sizeof(struct packet_header);
-  uint16_t aoff = offsetof(struct packet_processed_data, auth);
-  /* route_type is first in the header and is left out of the tag */
-  uint16_t skip = offsetof(struct packet_header, packet_type);
 
-  crypto_xor(node_key, out_data->header.package_id, buf + hoff, aoff - hoff);
-  out_data->auth = crypto_tag(node_key, buf + skip, aoff - skip);
+static bool same_route(const route_t *a, const route_t *b) {
+  return a->len == b->len && memcmp(a->ids, b->ids, a->len) == 0;
+}
+
+/* Send one copy of pkt over route r (first hop = r->ids[r->len - 1]). */
+static bool transmit_on_route(const struct packet_processed_data *pkt,
+                              const route_t *r, const uip_ipaddr_t *dest) {
+  struct packet_processed_data tmp;
+  const uip_ipaddr_t *first = NULL;
+  const uip_ipaddr_t *def = uip_ds6_defrt_choose();
+  uip_ipaddr_t first_c, pref_c;
+
+  if (r->len == 0 || r->len > ROUTE_MAX_LEN || def == NULL) {
+    return false;
+  }
+  first = ipaddr_from_id(r->ids[r->len - 1]);
+  if (first == NULL) {
+    return false;
+  }
+  uip_ipaddr_copy(&first_c, first);
+  uip_ipaddr_copy(&pref_c, def);
+
+  memcpy(&tmp, pkt, sizeof(tmp));
+  tmp.header.route = *r;
+  calc_auth(&tmp);
+
+  if (uip_ipaddr_cmp(&first_c, &pref_c)) {
+    simple_udp_sendto(&udp_conn, &tmp, sizeof(tmp), dest);
+  } else {
+    send_via_backup(&tmp, dest, &pref_c, &first_c);
+  }
+  ids_watchdog_on_sent_to_parent((first_c.u8[14] << 8) | first_c.u8[15]);
+  return true;
+}
+
+/* Pick routes (critical: best two verified, regular: random) and send. */
+static void transmit_selected(const struct packet_processed_data *pkt,
+                              bool critical, const uip_ipaddr_t *dest) {
+  route_t sel[2];
+  uint8_t n = critical ? route_select_critical(sel) : route_select_regular(sel);
+  uint8_t i;
+
+  sent_n = 0;
+  memset(sent_acked, 0, sizeof(sent_acked));
+  for (i = 0; i < n; i++) {
+    if (transmit_on_route(pkt, &sel[i], dest)) {
+      APP_LOG_INFO(log_base_package_sent(node_type, pkt, &sel[i]));
+      sent_routes[sent_n++] = sel[i];
+    }
+  }
+  if (sent_n == 0 && route_get_own()->route.len > 0) { /* plain RPL fallback */
+    struct packet_processed_data tmp;
+    memcpy(&tmp, pkt, sizeof(tmp));
+    tmp.header.route = route_get_own()->route;
+    calc_auth(&tmp);
+    simple_udp_sendto(&udp_conn, &tmp, sizeof(tmp), dest);
+    sent_routes[0] = route_get_own()->route;
+    sent_n = 1;
+  }
+  printf("[TX]: pkt=%u critical=%u routes=%u attempt=%u\n",
+         pkt->header.package_id, critical, sent_n, attempts);
 }
 
 static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
@@ -171,6 +264,7 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   if (agg_count == 0) {
     return;
   }
+  settle_finish();
   struct packet_processed_data out_data;
   memset(&out_data, 0, sizeof(out_data));
 
@@ -181,72 +275,18 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   out_data.data_amount = agg_count;
   out_data.avg_temperature_value = (uint8_t)(agg_sum / agg_count);
   out_data.max_temperature_value = max_temperature;
-  out_data.route = *route_get_own();
+  out_data.header.route = route_get_own()->route; /* overwritten per route */
 
   const bool is_emergency = (emergency_code != SENSOR_EMERGENCY_CODE_NONE);
 
-  APP_LOG_INFO(log_base_package_sent(node_type, &out_data));
-
-  pending_packet = out_data;
   attempts = 0;
   waiting_for_ack = true;
   ack_received = false;
   etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
 
-  uip_ipaddr_t pref_addr;
-  uip_ipaddr_t backup_addr;
-  bool have_backup = false;
-  {
-    const uip_ipaddr_t *bk = route_get_backup_ipaddr();
-    const uip_ipaddr_t *pref = uip_ds6_defrt_choose();
-    if (bk != NULL && pref != NULL && !uip_ipaddr_cmp(bk, pref)) {
-      uip_ipaddr_copy(&pref_addr, pref);
-      uip_ipaddr_copy(&backup_addr, bk);
-      have_backup = true;
-    }
-  }
-
-  // dual transmission if emergency
-  if (is_emergency) {
-    struct packet_processed_data o;
-    memcpy(&o, &out_data, sizeof(out_data));
-    out_data.header.route_type = route_get_own()->backup;
-
-    out_data.route = *route_get_own();
-    calc_auth(&out_data);
-    simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
-    if (have_backup) {
-      o.header.route_type = route_get_backup_route()->backup;
-      o.route = *route_get_backup_route();
-      calc_auth(&o);
-      send_via_backup(&o, dest_ipaddr, &pref_addr, &backup_addr);
-      printf("[DUALTX]: pkt=%u via backup=%u\n", out_data.header.package_id,
-             route_get_backup_id());
-    }
-  }
-  // send via via back up
-  else if (have_backup && (random_rand() % DIVERSE_TX_RATIO) == 0) {
-    out_data.header.route_type = route_get_backup_route()->backup;
-    out_data.route = *route_get_backup_route();
-    calc_auth(&out_data);
-    send_via_backup(&out_data, dest_ipaddr, &pref_addr, &backup_addr);
-    printf("[DIVERSITYPCK]: pkt=%u via backup=%u\n", out_data.header.package_id,
-           route_get_backup_id());
-  }
-  // normal send
-  else {
-    out_data.header.route_type = route_get_own()->backup;
-    out_data.route = *route_get_own();
-
-    calc_auth(&out_data);
-    simple_udp_sendto(&udp_conn, &out_data, sizeof(out_data), dest_ipaddr);
-  }
-
-  const uip_ipaddr_t *parent = uip_ds6_defrt_choose();
-  if (parent != NULL) {
-    uint16_t parent_id = (parent->u8[14] << 8) | parent->u8[15];
-    ids_watchdog_on_sent_to_parent(parent_id);
-  }
+  pending_packet = out_data; /* plaintext, no auth yet */
+  pending_critical = is_emergency;
+  transmit_selected(&pending_packet, is_emergency, dest_ipaddr);
 
   reset_cycle();
 }
@@ -287,10 +327,48 @@ static void ack_rx_callback(struct simple_udp_connection *c,
     crypto_xor(node_key, ack.header.package_id, buf + hoff, aoff - hoff);
   }
 
-  if (waiting_for_ack && ack.acked_seq == pending_packet.header.package_id) {
-    APP_LOG_INFO(log_ack_received(node_type, ack.acked_seq));
-    ack_received = true;
-    process_poll(&wildfire_sensor_node);
+  /* Accept the ACK while waiting, or shortly after the first one, so the
+   * second route of a dual transmission is credited too. */
+  bool in_window = waiting_for_ack ||
+                   (clock_seconds() - last_ack_time) <= SECOND_ACK_WINDOW_S;
+
+  if (in_window && ack.acked_seq == pending_packet.header.package_id) {
+    uint8_t n = ack.org_route.len;
+    uint8_t i;
+    bool known = false;
+
+    if (n == 0 || n > ROUTE_MAX_LEN) {
+      return;
+    }
+    /* only credit routes we actually sent this packet on */
+
+    int8_t idx = -1;
+    for (i = 0; i < sent_n; i++) {
+      if (same_route(&sent_routes[i], &ack.org_route)) {
+        idx = i;
+        known = true;
+        break;
+      }
+    }
+    if (idx < 0 || sent_acked[idx]) {
+      return; /* unknown route or duplicate ACK */
+    }
+    sent_acked[idx] = true;
+    if (!known) {
+      printf("Got ack via unknown route\n");
+      return;
+    }
+
+    APP_LOG_INFO(log_ack_received(node_type, ack.acked_seq, &ack.org_route));
+    route_report_result(&ack.org_route, true, attempts);
+    printf("Got ack via route len=%u first_hop=%u attempt=%u\n", n,
+           ack.org_route.ids[n - 1], attempts);
+
+    last_ack_time = clock_seconds();
+    if (waiting_for_ack) {
+      ack_received = true;
+      process_poll(&wildfire_sensor_node);
+    }
   }
 }
 
@@ -431,13 +509,17 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
         waiting_for_ack = false;
         ack_received = false;
         etimer_stop(&ack_timer);
+        if (sent_n > 1) {
+          settling = true;
+          etimer_set(&settle_timer, CLOCK_SECOND * SETTLE_S);
+        }
       } else if (etimer_expired(&ack_timer)) {
+        penalize_sent_routes();
         if (attempts < MAX_ATTEMPTS && joined_dag) {
           attempts++;
           APP_LOG_INFO(log_packet_retry(
               node_type, pending_packet.header.package_id, attempts));
-          simple_udp_sendto(&udp_conn, &pending_packet, sizeof(pending_packet),
-                            &dest_ipaddr);
+          transmit_selected(&pending_packet, pending_critical, &dest_ipaddr);
           etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
         } else {
           APP_LOG_INFO(log_packet_lost(
@@ -460,6 +542,9 @@ PROCESS_THREAD(wildfire_sensor_node, ev, data) {
       if (joined_dag) {
         ids_send_report(&udp_conn); // Send IDS rank nbr report to root
       }
+    }
+    if (settling && etimer_expired(&settle_timer)) {
+      settle_finish();
     }
   }
 

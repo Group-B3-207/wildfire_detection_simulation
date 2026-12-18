@@ -150,12 +150,13 @@ write_procssed_package(enum MOTE_TYPE mote_type, enum LOGMsgType msg_type,
                        const struct packet_processed_data *procssed_data) {
 
   int a = write_pre(mote_type, msg_type);
-  return snprintf(log_data + a, MAX_LOG_SIZE - a - 1,
-                  "packet_id=%u,code=%u,amount=%lu,temp=%u,max=%u\n",
-                  procssed_data->header.package_id,
-                  procssed_data->emergency_code, procssed_data->data_amount,
-                  procssed_data->avg_temperature_value,
-                  procssed_data->max_temperature_value);
+  a +=
+      snprintf(log_data + a, MAX_LOG_SIZE - a - 1,
+               "packet_id=%u,code=%u,amount=%lu,temp=%u,max=%u\n",
+               procssed_data->header.package_id, procssed_data->emergency_code,
+               procssed_data->data_amount, procssed_data->avg_temperature_value,
+               procssed_data->max_temperature_value);
+  return a;
 }
 
 const char *
@@ -168,10 +169,22 @@ log_sensor_package_sent(enum MOTE_TYPE mote_type,
   return log_data;
 }
 
-const char *
-log_base_package_sent(enum MOTE_TYPE mote_type,
-                      const struct packet_processed_data *base_data) {
-  write_procssed_package(mote_type, LOG_MSG_TYPE_BASE_PACKAGE_SENT, base_data);
+const char *log_base_package_sent(enum MOTE_TYPE mote_type,
+                                  const struct packet_processed_data *base_data,
+                                  const route_t *route) {
+  int a = write_procssed_package(mote_type, LOG_MSG_TYPE_BASE_PACKAGE_SENT,
+                                 base_data) -
+          1;
+
+  a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, ",route=[");
+  for (int i = 0; i < route->len; i++) {
+    if (i == route->len - 1) {
+      a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "%i", route->ids[i]);
+    } else {
+      a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "%i,", route->ids[i]);
+    }
+  }
+  a += snprintf(log_data + a, MAX_LOG_SIZE - a - 1, "]\n");
   return log_data;
 }
 

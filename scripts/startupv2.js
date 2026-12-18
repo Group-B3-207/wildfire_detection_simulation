@@ -12,27 +12,27 @@ load("/home/susu/wildfire_detection_simulation/scripts/utility/configureDgrm.js"
 */
 
 //Timeout in simulation milliseconds, breaks if not constant number, so no * +, or variable
-TIMEOUT(3600000);
-var TIMEOUT_MS = 3600000;
+TIMEOUT(36000000);
+var TIMEOUT_MS = 36000000;
 
 // ---- Placement inputs ----
 
-var SENSOR_AMOUNT = 4;
+var SENSOR_AMOUNT = 40;
 
 var BASE_STATIONS = [
-
-    { x: 400, y: 0 },
-
-    { x: -400, y: 0 }
+    { x: 0, y: 700 },
+    { x: 700, y: 0 },
+    { x: 0, y: -700 },
+    { x: -700, y: 0 }
 ];
 
 var MIN_DISTANCE = 100;
-var MAX_HOPS = 4;
+var MAX_HOPS = 8;
 var MIN_BASES = 2;
-var ROUTE_MAX_HOPS = 4;
+var ROUTE_MAX_HOPS = 8;
 
 var MIN_NEIGHBOURS = 2;        // radio neighbours every sensor must have
-var MIN_ROUTES_PER_BASE = 1;   // routes with different first hops, per base station:with
+var MIN_ROUTES_PER_BASE = 2;   // routes with different first hops, per base station:with
 
 var PLACEMENT_RESTARTS = 100;
 var PLACEMENT_ATTEMPTS = 2000;

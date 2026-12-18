@@ -25,8 +25,6 @@ extern void (*forward_callback)(const struct packet_sensor_data *payload,
                                 uint16_t len);
 static uip_ipaddr_t root_addr;
 
-static struct base_station_callback_ctxt_t callback_ctxt;
-
 static void ack_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *sender_addr,
                             uint16_t sender_port,
@@ -102,13 +100,6 @@ PROCESS_THREAD(wildfire_base_station, ev, data) {
     } else if (!joined_dag) {
       joined_dag = true;
       APP_LOG_INFO(log_joined_dag(node_type))
-    }
-
-    if (callback_ctxt.data_ready) {
-      callback_ctxt.data_ready = false;
-      APP_LOG_INFO(log_base_package_sent(node_type, &callback_ctxt.out_packet));
-      simple_udp_sendto(&udp_conn, &callback_ctxt.out_packet,
-                        sizeof(callback_ctxt.out_packet), &root_addr);
     }
 
     if (etimer_expired(&ids_timer)) {
