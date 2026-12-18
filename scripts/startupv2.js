@@ -11,7 +11,8 @@ load("scripts/utility/random.js");
 load("scripts/utility/configureDgrm.js");
 */
 
-var nodes = "30";
+var nodes = "25";
+var attack = "sink_h";
 
 //Timeout in simulation milliseconds, breaks if not constant number, so no * +, or variable
 TIMEOUT(18000000);
@@ -19,7 +20,7 @@ var TIMEOUT_MS = 18000000;
 
 // ---- Placement inputs ----
 
-var SENSOR_AMOUNT = 30;
+var SENSOR_AMOUNT = 25;
 
 var BASE_STATIONS = [
     { x: 0, y: 400 },
@@ -45,7 +46,7 @@ var CENTER_CORD = { x: 0, y: 0, type: 0, mote: null };
 // ---- Malicious node configuration ----
 
 //If malicious, then the chance that each occurs 
-var SINKHOLE_CHANCE = 0.00;
+var SINKHOLE_CHANCE = 0.10;
 
 //Cannot be both. Tested via generaing number between 0 and 1. 
 //If num < blackhole, then blackhole 
@@ -606,7 +607,7 @@ function main() {
     /* structure for windows users (everyone except martin) to run the script with wsl
     */
    
-   var LOG_DIR = "/home/susu/wildfire_detection_simulation/headless_logs/baseline_w_atkcs/" + nodes + "/";
+   var LOG_DIR = "/home/susu/wildfire_detection_simulation/headless_logs/baseline_w_atkcs/" + attack + "/" + nodes + "/";
     log.log("Finalized registry\n");
 
     /*
@@ -620,7 +621,7 @@ function main() {
 
     let log_writer = new FileWriter(log_file, false);
 
-    /*
+    /*4
     let info_log_file = new File(
         "headless_logs/cooja-info-" +
         RANDOM_SEED.toString() +
