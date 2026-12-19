@@ -1,4 +1,5 @@
 from pathlib import Path
+import numpy as np
 import matplotlib.pyplot as plt
 
 base = Path(__file__).resolve().parent
@@ -20,16 +21,16 @@ selective_id_list = []
 
 sinkhole_id_list = []
 sinkhole_affected_nodes = {}
-path_name = "../logs/cooja-723414.log"
+path_name = "../logs/Baseline/20/cooja-555 (2).log"
 
 packet_timeline = []
 
 routes = []
 
 
-
 with open(base / path_name) as f:
-    user_input = input("Find packet: ")
+    user_input = 'hi'
+    #input("Find packet: ")
     find_packet = 0
     try: find_packet = int(user_input)
     except ValueError: print("Not a valid number")
@@ -63,7 +64,8 @@ with open(base / path_name) as f:
                         sinkhole_id_list.append(node_id.split(':')[1])
                 elif process == '[DIO_RECEIVED]':
                     routes.append(data[data.find('route=[')+ 7 : data.find('],b')] + data[data.find('from=')+5:data.find(',r')])
-                    
+                    backupstart = data.find('backup=[') + 8
+                    routes.append(data[backupstart : data.find(']',backupstart)] + data[data.find('from=')+5:data.find(',r')])
                     
         elif message.split(':')[0] == '[BASE]':
                 node, process, data = message.split(':')
@@ -106,6 +108,7 @@ with open(base / path_name) as f:
         
 routelengths = []
 routes = list(dict.fromkeys(routes))
+
 print(f"routes:{routes}")
 for x in routes:
     templist = []
@@ -136,9 +139,25 @@ print(f"selective forwarding nodes: {selective_id_list}")
 print(f"nodes affected by sinkhole, either indirectly or directly: {sinkhole_affected_nodes}")
 
 
-plt.hist(times_sent, bins=100, alpha=0.5, label="Sent")
-plt.hist(times_received, bins=100, alpha=0.5, label="Received")
+lo = min(min(times_sent), min(times_received))
+hi = max(max(times_sent), max(times_received))
+bins = np.linspace(lo, hi, 100)          # shared bins so the lines are comparable
+centers = (bins[:-1] + bins[1:]) / 2
+
+sent_counts, _ = np.histogram(times_sent, bins=bins)
+recv_counts, _ = np.histogram(times_received, bins=bins)
+
+bin_width = bins[1] - bins[0]          # seconds per bin
+
+sent_rate = sent_counts / bin_width
+recv_rate = recv_counts / bin_width
+
+plt.plot(centers, sent_rate, label="Sent")
+plt.plot(centers, recv_rate, label="Received")
+
 plt.xlabel("Time (seconds)")
-plt.ylabel("Packets per bin")
+plt.ylabel("Packets per second")
+plt.title("Packet rate over time")
 plt.legend()
+plt.grid(True, alpha=0.3)
 plt.show()
