@@ -113,6 +113,7 @@ drop_packet_t selective_forwarding_package_callback(
     if (selective_forward_counter % 3 == 0) {
       APP_LOG_INFO(log_selective_processed_dropped(
           node_type, (struct packet_processed_data *)packet_data))
+      printf("[SELECTIVE_F]:[PACKAGE_DROPPED]");
       return DROP_PACKET;
     }
 
@@ -121,6 +122,7 @@ drop_packet_t selective_forwarding_package_callback(
     }
 
     if (!backup_hop && node_type != MOTE_TYPE_BASE_STATION) {
+      printf("[SELECTIVE_F]:[PACKAGE_DROPPED]");
       return DROP_PACKET;
     }
   }
