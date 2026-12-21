@@ -64,6 +64,18 @@ static uint8_t score_ema(uint8_t s, uint8_t reward) {
   return (uint8_t)((8 * (uint16_t)s + 2 * (uint16_t)reward) / 10);
 }
 
+static void nbr_invalidate(uint8_t id, bool backup) {
+  nbr_route_entry_t *e = nbr_route_lookup(id);
+  if (e == NULL) {
+    return;
+  }
+  if (backup) {
+    e->backup_route.route.len = 0;
+  } else {
+    e->route.route.len = 0;
+    e->is_valid = false;
+  }
+}
 static bool route_equal(const route_t *a, const route_t *b) {
   return a->len == b->len && memcmp(a->ids, b->ids, a->len) == 0;
 }
@@ -181,8 +193,9 @@ static void nbr_route_store(uint8_t id, const uint8_t *ids, uint8_t len) {
   if (id == 0) {
     return;
   }
-  if (len > ROUTE_MAX_LEN) { /* clamp BEFORE copying */
-    len = ROUTE_MAX_LEN;
+  if (len >= ROUTE_MAX_LEN) { /* receiver adds one more hop */
+    nbr_invalidate(id, false);
+    return;
   }
   memset(&r, 0, sizeof(r));
   memcpy(r.ids, ids, len);
@@ -190,6 +203,8 @@ static void nbr_route_store(uint8_t id, const uint8_t *ids, uint8_t len) {
   r.backup = ROUTE_PREF;
 
   if (route_has_dup(&r) || id_in_route(&r, self_id8())) {
+
+    nbr_invalidate(id, false);
     return;
   }
   e = nbr_route_lookup(id);
@@ -201,6 +216,8 @@ static void nbr_route_store(uint8_t id, const uint8_t *ids, uint8_t len) {
       }
     }
     if (e == NULL) {
+
+      nbr_invalidate(id, false);
       return;
     }
 
@@ -216,6 +233,21 @@ static void nbr_route_store(uint8_t id, const uint8_t *ids, uint8_t len) {
   if (!route_equal(&e->route.route, &r)) { /* new route => new score */
     e->route.route = r;
     e->route.score = SCORE_NEUTRAL;
+    e->is_valid = true;
+  }
+}
+void route_note_no_route(uint8_t sender_id) {
+  nbr_route_entry_t *e = nbr_route_lookup(sender_id);
+  if (e != NULL) {
+    e->is_valid = false;
+    e->route.route.len = 0;
+  }
+}
+
+void route_note_no_backup(uint8_t sender_id) {
+  nbr_route_entry_t *e = nbr_route_lookup(sender_id);
+  if (e != NULL) {
+    e->backup_route.route.len = 0;
   }
 }
 
@@ -225,10 +257,12 @@ void route_note_neighbor_backup(uint8_t sender_id, const uint8_t *ids,
   route_t r;
 
   if (node_type != MOTE_TYPE_SENSOR_NODE || sender_id == 0) {
+    nbr_invalidate(sender_id, true);
     return;
   }
-  if (len > ROUTE_MAX_LEN) {
-    len = ROUTE_MAX_LEN;
+  if (len >= ROUTE_MAX_LEN) { /* receiver adds one more hop */
+    nbr_invalidate(sender_id, true);
+    return;
   }
   memset(&r, 0, sizeof(r));
   memcpy(r.ids, ids, len);
@@ -236,17 +270,19 @@ void route_note_neighbor_backup(uint8_t sender_id, const uint8_t *ids,
   r.backup = ROUTE_BACKUP;
 
   if (route_has_dup(&r) || id_in_route(&r, self_id8())) {
+    nbr_invalidate(sender_id, true);
     return;
   }
   e = nbr_route_lookup(sender_id);
   if (e == NULL) {
+    nbr_invalidate(sender_id, true);
     return;
   }
   if (!route_equal(&e->backup_route.route, &r)) {
     e->backup_route.route = r;
     e->backup_route.score = SCORE_NEUTRAL;
-    e->route.fails = 0; /* in route_note_neighbor_backup: backup_route */
-    e->route.blocked_until = 0;
+    e->is_valid = true;
+    w_reward(&e->backup_route);
   }
 }
 
@@ -353,8 +389,9 @@ void route_note_parent_dio(uint8_t sender_id, const uint8_t *ids, uint8_t len) {
   }
 
   n = len;
-  if (n > ROUTE_MAX_LEN - 1) {
-    n = ROUTE_MAX_LEN - 1;
+  if (len >= ROUTE_MAX_LEN) {
+    nbr_invalidate(sender_id, true);
+    return;
   }
 
   memset(&nr, 0, sizeof(nr));
@@ -487,6 +524,7 @@ static verified_route_t *vr_alloc(void) {
   return worst; /* NULL if everything is protected */
 }
 
+static route_t adv_main, adv_backup;
 /* Report the outcome of sending a packet over route r.
  * attempts: 0 for the first transmission, 1 for the first retry, ... */
 void route_report_result(const route_t *r, bool success, uint8_t attempts) {
@@ -528,8 +566,14 @@ void route_report_result(const route_t *r, bool success, uint8_t attempts) {
 
   /* verified store: only a success can add a route */
   v = vr_find(r);
+  bool first_verified = true;
   if (v == NULL && success) {
     if (v == NULL && success && !route_is_blacklisted(r)) {
+      for (i = 0; i < VERIFIED_MAX; i++) {
+        if (verified[i].used) {
+          first_verified = false;
+        }
+      }
       v = vr_alloc();
     }
     if (v != NULL) {
@@ -546,6 +590,9 @@ void route_report_result(const route_t *r, bool success, uint8_t attempts) {
       v->route = *r;
       v->score = SCORE_NEUTRAL;
       v->used = true;
+      if (first_verified) {
+        rpl_timers_dio_reset("First verified route");
+      }
     }
   }
   if (v != NULL) {
@@ -567,6 +614,10 @@ void route_report_result(const route_t *r, bool success, uint8_t attempts) {
           }
         }
         printf("], score=%u\n", v->score);
+        if (route_equal(&v->route, &adv_main) ||
+            route_equal(&v->route, &adv_backup)) {
+          rpl_timers_dio_reset("Advertised route removed");
+        }
         return;
       }
     }
@@ -702,14 +753,14 @@ uint8_t route_select_critical(route_t out[2]) {
   }
 
   /* fallbacks while fewer than two verified routes exist */
-  if (route_is_blacklisted(&own_route.route) && n < 2 &&
-      own_route.route.len > 0 &&
+  if (n < 2 && own_route.route.len > 0 &&
+      !route_is_blacklisted(&own_route.route) &&
       ipaddr_from_id(first_hop(&own_route.route)) != NULL &&
       (n == 0 || !route_equal(&out[0], &own_route.route))) {
     out[n++] = own_route.route;
   }
-  if (route_is_blacklisted(&own_route.route) && n < 2 &&
-      own_backup_route.route.len > 0 &&
+  if (n < 2 && own_backup_route.route.len > 0 &&
+      !route_is_blacklisted(&own_backup_route.route) &&
       ipaddr_from_id(first_hop(&own_backup_route.route)) != NULL &&
       (n == 0 || !route_equal(&out[0], &own_backup_route.route))) {
     out[n++] = own_backup_route.route;
@@ -724,7 +775,6 @@ uint8_t route_select_critical(route_t out[2]) {
 #define ADV_REFRESH_S                                                          \
   300 /* keep adverts stable; neighbors reset scores on change */
 
-static route_t adv_main, adv_backup;
 // static uint32_t adv_time;
 // static bool adv_set = false;
 
@@ -743,58 +793,57 @@ static bool adv_still_ok(const route_t *r) {
          !route_is_blacklisted(r) && ipaddr_from_id(first_hop(r)) != NULL;
 }
 */
+#define ADV_BOOT_S 1200
 
 static void adv_refresh(void) {
-  // uint32_t now = clock_seconds();
   int cand[VERIFIED_MAX];
   int n = 0, i, k, m = -1, b = -1;
   uint16_t bov = 0xffff;
   bool bsame = true;
+  uint8_t floor = SCORE_NEUTRAL;
 
-  /*
-  if (adv_set && (now - adv_time) < ADV_REFRESH_S && adv_still_ok(&adv_main) &&
-      adv_still_ok(&adv_backup)) {
-    return;
-  }
-  */
-
-  /* candidates: usable verified routes with at least neutral score */
-  for (i = 0; i < VERIFIED_MAX; i++) {
-    if (vr_usable(&verified[i]) &&
-        vr_effective(&verified[i]) >= SCORE_NEUTRAL) {
-      cand[n++] = i;
+  for (;;) { /* good routes first, then any */
+    n = 0;
+    for (i = 0; i < VERIFIED_MAX; i++) {
+      if (vr_usable(&verified[i]) && vr_effective(&verified[i]) >= floor) {
+        cand[n++] = i;
+      }
     }
+    if (n > 0 || floor == 0) {
+      break;
+    }
+    floor = 0;
   }
+
+  memset(&adv_main, 0, sizeof(adv_main));
+  memset(&adv_backup, 0, sizeof(adv_backup));
 
   if (n > 0) {
-    m = cand[random_rand() % n]; /* rotate over good routes */
+    m = cand[random_rand() % n];
     adv_main = verified[m].route;
-  } else {
-    adv_main = own_route.route; /* nothing verified yet */
-  }
-
-  /* backup: different gateway first, then least overlap with the main */
-  for (k = 0; k < n; k++) {
-    uint16_t ov;
-    bool same_gw;
-    i = cand[k];
-    if (i == m) {
-      continue;
+    for (k = 0; k < n; k++) {
+      uint16_t ov;
+      bool same_gw;
+      i = cand[k];
+      if (i == m) {
+        continue;
+      }
+      same_gw = verified[i].route.ids[0] == verified[m].route.ids[0];
+      ov = route_overlap(&verified[i].route, &verified[m].route);
+      if (b < 0 || (bsame && !same_gw) || (same_gw == bsame && ov < bov)) {
+        b = i;
+        bov = ov;
+        bsame = same_gw;
+      }
     }
-    same_gw = verified[i].route.ids[0] == verified[m].route.ids[0];
-    ov = route_overlap(&verified[i].route, &verified[m].route);
-    if (b < 0 || (bsame && !same_gw) || (same_gw == bsame && ov < bov)) {
-      b = i;
-      bov = ov;
-      bsame = same_gw;
+    if (b >= 0) {
+      adv_backup = verified[b].route;
     }
+  } else if (clock_seconds() < ADV_BOOT_S) { /* warm-up only */
+    adv_main = own_route.route;
+    adv_backup = own_backup_route.route;
   }
-  adv_backup = (b >= 0) ? verified[b].route : own_backup_route.route;
-
-  // adv_time = now;
-  // adv_set = true;
 }
-
 const route_t *route_get_adv_main(void) {
   adv_refresh();
   return &adv_main;

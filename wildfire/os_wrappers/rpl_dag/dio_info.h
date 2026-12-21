@@ -80,5 +80,8 @@ typedef struct {
 const route_t *route_get_adv_main(void);
 
 const route_t *route_get_adv_backup(void);
+void route_note_no_route(uint8_t sender_id);
+
+void route_note_no_backup(uint8_t sender_id);
 
 #endif

@@ -5,6 +5,7 @@
 #include <float.h>
 #include <stdbool.h>
 #include <stdint.h>
+#define ENCRYPTION_ON 0
 
 extern bool attack_mode_updated;
 extern bool attack_modes[AttackModeAmount];

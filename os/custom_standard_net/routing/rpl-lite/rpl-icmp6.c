@@ -186,6 +186,7 @@ static bool dio_interval_is_valid(uint8_t intmin, uint8_t intdoubl) {
 }
 /*---------------------------------------------------------------------------*/
 static void dio_input(void) {
+  bool got_route = false, got_backup = false;
   unsigned char *buffer;
   uint16_t buffer_length;
   rpl_dio_t dio;
@@ -371,6 +372,7 @@ static void dio_input(void) {
       memcpy(&dio.prefix_info.prefix, &buffer[i + 16], 16);
       break;
     case RPL_OPTION_ROUTE_VECTOR: {
+      got_route = true;
       uint8_t sender_id = from.u8[15];
       uint8_t route_len = buffer[i + 1];
       const uint8_t *route_ids = &buffer[i + 2];
@@ -380,6 +382,7 @@ static void dio_input(void) {
       break;
     }
     case RPL_OPTION_BACKUP_VECTOR: {
+      got_backup = true;
       uint8_t sender_id = from.u8[15];
       uint8_t route_len = buffer[i + 1];
       const uint8_t *route_ids = &buffer[i + 2];
@@ -393,6 +396,12 @@ static void dio_input(void) {
                (unsigned)subopt_type);
       goto discard;
     }
+  }
+  if (!got_route) {
+    route_note_no_route(from.u8[15]);
+  }
+  if (!got_backup) {
+    route_note_no_backup(from.u8[15]);
   }
   APP_LOG_DEBUG(
       log_dio_received(node_type, rank, &from, &pref_route, &backup_route));

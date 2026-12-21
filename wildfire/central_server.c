@@ -163,18 +163,25 @@ static void send_ack(const struct packet_header *rx_hdr, const route_t *path_in,
   }
 
   // one layer per node on the path, each wrapped with that node's key.
-  for (i = 0; i < n; i++) {
-    node_info_t hi = registry_lookup(path[i]);
-    if (!hi.present) {
-      return; /* unknown node on the path: cannot build the ack */
+  if (ENCRYPTION_ON) {
+    for (i = 0; i < n; i++) {
+      node_info_t hi = registry_lookup(path[i]);
+      if (!hi.present) {
+        return; /* unknown node on the path: cannot build the ack */
+      }
+      ack_hop_build(&ack.hops[i], hi.node_key, rx_hdr->package_id, i,
+                    (i + 1 < n) ? path[i + 1] : 0);
     }
-    ack_hop_build(&ack.hops[i], hi.node_key, rx_hdr->package_id, i,
-                  (i + 1 < n) ? path[i + 1] : 0);
+  } else {
+    for (i = 0; i < n - 1; i++) {
+      ack.hops[i].next_id = path[i + 1];
+    }
   }
+
   ack.hop = 0;
 
   // end-to-end protection with the sensor's key.
-  {
+  if (ENCRYPTION_ON) {
     uint8_t *abuf = (uint8_t *)&ack;
     uint16_t ahoff = sizeof(struct packet_header);
     uint16_t aaoff = offsetof(struct packet_acknowledgement, auth);
@@ -186,14 +193,20 @@ static void send_ack(const struct packet_header *rx_hdr, const route_t *path_in,
 
   // send to the first node on the path, or fall back to normal RPL.
   {
-    uip_ipaddr_t first;
-    if (!addr_of_id(path[0], &first)) {
-      APP_LOG_INFO(
-          log_ack_dropped(node_type, rx_hdr->package_id, "no_route_to_first"));
-      return;
-    }
-    APP_LOG_INFO(log_ack_sent(node_type, rx_hdr->package_id, &first));
-    simple_udp_sendto_port(&ack_conn, &ack, sizeof(ack), &first, ACK_PORT);
+    /*
+uip_ipaddr_t first;
+if (!addr_of_id(path[0], &first)) {
+  APP_LOG_INFO(
+      log_ack_dropped(node_type, rx_hdr->package_id, "no_route_to_first"));
+  return;
+}
+*/
+    uip_ipaddr_t a;
+    a.u8[15] = path[0];
+    APP_LOG_INFO(log_ack_sent(node_type, rx_hdr->package_id, &a));
+
+    ack_unicast_to(&ack_conn, &ack, path[0]);
+    // simple_udp_sendto_port(&ack_conn, &ack, sizeof(ack), &first, ACK_PORT);
   }
   (void)dest;
 }
@@ -462,7 +475,8 @@ static void suspicion_report(void) {
     printed++;
   }
 
-  for (i = printed; i < printed + REPORT_MIN_LINES; i++) {
+  for (i = printed; i < arrlen(node_stats) && i < printed + REPORT_MIN_LINES;
+       i++) {
     const node_stat_t *n = &node_stats[i];
     bool flagged = n->s >= SUSPECT_THRESHOLD;
 
@@ -471,21 +485,6 @@ static void suspicion_report(void) {
            n->last_ok ? (unsigned long)(now - n->last_ok) : 0UL,
            flagged ? " FLAGGED" : "");
   }
-  /*
-  for (i = 0; i < arrlen(route_stats); i++) {
-    const route_stat_t *r = &route_stats[i];
-    uint8_t k;
-    if (r->fail == 0) {
-      continue;
-    }
-    printf("[RSTAT]: src=%u route=[", r->src);
-    for (k = 0; k < r->route.len; k++) {
-      printf("%u%s", r->route.ids[k], (k + 1 < r->route.len) ? "," : "");
-    }
-    printf("] ok=%u fail=%u idle=%lus\n", r->ok, r->fail,
-           (unsigned long)(now - r->last_seen));
-  }
-  */
 }
 
 static void udp_rx_callback(struct simple_udp_connection *c,

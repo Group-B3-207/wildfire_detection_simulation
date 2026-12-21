@@ -17,7 +17,7 @@ var TIMEOUT_MS = 18000000;
 
 // ---- Placement inputs ----
 
-var SENSOR_AMOUNT = 20;
+var SENSOR_AMOUNT = 25;
 
 var BASE_STATIONS = [
     { x: 0, y: 400 },

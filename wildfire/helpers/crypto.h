@@ -5,9 +5,10 @@
 #include <stdint.h>
 
 // fnv-1a hash function
-static inline uint32_t crypto_tag(uint32_t key, const uint8_t *data, uint16_t len) {
-                     
-  uint32_t h = key ^ 0x9E3779B9u; // 
+static inline uint32_t crypto_tag(uint32_t key, const uint8_t *data,
+                                  uint16_t len) {
+
+  uint32_t h = key ^ 0x9E3779B9u; //
   uint16_t i;
   for (i = 0; i < len; i++) {
     h ^= data[i];
@@ -19,8 +20,9 @@ static inline uint32_t crypto_tag(uint32_t key, const uint8_t *data, uint16_t le
   return h;
 }
 
-static inline void crypto_xor(uint32_t key, uint32_t pack_id, uint8_t *data, uint16_t len) {
-  
+static inline void crypto_xor(uint32_t key, uint32_t pack_id, uint8_t *data,
+                              uint16_t len) {
+
   uint32_t s = (key ^ (pack_id * 0x9E3779B9u));
   uint16_t i;
   if (s == 0) {

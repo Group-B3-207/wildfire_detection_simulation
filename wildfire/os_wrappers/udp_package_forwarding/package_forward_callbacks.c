@@ -1,8 +1,10 @@
 #include "package_forward_callbacks.h"
+#include "ack_route.h"
 #include "dio_info.h"
 #include "helpers/common.h"
 #include "helpers/logger.h"
 #include "lib/random.h"
+#include <stdio.h>
 
 #define SELECTIVE_DROP_PERCENT 25
 
@@ -66,6 +68,7 @@ static uint32_t selective_forward_counter = 0;
 
 drop_packet_t selective_forwarding_package_callback(
     const struct packet_sensor_data *packet_data, uint16_t len, void *ctxt) {
+
   const struct packet_header *header =
       (const struct packet_header *)packet_data;
   uint8_t self = linkaddr_node_addr.u8[LINKADDR_SIZE - 1];
@@ -123,6 +126,7 @@ drop_packet_t selective_forwarding_package_callback(
 
 drop_packet_t black_hole_package_forward_callback(
     const struct packet_sensor_data *packet_data, uint16_t len, void *ctxt) {
+
   struct packet_header *header = (struct packet_header *)packet_data;
 
   if (header->packet_type == PACKET_TYPE_SENSOR) {

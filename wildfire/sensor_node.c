@@ -19,7 +19,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define ACK_TIMEOUT_S 3
+#define ACK_TIMEOUT_S 10
 #define MAX_ATTEMPTS 3
 
 PROCESS(wildfire_sensor_node, "Sensor node process");
@@ -197,6 +197,35 @@ static void send_via_backup(const struct packet_processed_data *pkt,
 static bool same_route(const route_t *a, const route_t *b) {
   return a->len == b->len && memcmp(a->ids, b->ids, a->len) == 0;
 }
+#define HIST_MAX 8
+static route_t hist_route[HIST_MAX];
+static uint8_t hist_count[HIST_MAX];
+static uint8_t hist_n = 0;
+
+static void hist_note(const route_t *r) {
+  uint8_t i;
+  for (i = 0; i < hist_n; i++) {
+    if (same_route(&hist_route[i], r)) {
+      hist_count[i]++;
+      return;
+    }
+  }
+  if (hist_n < HIST_MAX) {
+    hist_route[hist_n] = *r;
+    hist_count[hist_n] = 1;
+    hist_n++;
+  }
+}
+
+static uint8_t hist_tries(const route_t *r) {
+  uint8_t i;
+  for (i = 0; i < hist_n; i++) {
+    if (same_route(&hist_route[i], r)) {
+      return hist_count[i];
+    }
+  }
+  return 1;
+}
 
 /* Send one copy of pkt over route r (first hop = r->ids[r->len - 1]). */
 
@@ -247,6 +276,7 @@ static void transmit_selected(const struct packet_processed_data *pkt,
   for (i = 0; i < n; i++) {
     const route_t *alt = (n > 1) ? &sel[1 - i] : NULL;
     if (transmit_on_route(pkt, &sel[i], alt, dest)) {
+      hist_note(&sel[i]);
       APP_LOG_INFO(log_base_package_sent(node_type, pkt, &sel[i]));
       sent_routes[sent_n++] = sel[i];
     }
@@ -287,6 +317,7 @@ static void send_processed_package(const uip_ipaddr_t *dest_ipaddr) {
   const bool is_emergency = (emergency_code != SENSOR_EMERGENCY_CODE_NONE);
 
   attempts = 0;
+  hist_n = 0;
   waiting_for_ack = true;
   ack_received = false;
   etimer_set(&ack_timer, CLOCK_SECOND * ACK_TIMEOUT_S);
@@ -303,6 +334,7 @@ static void ack_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *receiver_addr,
                             uint16_t receiver_port, const uint8_t *data,
                             uint16_t datalen) {
+
   struct packet_acknowledgement ack;
 
   if (datalen != sizeof(ack)) {
@@ -320,7 +352,7 @@ static void ack_rx_callback(struct simple_udp_connection *c,
     return;
   }
 
-  {
+  if (ENCRYPTION_ON) {
     uint8_t *buf = (uint8_t *)&ack;
     uint16_t hoff = sizeof(struct packet_header);
     uint16_t aoff = offsetof(struct packet_acknowledgement, auth);
@@ -366,7 +398,7 @@ static void ack_rx_callback(struct simple_udp_connection *c,
     }
 
     APP_LOG_INFO(log_ack_received(node_type, ack.acked_seq, &ack.org_route));
-    route_report_result(&ack.org_route, true, attempts);
+    route_report_result(&ack.org_route, true, hist_tries(&ack.org_route) - 1);
     printf("Got ack via route len=%u first_hop=%u attempt=%u\n", n,
            ack.org_route.ids[n - 1], attempts);
 
@@ -384,6 +416,7 @@ static void ids_rx_callback(struct simple_udp_connection *c,
                             const uip_ipaddr_t *receiver_addr,
                             uint16_t receiver_port, const uint8_t *data,
                             uint16_t datalen) {
+
   struct ids_accusation_msg msg;
 
   if (datalen != sizeof(msg)) {
